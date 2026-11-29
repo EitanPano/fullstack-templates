@@ -1,5 +1,6 @@
-// The one layout every page shares: the skip link first, the page's one main, the theme script as a
-// file. The layout is the template's own glue, so it is rendered once through Astro's container.
+// The one layout every page shares: the frame in order (skip link, header, the page's one main, the
+// toast region; no footer) and the theme script as a file. The layout is the template's own glue,
+// so it is rendered once through Astro's container.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -33,9 +34,11 @@ describe('base layout', () => {
     expect(html).toContain('<meta name="description" content="What we do."')
   })
 
-  it('loads the theme script as a file, the only script it writes', () => {
-    expect(html.match(/<script\b/g)).toHaveLength(1)
-    expect(html).toMatch(/<script[^>]*src="\/theme-init\.js"/)
+  it('loads the theme script as a file, first, and no other classic script', () => {
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((match) => match[1] ?? '')
+    expect(scripts[0]).toMatch(/src="\/theme-init\.js"/)
+    // The header's behaviour is Astro's bundled module scripts (hashed into the policy).
+    for (const attrs of scripts.slice(1)) expect(attrs).toContain('type="module"')
   })
 
   it('declares the language and the density on the root element', () => {
@@ -43,7 +46,19 @@ describe('base layout', () => {
     expect(html).toMatch(/<html[^>]*data-density="(comfortable|compact)"/)
   })
 
-  it('writes no header, navigation or footer: those are product code', () => {
-    expect(html).not.toMatch(/<(header|nav|footer)\b/)
+  it('renders the frame in order: skip link, header, main, toast region, and no footer', () => {
+    const order = ['class="skip-link"', '<header', '<main', 'data-toast-region'].map((mark) =>
+      html.indexOf(mark),
+    )
+    expect(order.every((at) => at > -1)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(html.match(/<header\b/g)).toHaveLength(1)
+    expect(html).not.toMatch(/<footer\b/)
+  })
+
+  it('puts the main navigation inside the header, from the nav table', () => {
+    const header = /<header\b[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
+    expect(header).toMatch(/<nav[^>]*aria-label="Main"/)
+    expect(header).toMatch(/<a[^>]*href="\/"/)
   })
 })

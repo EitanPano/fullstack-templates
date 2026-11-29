@@ -1,12 +1,16 @@
 ---
-// base-layout.astro belongs: the document shell every page shares: head, the skip link (first in
-// the tab order) and the page's one <main id="main">, which fills the rest of a viewport-high
-// column. The global styles load here. Header, navigation, footer, the theme toggle and the toast
-// region are product code: a product adds them around <slot />.
+// base-layout.astro belongs: the document and the site frame every page shares: the head, then in
+// order the skip link (first in the tab order), the header (app-header: brand, app-menu from
+// src/nav.ts, the theme menu), the page's one <main id="main">, which fills the rest of a
+// viewport-high column, and the toast region. The global styles load here. No footer: a product
+// adds components/app-footer/ by need.
 // It does not belong: page content or behaviour.
 import '@fontsource-variable/inter'
 
+import AppHeader from '../components/app-header/app-header.astro'
+import Toast from '../components/ui/toast/toast.astro'
 import { UI_COPY } from '../models/ui/constant'
+import { NAV } from '../nav'
 import '../styles/themes/brand.css'
 import '../styles/styles.scss'
 
@@ -29,9 +33,13 @@ const { title, description } = Astro.props
     <script is:inline src="/theme-init.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">{UI_COPY.skipToContent}</a>
+    <a class="skip-link" href="#main">
+      {UI_COPY.skipToContent}
+    </a>
+    <AppHeader nav={NAV} current={Astro.url.pathname} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Toast />
   </body>
 </html>

@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test' // @nofrontends
 import { expect, type APIRequestContext } from '@playwright/test' // @frontends
 
+import { NAV } from '../../src/nav'
 import { NOT_FOUND } from './screen-routes'
 import {
   collectConsoleProblems,
@@ -12,8 +13,94 @@ import {
   watchCspViolations,
 } from './support'
 
-// The 404 is the template's one screen with a control, so the control checks run on it.
+// The 404 is the template's one screen with a control of its own, so the control checks run on it.
 const HOME_CONTROL = { name: 'Back to the home page' }
+// On a phone the header shows three controls: the brand link, Open navigation and Theme.
+const HEADER_CONTROLS_ON_PHONE = 3
+const LABELS = NAV.map((entry) => entry.label)
+
+// The frame (ADR 0022): a banner whose links include one home, the main navigation from the nav
+// table, and the theme control. Asserted by role, landmark and nav entry, never by the brand's
+// words or styles (ADR 0010 R20): the first frontend task restyles or replaces it.
+test('the banner holds a link to the home page and the Theme control', async ({ page }) => {
+  await page.goto('/')
+  const banner = page.getByRole('banner')
+
+  await expect(banner).toHaveCount(1)
+  await expect(banner.locator('a[href="/"]').first()).toBeVisible()
+  await expect(banner.getByRole('button', { name: 'Theme' })).toBeVisible()
+})
+
+test(
+  'the main navigation sits inside the banner, one link per nav entry, the current one marked',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' })
+
+    await expect(nav).toBeVisible()
+    await expect(nav.getByRole('link')).toHaveText(LABELS)
+    await expect(nav.getByRole('link', { name: NAV[0]?.label })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeHidden()
+  },
+)
+
+test('the Theme menu offers Light, Dark and System and applies a choice', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('banner').getByRole('button', { name: 'Theme' }).click()
+
+  const menu = page.getByRole('menu', { name: 'Theme' })
+  await expect(menu.getByRole('menuitemradio')).toHaveText(['Light', 'Dark', 'System'])
+  await expectNoAxeViolations(page)
+
+  await menu.getByRole('menuitemradio', { name: 'Dark' }).click()
+  await expect(menu).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.getByRole('banner').getByRole('button', { name: 'Theme' }).click()
+  await expect(menu.getByRole('menuitemradio', { name: 'Dark' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+})
+
+test(
+  'on a phone the navigation opens in a sheet from the banner and closes on a choice',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto('/')
+    const banner = page.getByRole('banner')
+    await expect(banner.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+
+    await banner.getByRole('button', { name: 'Open navigation' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(sheet).toBeVisible()
+    await expect(sheet.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(
+      LABELS,
+    )
+    await expectNoAxeViolations(page)
+
+    await sheet.getByRole('link', { name: NAV[0]?.label }).click()
+    await expect(sheet).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  },
+)
+
+test('on a phone Escape closes the navigation sheet', { tag: '@phone' }, async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('banner').getByRole('button', { name: 'Open navigation' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Navigation' })
+  await expect(sheet).toBeVisible()
+
+  await page.keyboard.press('Escape')
+
+  await expect(sheet).toBeHidden()
+})
 
 test('the skip link is first in the tab order and moves focus to main', async ({ page }) => {
   await page.goto('/')
@@ -88,19 +175,23 @@ test('compact density tightens the page container', async ({ page }) => {
   expect(await padding()).toBe(16)
 })
 
-// The 404 has one control, its way home; the skip link is clipped until focused, so it is outside
-// the set. Counting it keeps the check from passing on an empty page.
-test('the 404 control is a 44 px touch target', { tag: '@phone' }, async ({ page }) => {
-  await page.goto(NOT_FOUND)
-  await expect(page.getByRole('link', HOME_CONTROL)).toBeVisible()
+// The 404 has the header's controls and its own way home; the skip link is clipped until focused,
+// so it is outside the set. Counting them keeps the check from passing on an empty page.
+test(
+  'the header controls and the 404 control are 44 px touch targets',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto(NOT_FOUND)
+    await expect(page.getByRole('link', HOME_CONTROL)).toBeVisible()
 
-  await expectTouchTargets(page, 44, 1)
-  await expectNoAxeViolations(page)
-})
+    await expectTouchTargets(page, 44, HEADER_CONTROLS_ON_PHONE + 1)
+    await expectNoAxeViolations(page)
+  },
+)
 
 // Compact tightens spacing and never shrinks a touch target.
 test(
-  'compact density does not shrink the 404 control on the phone project',
+  'compact density does not shrink the header or 404 controls on the phone project',
   { tag: '@phone' },
   async ({ page }) => {
     await page.goto(NOT_FOUND)
@@ -109,7 +200,29 @@ test(
       document.documentElement.setAttribute('data-density', 'compact')
     })
 
-    await expectTouchTargets(page, 44, 1)
+    await expectTouchTargets(page, 44, HEADER_CONTROLS_ON_PHONE + 1)
+  },
+)
+
+// The sheet's own controls (its close button and every entry) hold the same floor.
+test(
+  'the navigation sheet controls are 44 px touch targets',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('banner').getByRole('button', { name: 'Open navigation' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(sheet).toBeVisible()
+
+    const small = await sheet
+      .locator('button, a[href]')
+      .evaluateAll((elements) =>
+        elements
+          .map((element) => element.getBoundingClientRect())
+          .filter((box) => box.width < 44 || box.height < 44),
+      )
+    expect(small).toEqual([])
+    await expect(sheet.locator('button, a[href]')).toHaveCount(NAV.length + 1)
   },
 )
 

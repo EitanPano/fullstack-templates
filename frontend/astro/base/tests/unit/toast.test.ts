@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-// components/ui/toast/toast.ts and theme-toggle.ts: the kit's two behaviours, in a DOM.
+// components/ui/toast/toast.ts: showing a toast, in a DOM. The theme menu's behaviour is
+// theme-menu.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { showToast } from '../../src/components/ui/toast/toast'
-import { initThemeToggle } from '../../src/components/ui/theme-toggle/theme-toggle'
 
 beforeEach(() => {
   document.body.innerHTML = '<div data-toast-region></div>'
@@ -11,8 +11,6 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.useRealTimers()
-  localStorage.clear()
-  document.documentElement.removeAttribute('data-theme')
 })
 
 describe('showToast', () => {
@@ -46,38 +44,5 @@ describe('showToast', () => {
   it('returns null on a page without the region', () => {
     document.body.innerHTML = ''
     expect(showToast('x')).toBeNull()
-  })
-})
-
-describe('initThemeToggle', () => {
-  function mount() {
-    document.body.innerHTML = `<span data-theme-toggle><button data-theme-toggle-button aria-label="Theme"></button><span data-theme-toggle-status></span></span>`
-    vi.stubGlobal(
-      'matchMedia',
-      () => ({ matches: false, addEventListener: () => undefined }) as unknown as MediaQueryList,
-    )
-    return initThemeToggle()[0] as HTMLElement
-  }
-
-  it('names the button by the current and the next choice', () => {
-    const toggle = mount()
-    const label = toggle.querySelector('button')?.getAttribute('aria-label')
-    expect(label).toMatch(/^Theme: \w+\. Switch to \w+$/)
-    expect(toggle.querySelector('[data-theme-toggle-status]')?.textContent).toMatch(/^Theme: /)
-  })
-
-  it('cycles the choice on a click, stores it and applies it', () => {
-    localStorage.setItem('theme', 'light')
-    const toggle = mount()
-
-    toggle.querySelector('button')?.click()
-
-    expect(localStorage.getItem('theme')).toBe('dark')
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(toggle.dataset.choice).toBe('dark')
-
-    toggle.querySelector('button')?.click()
-    expect(localStorage.getItem('theme')).toBe('system')
-    expect(document.documentElement.dataset.theme).toBe('light')
   })
 })

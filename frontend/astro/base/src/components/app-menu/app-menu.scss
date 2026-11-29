@@ -1,0 +1,37 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// A row of links; the sheet stacks it (app-header.scss). The current page is marked by weight and
+// the accent surface, from the theme's tokens.
+.app-menu__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: functions.space(1);
+  padding: 0;
+  list-style: none;
+}
+
+.app-menu__link {
+  display: flex;
+  align-items: center;
+  padding-inline: functions.space(3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+
+  @include mixins.control-size(2.25rem, 2rem);
+  @include mixins.touch-target;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &[aria-current='page'] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-weight: var(--weight-semibold);
+  }
+}

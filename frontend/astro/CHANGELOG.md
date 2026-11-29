@@ -1,5 +1,62 @@
 # Changelog
 
+## 2.0.0 — 2026-11-29
+
+The site frame ([ADR 0022](../../docs/adr/0022-shell-by-type.md) S3, superseding
+[ADR 0010](../../docs/adr/0010-no-chrome-no-example-screen.md) D1 here). Astro ignores the frontend
+type: the same frame at `frontend`, `site`, `admin` or any other directory. No auth and no i18n, so
+no user menu and no language menu.
+
+- `layouts/base-layout.astro` renders, in order: the skip link, `components/app-header/`, the one
+  `main` (unchanged: no width, no padding, a viewport-high column) and the toast region. No footer.
+- `components/app-header/`: the brand (the display name as the link to `/`, theme tokens only, no
+  decoration), `components/app-menu/` as `<nav aria-label="Main">` built from `src/nav.ts` (the
+  current entry `aria-current="page"`), and the theme menu at the end. Below `md` the bar's nav is
+  `display: none` and a button named `Open navigation` opens a native `<dialog>` named `Navigation`
+  holding the same menu; choosing an entry, the close button, the backdrop or Escape closes it.
+- `components/ui/theme-menu/` replaces `theme-toggle/`: a button named `Theme` opening a menu of the
+  radio items `Light`, `Dark`, `System` (the menu-button keyboard pattern), a plain `<script>`; the
+  no-flash `public/theme-init.js` is unchanged. `services/theme.ts` loses `nextTheme` (no cycle).
+- Every page now runs the frame's bundled module script (hashed into the policy) after
+  `theme-init.js`; a page's content still adds none.
+- Copy: `UI_COPY` gains `theme`, `themeChoice`, `mainNavigation`, `navigation`, `openNavigation`,
+  `closeNavigation` and loses `themeToggle`, `themeCurrent`; the `unauthenticated` copy reads
+  "You need to log in to do that." (the one term set, S2).
+- `AGENTS.md`: the layer map names the frame and its parts, "where does X go" rows for a header
+  control, a side nav and a footer (`components/app-footer/` by need), `The shell` says the first
+  frontend task's `shell` line restyles or replaces the frame and `shell.spec` changes with it.
+
+### Breaking
+
+| Before | After |
+| --- | --- |
+| `src/components/ui/theme-toggle/theme-toggle.{astro,scss,ts}` | `src/components/ui/theme-menu/theme-menu.{astro,scss,ts}` |
+| `initThemeToggle`, `[data-theme-toggle*]` | `initThemeMenu`, `[data-theme-menu*]` |
+| `nextTheme` in `services/theme.ts` | removed |
+| `UI_COPY.themeToggle`, `UI_COPY.themeCurrent` | `UI_COPY.theme`, `UI_COPY.themeChoice` |
+| `base-layout.astro`: skip link and `main` only | skip link, `app-header`, `main`, toast region |
+| (none) | `src/components/app-header/`, `src/components/app-menu/` |
+
+Tests, removed → successor:
+
+| Removed | Successor |
+| --- | --- |
+| `base-layout.test.ts` "writes no header, navigation or footer" | "renders the frame in order: skip link, header, main, toast region, and no footer"; "puts the main navigation inside the header" |
+| `base-layout.test.ts` "loads the theme script as a file, the only script it writes" | "loads the theme script as a file, first, and no other classic script" |
+| `build.test.ts` "references no script but the theme file and has no inline script" | "runs the theme file first and only Astro-bundled modules after it" (an inline module's hash must be in the policy) |
+| `kit.test.ts` "theme-toggle is one named icon button with a status line and the three icons" | "theme-menu is a button named Theme opening a hidden menu of three radio items" |
+| `toast.test.ts` "names the button by the current and the next choice" | `theme-menu.test.ts` "checks the stored choice and keeps the menu closed" |
+| `toast.test.ts` "cycles the choice on a click, stores it and applies it" | `theme-menu.test.ts` "stores, applies and checks a chosen item, then closes and returns focus" |
+| `theme.test.ts` "cycles light, dark, system" | the same `theme-menu.test.ts` choice test (`nextTheme` is gone) |
+| `shell.spec.ts` "the 404 control is a 44 px touch target" | "the header controls and the 404 control are 44 px touch targets" |
+| `shell.spec.ts` "compact density does not shrink the 404 control on the phone project" | "compact density does not shrink the header or 404 controls on the phone project" |
+
+New: `app-header.test.ts` (the menu's entries and current entry, the header's order, the sheet),
+`app-header-sheet.test.ts` (open, close on an entry, the close button and the backdrop),
+`theme-menu.test.ts` (open, keys, Escape, outside click), and in `shell.spec.ts` the banner's home
+link and Theme control, `Main` inside the banner (`@desktop`), the Theme menu applying a choice, the
+phone sheet opening from the banner and closing on a choice and on Escape, and its 44 px targets.
+
 ## 1.1.1 — 2026-11-24
 
 The generated client, its unit test and the smoke test follow the server's sample rename (`/api/module` → `/api/entity`,

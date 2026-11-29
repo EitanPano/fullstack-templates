@@ -21,14 +21,17 @@ What holds for the whole repository (versions, definition of done) is in the rep
   `about.html`, no trailing slash) with its `.scss` beside it. `index.astro` is the index route (one
   `h1`, one line of copy: replace it) and `404.astro` the page served, with status 404, for a path
   no page owns.
-- `src/layouts/`: `base-layout.astro` is the document shell every page shares: the head, the skip
-  link (first in the tab order) and the page's one `<main id="main">`, which fills the rest of a
-  viewport-high column. No header, navigation, footer, theme toggle or toast region: those are
-  product code, placed around the slot.
+- `src/layouts/`: `base-layout.astro` is the document and the frame every page shares, at any
+  directory (Astro ignores the frontend type): the head, the skip link (first in the tab order),
+  `app-header`, the page's one `<main id="main">`, which fills the rest of a viewport-high column,
+  and the toast region. No footer.
 - `src/components/`: one folder per component with its `.scss` (and its `.ts` when it has
   behaviour) beside it. `ui/` is the kit (`button`, `field`, `input`, `card`, `alert`, `spinner`,
-  `skeleton`, `toast`, `theme-toggle`). Anything a product adds sits beside it, never in a second
-  components folder.
+  `skeleton`, `toast`, `theme-menu`) and stays presentational. Beside it, the frame's parts (what
+  stays on screen around `main`, and the controls it composes): `app-header/` (the display name
+  linking home, theme tokens only; `app-menu`; the theme menu; the phone's `Open navigation`
+  button and `<dialog>` sheet) and `app-menu/` (`<nav aria-label="Main">` from the nav table it
+  is given, the current entry `aria-current="page"`). Never a second components folder.
 <!-- @islands-start -->
 - `src/components/islands/<name>/`: React islands, only with the `islands` flag (see Islands).
 <!-- @islands-end -->
@@ -58,7 +61,7 @@ What holds for the whole repository (versions, definition of done) is in the rep
   `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`.
 
 Behaviour is a `<script>` in a page or a component, which Astro bundles; there is no UI framework in
-the base. A content page ships no script but `theme-init.js`.
+the base. A content page ships no script of its own: it runs `theme-init.js` and the header's.
 
 ## Where does X go
 
@@ -67,7 +70,9 @@ the base. A content page ships no script but `theme-init.js`.
 | A page with behaviour                    | `src/pages/<name>.astro` + `<name>.scss`                                      | a `<script>` in the page; logic in `services/`; see Adding a feature                           |
 | A content page                           | `src/pages/<name>.astro` on `base-layout.astro`                               | no script; an entry in `src/nav.ts`; see Adding a content page                                 |
 | A family of articles                     | `src/content/<noun>/*.md`, `src/content.config.ts`, `src/pages/<noun>/[id].astro` | a content collection, singular noun; front matter validated by the collection's schema        |
-| A shell around every page (header, footer) | `src/layouts/<name>.astro` wrapping `base-layout.astro`, its parts in `src/components/<part>/` | product code, placed around the slot                                    |
+| A header control                         | `src/components/app-header/`                                                  | `shell.spec` changes with it                                                                   |
+| A side nav                               | `src/components/app-side-nav/`, in `base-layout.astro`                        | by plan                                                                                        |
+| A footer                                 | `src/components/app-footer/`, in `base-layout.astro` after `main`             | by need                                                                                        |
 | A component                              | `src/components/<name>/<name>.astro` + `<name>.scss` (+ `.ts` for behaviour)  | beside `ui/`, never a second components folder                                                  |
 | A control (button, input, select)        | `src/components/ui/<name>/`                                                   | a raw element anywhere else fails lint                                                         |
 | A call to the API                        | `src/services/<entity>.ts`                                                    | built on `request` from `services/api.ts`; a page script imports it | <!-- @server -->
@@ -171,21 +176,18 @@ fetches and shows a skeleton until it settles. A static page cannot be gated; th
 variants `primary`, `secondary`, `ghost`, `danger`; sizes `sm`, `md`, `icon`), `field` (`id`,
 `label`, `hint?`, `error?`, the control in the slot), `input` (`id`, `hint?`, `invalid?`, native
 attributes), `card`, `alert` (`tone`), `spinner`, `skeleton`, `toast` (the region once in the
-layout; `showToast(message, kind)` from `toast.ts`) and `theme-toggle` (a product places it; the
-base layout does not). Each is tested once in `tests/unit/kit.test.ts`: add a new component there.
+layout; `showToast(message, kind)` from `toast.ts`) and `theme-menu` (a button named Theme opening
+Light, Dark, System; the header places it). Each is tested once in `tests/unit/kit.test.ts`: add a
+new component there.
 
 ## Adding a content page
 
-A page that only shows content ships no script but `theme-init.js`.
-
 1. `src/pages/<name>.astro` on `base-layout.astro`: one `h1`, the content inside
-   `<div class="page-container">`. The file name is the path (`about.astro` is `/about`; the build
-   writes `about.html` and a host serves `/about` with no redirect; a directory page
-   `src/pages/guide/index.astro` is `guide/index.html`, served at `/guide/`).
+   `<div class="page-container">`. A directory page `src/pages/guide/index.astro` is
+   `guide/index.html`, served at `/guide/`.
 2. `src/pages/<name>.scss` beside it, imported in the frontmatter, if the page needs rules.
-3. An entry in `src/nav.ts`; `tests/unit/nav.test.ts` checks the page file exists and the screens spec
-   captures it in both themes and both viewports (axe, one `h1`, no overflow). A route outside the nav
-   (a generated page) goes in `EXTRA_ROUTES` of `tests/e2e/screen-routes.ts`.
+3. An entry in `src/nav.ts`: the header's menu shows it, `tests/unit/nav.test.ts` checks the page
+   file exists and the screens spec captures it (axe, one `h1`, no overflow).
 4. Content that changes without a deploy is an endpoint the page fetches, not a build-time read.
 5. `description` on `base-layout.astro` fills the meta description; set it on every content page.
 
@@ -270,7 +272,7 @@ wins over the global tree whatever the bundler's order (`tests/unit/styles.test.
 - **Tokens.** Colour, radius and font come from the custom properties (`var(--primary)`,
   `var(--surface-2)`, `var(--focus-ring)`); never a literal colour. Light values sit in `:root`, dark
   values under `[data-theme='dark']`. `public/theme-init.js` is a file, never inline, and sets
-  `data-theme` on `<html>` before first paint; `services/theme.ts` and the `theme-toggle` keep it in
+  `data-theme` on `<html>` before first paint; `services/theme.ts` and the `theme-menu` keep it in
   step. The brand inputs are the generator's.
 - **No inline style.** No `<style>` element and no `style=` attribute in a template: Astro would hash
   the element, and an attribute is refused by `style-src`. Write a class in the sibling `.scss`.
@@ -281,10 +283,10 @@ wins over the global tree whatever the bundler's order (`tests/unit/styles.test.
 - **44 px.** Every control spans at least 44 px under `(pointer: coarse)`, whatever `data-density`
   says: `@include touch-target` on any new control. No horizontal overflow at any viewport. Compact
   density tightens spacing, never a touch target.
-- **The shell.** `base-layout.astro` is the skip link, the page's one `<main id="main">` and nothing
-  else (see Layer map). `main` has no width and no padding; a page takes `.page-container` or leaves
-  it out.
-- **The theme control** is `src/components/ui/theme-toggle`. **Controls** are the kit's alone (lint,
+- **The shell.** `base-layout.astro` is the frame (see Layer map). The first frontend task's `shell`
+  line restyles or replaces it, and `tests/e2e/shell.spec.ts` changes with it. `main` has no width
+  and no padding; a page takes `.page-container` or leaves it out.
+- **The theme control** is `src/components/ui/theme-menu`. **Controls** are the kit's alone (lint,
   see Import rules). **Fonts** are the brand's `font` input: the system stack, or Inter from
   `@fontsource-variable/inter`, self-hosted by the build; no third-party font host, because the
   policy's `font-src` is `'self'`.
@@ -330,8 +332,7 @@ server's `message`.
   against the generated schema of the error body (the Worker adds `method_not_allowed`).
 - A field the envelope names shows `FIELD_ERROR_COPY` (`applyFieldErrors`); the paths that name no
   field get one `error` toast of `errorMessage('validation_failed')`.
-- The toast fires from the handler after the await, never from code that runs on load. Every route
-  that fetches shows a skeleton while it loads and an `Alert` when it fails.
+- The toast fires from the handler after the await, never from code that runs on load.
 
 <!-- @server-end -->
 
@@ -339,9 +340,9 @@ server's `message`.
 
 `bun run test` is Vitest in Node (a file that needs a DOM starts with the
 `// @vitest-environment jsdom` comment): the layout, every kit component once through Astro's container (`kit.test.ts`), `nav.ts`,
-the theme logic and script, the styles tree, the import boundaries, the Playwright config and a real
-`astro build` into a throwaway folder (`build.test.ts`: the index page references no script but
-`theme-init.js`, every page carries the hashed policy with its directives). A page itself is covered by the e2e suite.
+the header, its menu and sheet, the theme logic and scripts, the styles tree, the import boundaries,
+the Playwright config and a real `astro build` into a throwaway folder (`build.test.ts`: a page runs
+`theme-init.js` and the frame's bundled modules only, and carries the hashed policy). A page itself is covered by the e2e suite.
 <!-- @server-start -->
 
 The data layer is tested against a stubbed `fetch` (`api.test.ts`, `forms.test.ts`,
@@ -365,13 +366,13 @@ the build.
   Beside several frontends: `start --only __PACKAGE_DIR__`, base URL `http://__PACKAGE_DIR__.localhost:__SERVER_PORT__`, and `test` from `support.ts` sends `request` to 127.0.0.1 with the host header. <!-- @frontends -->
 <!-- @server-end -->
   A test tagged `@phone` or `@desktop` belongs to one project; never a runtime `test.skip`.
-  `shell.spec` (skip link, one `main`, overflow, 44 px targets, density, console, policy),
+  `shell.spec` (skip link, one `main`, the banner's home link, `Main` navigation and Theme menu,
+  the phone's navigation sheet, overflow, 44 px targets, density, console, policy),
   `screens.spec` (every nav route and the 404 page, both themes, axe WCAG A and AA, no horizontal
   scroll, one `h1`, no policy violation, screenshots in `test-results/screens/`) and `smoke.spec`
   (the index page, the 404 page and its status; with a server also the API from the page: health
   with a request id, a static page with none, the JSON 404, the reference entity's
-  create and list). Helpers: `tests/e2e/support.ts`. A journey names its data uniquely per run and
-  removes it through the API.
+  create and list). Helpers: `tests/e2e/support.ts`.
 - Tests first: write the failing test, see it red, then the code; each behaviour has a happy path
   and a failure or empty one. Never delete, skip or focus a test.
 
@@ -381,9 +382,8 @@ The build output is static HTML in `dist/` (`bun run build`): any static host se
 files (`_headers`, `_redirects`, `robots.txt`) pass through `public/`; Cloudflare Pages reads
 `_headers` and `_redirects`. The `_headers` file here holds only the immutable cache rule for
 `/_astro/*`, because Pages merges the rules of every file that matches and a header set twice is
-sent twice. Alone, the policy is the meta tag on each page (hashed `script-src` and `style-src`, no
-`'unsafe-inline'`, and `default-src 'self'` with the other fetch directives); a host that sends headers
-adds `frame-ancestors`, which a meta cannot carry.
+sent twice. Alone, the policy is each page's meta (see Styling); a host that sends headers adds
+`frame-ancestors`.
 
 Alone on Cloudflare Pages (Git-connected): root directory this package's path
 (`__PACKAGE_DIR__`), build command `bun install --frozen-lockfile && bun run build`, output
@@ -416,7 +416,7 @@ Never convert many pages in one task: one family at a time.
    the generated text files, and merge its `_redirects` and `_headers` into `public/_redirects` and
    `public/_headers` (keep the `/_astro/*` rule; no `Content-Security-Policy` line). Every URL keeps working except `index.html` and `404.html`, which collide with the template's
    `src/pages/index.astro` and `404.astro`, and `build.test.ts` and the e2e specs assert that those
-   two pages hold no script but `theme-init.js`, so port both as Astro pages in this task (the 404
+   two pages hold no script but `theme-init.js` and the frame's, so port both as Astro pages in this task (the 404
    keeps its `Page not found` heading, which `smoke.spec.ts` reads). URLs, with `build.format: 'file'` and the platform's pretty URLs: an Astro page
    `about.astro` is `about.html`, served at `/about` (200), and `/about/` answers a 308 to `/about`;
    a legacy `public/about/index.html` stays at `/about/` and `/about` redirects to it; a legacy
@@ -446,9 +446,9 @@ Never convert many pages in one task: one family at a time.
 <!-- @server-end -->
    Fix the inventory first or in the page's own migration.
 3. **Page families, one at a time.** For a family (the legal pages, the articles, the product pages):
-   - the stamped header and footer become product code: `src/components/site-header/` and
-     `site-footer/` (a folder each with its `.scss`), placed by a `src/layouts/site-layout.astro`
-     that wraps `base-layout.astro`; the skip link stays first and the page keeps one `<main>`;
+   - the stamped header replaces `src/components/app-header/` (its links become `src/nav.ts`
+     entries) and the footer becomes `src/components/app-footer/`, both placed by
+     `base-layout.astro`; the skip link stays first and the page keeps one `<main>`;
    - an article family becomes a content collection (Adding a content page): the body moves to
      `src/content/<noun>/<slug>.md`, the shared markup to `src/pages/<noun>/[id].astro`;
    - each page's `<title>`, description and `h1` become the layout's props and the front matter;

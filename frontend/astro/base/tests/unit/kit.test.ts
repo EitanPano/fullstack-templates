@@ -10,7 +10,7 @@ import Field from '../../src/components/ui/field/field.astro'
 import Input from '../../src/components/ui/input/input.astro'
 import Skeleton from '../../src/components/ui/skeleton/skeleton.astro'
 import Spinner from '../../src/components/ui/spinner/spinner.astro'
-import ThemeToggle from '../../src/components/ui/theme-toggle/theme-toggle.astro'
+import ThemeMenu from '../../src/components/ui/theme-menu/theme-menu.astro'
 import Toast from '../../src/components/ui/toast/toast.astro'
 
 let container: AstroContainer
@@ -124,7 +124,7 @@ describe('card, alert, spinner, skeleton', () => {
   })
 })
 
-describe('toast and theme-toggle', () => {
+describe('toast and theme-menu', () => {
   it('toast is the labelled live region toasts appear in', async () => {
     const html = await render(Toast)
     expect(html).toContain('data-toast-region')
@@ -132,11 +132,13 @@ describe('toast and theme-toggle', () => {
     expect(html).toContain('aria-label="Notifications"')
   })
 
-  it('theme-toggle is one named icon button with a status line and the three icons', async () => {
-    const html = await render(ThemeToggle)
-    expect(html).toContain('data-theme-toggle')
-    expect(html).toContain('data-theme-toggle-button')
-    expect(html).toContain('data-theme-toggle-status')
-    expect(html.match(/theme-toggle__icon--/g)).toHaveLength(3)
+  it('theme-menu is a button named Theme opening a hidden menu of three radio items', async () => {
+    const html = await render(ThemeMenu)
+    expect(html).toMatch(/<button[^>]*aria-label="Theme"[^>]*aria-haspopup="menu"/)
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toMatch(/<div[^>]*role="menu"[^>]*aria-label="Theme"[^>]*hidden/)
+    const items = [...html.matchAll(/role="menuitemradio"[^>]*>\s*(\w+)\s*</g)].map((m) => m[1])
+    expect(items).toEqual(['Light', 'Dark', 'System'])
+    expect(html.match(/theme-menu__icon--/g)).toHaveLength(3)
   })
 })

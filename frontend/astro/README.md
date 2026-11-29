@@ -8,10 +8,11 @@ false`, [ADR 0014](../../docs/adr/0014-astro-cloudflare-pages.md) K3): the build
 HTML for any static host, or for the `serverless/cloudflare` package of the `astro-cloudflare` stack,
 which serves it with its API on one origin. Generated alone or as the `frontend` of that stack.
 The ten frontend invariants hold ([docs/conventions.md](../../docs/conventions.md)); invariant 9 is
-read as ADR 0014 K3 says. A generated site is a skip link, one `main` and an index route of one `h1`
-and one line of copy, with a 404 page: the header, navigation and footer are product code
-([ADR 0010](../../docs/adr/0010-no-chrome-no-example-screen.md)). It has no accounts and no example
-screen, and no page calls the API.
+read as ADR 0014 K3 says. A generated site is the site frame at any directory
+([ADR 0022](../../docs/adr/0022-shell-by-type.md)): a skip link, a header (the display name as the
+home link, the main navigation from `src/nav.ts`, a theme menu; on a phone the navigation opens in a
+sheet), one `main` and the toast region, with an index route of one `h1` and one line of copy and a
+404 page. No footer. It has no accounts and no example screen, and no page calls the API.
 
 ## Flags
 
@@ -30,9 +31,10 @@ screen, and no page calls the API.
 - `base/`: the files copied into the generated package, including `AGENTS.md`, `bun.lock` and, in a
   stack, the committed `src/services/generated/`. Its `src/` is `pages/`, `layouts/`, `components/`
   (`ui/`, the kit), `services/`, `models/` (one folder per noun), `styles/` and `nav.ts`; `public/`
-  holds `theme-init.js`, the favicon and the host's own files.
+  holds `theme-init.js`, the favicon and the host's own files. `components/` holds the frame's
+  parts beside the kit: `app-header/` and `app-menu/`; the kit's theme control is `ui/theme-menu/`.
 - `tests/cases.yaml`: the generated variants the catalog gates (`default`, `alone`, `islands`,
-  `jobs`, `brand`).
+  `jobs`, `two`, `two-templates`, `two-templates-default`, `one-at-site`, `brand`).
 - `CHANGELOG.md`: version history.
 
 ## Commands
