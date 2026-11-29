@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Button } from '@/shared/components/button/button'
 import './not-found.scss'
 
-// The fallback for a URL outside every route group; the site group has its own inside `main`.
+// The fallback for a URL outside every route group; the main group has its own inside `main`.
 export default function NotFound() {
   return (
     <main className="root-not-found">

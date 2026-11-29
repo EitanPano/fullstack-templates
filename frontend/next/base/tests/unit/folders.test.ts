@@ -12,6 +12,8 @@ import { afterAll, describe, expect, it } from 'vitest'
 //   2. A component of two or more files (checkbox.tsx, checkbox.scss, ...) is a folder named for it.
 //   3. There is one components folder: layout/ for the chrome, so src/components/ does not exist.
 //   4. actions/ holds one folder per noun, and every file in it is named for the noun.
+//   5. layout/ holds no auth frame, loading or error: the auth group is app/(auth)/ whole, and a
+//      group's loading and error are its own route files.
 const REAL_SRC = fileURLToPath(new URL('../../src', import.meta.url))
 
 const posix = (path: string) => path.split(sep).join('/')
@@ -80,6 +82,28 @@ function actionProblems(root: string): string[] {
     .map((name) => `${name}: ${ACTION_RULE}`)
 }
 
+// Rule 5.
+const NOT_LAYOUT = /(^|-)(auth|loading|error)(-|\.|$)/
+function layoutProblems(root: string): string[] {
+  return files(root, 'layout')
+    .filter((name) => NOT_LAYOUT.test(name.split('/')[1] ?? ''))
+    .sort()
+    .map((name) => `${name}: an auth frame, loading or error belongs to its route group in app/`)
+}
+
+// @server:auth-start
+// The auth group, whole, in app/(auth)/: its frame, loading, error, card and the two screens.
+const AUTH_GROUP = [
+  'app/(auth)/layout.tsx',
+  'app/(auth)/loading.tsx',
+  'app/(auth)/error.tsx',
+  'app/(auth)/_components/auth-card/auth-card.tsx',
+  'app/(auth)/_components/auth-loading/auth-loading.tsx',
+  'app/(auth)/login/page.tsx',
+  'app/(auth)/signup/page.tsx',
+]
+// @server:auth-end
+
 describe('the folder rules', () => {
   it('scans the real tree', () => {
     expect(files(REAL_SRC, 'models').length).toBeGreaterThan(0)
@@ -101,6 +125,17 @@ describe('the folder rules', () => {
   it('keeps one folder per noun in actions/', () => {
     expect(actionProblems(REAL_SRC)).toEqual([])
   })
+
+  it('keeps no auth frame, loading or error in layout/', () => {
+    expect(layoutProblems(REAL_SRC)).toEqual([])
+  })
+  // @server:auth-start
+
+  it('keeps the auth group whole in app/(auth)/', () => {
+    expect(AUTH_GROUP.filter((name) => !existsSync(join(REAL_SRC, name)))).toEqual([])
+    expect(existsSync(join(REAL_SRC, 'shared/components/auth-card'))).toBe(false)
+  })
+  // @server:auth-end
 })
 
 describe('the scan itself', () => {
@@ -125,12 +160,12 @@ describe('the scan itself', () => {
       'models/order-line/interface.ts': 'export {}\n',
       'layout/app-menu/app-menu.tsx': 'export {}\n',
       'layout/app-menu/app-menu.scss': '\n',
-      'layout/app-sign-out-item.tsx': 'export {}\n',
+      'layout/app-logout-item.tsx': 'export {}\n',
       'shared/components/button/button.tsx': 'export {}\n',
       'shared/components/button/button.test.tsx': 'export {}\n',
       'shared/components/form/input.tsx': 'export {}\n',
-      'app/(site)/post/_components/post-card/post-card.tsx': 'export {}\n',
-      'app/(site)/post/_components/post-card/post-card.scss': '\n',
+      'app/(main)/post/_components/post-card/post-card.tsx': 'export {}\n',
+      'app/(main)/post/_components/post-card/post-card.scss': '\n',
       'actions/post/post.ts': 'export {}\n',
       'actions/post/post.form.ts': 'export {}\n',
       'actions/post/post.form.test.ts': 'export {}\n',
@@ -140,6 +175,21 @@ describe('the scan itself', () => {
     expect(modelProblems(root)).toEqual([])
     expect(stemProblems(root)).toEqual([])
     expect(strayComponents(root)).toEqual([])
+    expect(layoutProblems(root)).toEqual([])
+  })
+
+  it('refuses an auth frame, a loading or an error in layout/', () => {
+    const root = seed({
+      'layout/app-auth/app-auth.tsx': 'export {}\n',
+      'layout/app-main-loading.tsx': 'export {}\n',
+      'layout/app-main-error.tsx': 'export {}\n',
+      'layout/app-header/app-header.tsx': 'export {}\n',
+    })
+    expect(layoutProblems(root)).toEqual([
+      'layout/app-auth/app-auth.tsx: an auth frame, loading or error belongs to its route group in app/',
+      'layout/app-main-error.tsx: an auth frame, loading or error belongs to its route group in app/',
+      'layout/app-main-loading.tsx: an auth frame, loading or error belongs to its route group in app/',
+    ])
   })
 
   it('refuses a file in models/ that is not an entity file', () => {
@@ -166,13 +216,13 @@ describe('the scan itself', () => {
       'shared/components/checkbox/checkbox.test.tsx': 'export {}\n',
       'shared/components/badge.tsx': 'export {}\n',
       'shared/components/badge.test.tsx': 'export {}\n',
-      'app/(site)/post/_components/post-card.tsx': 'export {}\n',
-      'app/(site)/post/_components/post-card.scss': '\n',
-      'app/(site)/post/page.tsx': 'export {}\n',
-      'app/(site)/post/page.scss': '\n',
+      'app/(main)/post/_components/post-card.tsx': 'export {}\n',
+      'app/(main)/post/_components/post-card.scss': '\n',
+      'app/(main)/post/page.tsx': 'export {}\n',
+      'app/(main)/post/page.scss': '\n',
     })
     expect(stemProblems(root)).toEqual([
-      'app/(site)/post/_components/post-card.scss: post-card.scss, post-card.tsx share a stem, put them in post-card/',
+      'app/(main)/post/_components/post-card.scss: post-card.scss, post-card.tsx share a stem, put them in post-card/',
       'layout/app-menu.scss: app-menu.scss, app-menu.tsx share a stem, put them in app-menu/',
       'shared/components/badge.test.tsx: badge.test.tsx, badge.tsx share a stem, put them in badge/',
     ])
@@ -182,13 +232,13 @@ describe('the scan itself', () => {
     const root = seed({
       'actions/auth.ts': 'export {}\n',
       'actions/auth.form.ts': 'export {}\n',
-      'actions/auth/sign-in.ts': 'export {}\n',
+      'actions/auth/login.ts': 'export {}\n',
       'actions/auth/auth.ts': 'export {}\n',
     })
     expect(actionProblems(root)).toEqual([
       `actions/auth.form.ts: ${ACTION_RULE}`,
       `actions/auth.ts: ${ACTION_RULE}`,
-      `actions/auth/sign-in.ts: ${ACTION_RULE}`,
+      `actions/auth/login.ts: ${ACTION_RULE}`,
     ])
   })
 

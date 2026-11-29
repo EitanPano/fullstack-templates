@@ -26,7 +26,7 @@ export const action = createSafeActionClient({ handleServerError })
 // per request), so a revoked or expired session stops the action here.
 export const accountAction = action.use(async ({ next }) => {
   const session = await readSession()
-  if (!session) throw new ActionError('Sign in to continue.')
+  if (!session) throw new ActionError('Log in to continue.')
   return next({ ctx: { session } })
 })
 

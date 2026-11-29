@@ -22,7 +22,7 @@ describe('accountAction', () => {
 
     const result = await accountAction.action(handler)()
 
-    expect(result.serverError).toBe('Sign in to continue.')
+    expect(result.serverError).toBe('Log in to continue.')
     expect(handler).not.toHaveBeenCalled()
   })
 
@@ -61,6 +61,6 @@ describe('roleAction', () => {
 
     const result = await roleAction('admin').action(() => Promise.resolve('done'))()
 
-    expect(result.serverError).toBe('Sign in to continue.')
+    expect(result.serverError).toBe('Log in to continue.')
   })
 })

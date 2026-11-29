@@ -1,5 +1,44 @@
 # Changelog
 
+## 6.0.0 — 2026-11-29
+
+The frame by the directory's type, the auth group in one folder, and one term set: login, signup, logout ([ADR 0022](../../docs/adr/0022-shell-by-type.md), which supersedes ADR 0010 D1 and D2). A generated app opens with a header (the display name as the home link, theme tokens only), the `Main` nav in the header (`site`, `platform`, any other directory) or in a side nav (`app`, `admin`), a phone sheet for the nav, and the controls: the user menu with the server's `auth`, the theme menu without. A project generated from 5.x keeps its tree; there is no migration tool.
+
+### Breaking
+
+| What | Before | Now |
+| --- | --- | --- |
+| Main group | `app/(site)/` (`SiteLayout`, `SiteError`, `SiteNotFound`, `.site-not-found`) | `app/(main)/` (`MainLayout`, `MainError`, `MainNotFound`, `.main-not-found`); its `layout.tsx` renders `layout/app-main-layout/` with `NAV`. "site" now names only the type. |
+| Routes | `/sign-in`, `/sign-up` | `/login`, `/signup` (`app/(auth)/login/`, `app/(auth)/signup/`); `safeNextPath` refuses them as a `next`. |
+| Auth screens | `sign-in/_components/{sign-in,sign-in-form}`, `sign-up/_components/{sign-up,sign-up-form}`; `SignIn`, `SignInForm`, `SignUp`, `SignUpForm` | `login/_components/{login,login-form}`, `signup/_components/{signup,signup-form}`; `Login`, `LoginForm`, `Signup`, `SignupForm`. Titles and buttons read Login, Signup, Logout (`Logging in…`). |
+| Auth group pieces | `shared/components/auth-card/`, `layout/app-auth-loading/` (`AppAuthLoading`) | `app/(auth)/_components/auth-card/` (its sheet unlayered now), `app/(auth)/_components/auth-loading/` (`AuthLoading`). |
+| Actions and constants | `signIn`, `signUp`, `signOut`; `signInSchema`, `signUpSchema`, `SignInInput`, `SignUpInput`; `SIGN_IN_COPY`, `SIGN_UP_COPY`; `SIGN_IN_PATH` | `login`, `signup`, `logout` (the action file imports `services/auth` as `authApi`); `loginSchema`, `signupSchema`, `LoginInput`, `SignupInput`; `LOGIN_COPY`, `SIGNUP_COPY`; `LOGIN_PATH`. |
+| Copy | "Sign in to continue.", "Sign in again.", "Sign in instead.", "Too many sign-in/sign-up attempts" | "Log in to continue.", "Log in again.", "Log in instead.", "Too many login/signup attempts". |
+| Account controls | `layout/app-account-menu` (async), `layout/app-account-menu-skeleton`, `layout/app-sign-out-item.tsx`, `AppUserMenu` (a client avatar menu with an items slot) | `layout/app-user-menu/`: `AppUserMenu` (async, reads the session, `settingsHref?`) over `AppUserMenuDropdown` (signed out: Login, Signup, Theme; signed in: the email, Settings when passed, Theme, Logout); `layout/app-user-menu-skeleton/` is the `Suspense` fallback. All under `server:auth`. |
+| Theme control | `AppThemeMenu`, items only | `AppThemeMenu` standalone (a `Theme` button and its menu) or, with `items`, the labelled group inside another menu. |
+| Toaster | `shared/components/toaster/` mounted by `app/layout.tsx`, reading the theme | `layout/app-toast-host/` (`AppToastHost`) mounted by `app/layout.tsx` after every group; `Toaster` takes `theme` and stays the primitive and facade, with `toastError`. |
+| Frame | none: `(site)/layout.tsx` was the skip link and `main` | `layout/app-main-layout/`, `app-header/`, `app-side-nav/` (`onlyWhen: sidenav`), `app-menu/` (`aria-current="page"`; the path read in `Suspense`, so a catch-all route still prerenders), `app-nav-sheet/` (`Open navigation`, the `Navigation` dialog). |
+| Profile | `SignOutButton` (`sign-out-button.tsx`), "Sign out" | `LogoutButton` (`logout-button.tsx`), "Logout". |
+| e2e helpers | `fillSignIn`, `fillSignUp`, `signOutThroughUi` | `fillLogin`, `fillSignup`, `logoutThroughUi`. |
+| `AGENTS.md` | `layout/` as "app chrome"; The shell: no header | The `layout/` rule (what stays on screen around `main`, and the connected controls it composes), the auth group, the frame per type, rows for a header control, the side nav and a footer (`layout/app-footer/` by need); The shell says the first frontend task's `shell` line restyles or replaces the frame and `shell.spec.ts` changes with it. 6598 words before, 6583 after. |
+
+Tests removed, with their successors:
+
+| Removed | Successor |
+| --- | --- |
+| `layout/app-account-menu/app-account-menu.test.tsx` (avatar and email, sign-out item, signed-out link) | `layout/app-user-menu/app-user-menu.test.tsx` › `AppUserMenu (the session read)` and `AppUserMenuDropdown` › Logout runs the action |
+| `app-user-menu.test.tsx` › theme offers, switches, unresolved theme | `app-theme-menu.test.tsx` (items and standalone) and `app-user-menu.test.tsx` › switches the theme from the menu |
+| `app-user-menu.test.tsx` › items slot above the theme choices | `app-user-menu.test.tsx` › the item order signed out, signed in, and with Settings |
+| `app/(site)/layout.test.tsx` › no banner, navigation or contentinfo | `app/(main)/layout.test.tsx` › one main, a banner holding a link home, no contentinfo; the Main navigation by type |
+| `shell.spec.ts` › the 404's only control is "Back to the start" | the same tests: the 404's control and the header's controls, each 44 px on the phone |
+
+### Added
+
+- Unit tests: `app-menu`, `app-header`, `app-side-nav`, `app-nav-sheet`, `app-toast-host`, `app-user-menu-skeleton`; `folders.test.ts` refuses an auth frame, loading or error in `layout/` and, with auth, checks the auth group whole in `app/(auth)/`.
+- `shell.spec.ts`: a banner holds a link to `/`; the `Main` navigation inside the banner (`@nosidenav`) or outside it (`@sidenav`); the banner holds `Account menu` with auth, `Theme` without; on the phone `Open navigation` opens the `Navigation` dialog with the nav entries and choosing one closes it. `auth.spec.ts`: the user menu leads a visitor to the login screen.
+- Case `site`: the `site` directory with auth on.
+- Icons `MenuIcon`, `SettingsIcon`, `SunMoonIcon`.
+
 ## 5.0.0 — 2026-11-24
 
 The generated client follows the server's sample rename: `/api/module` is `/api/entity`, `getApiModule*`, `postApiModule`, `patchApiModuleById` and `deleteApiModuleById` are `getApiEntity*`, `postApiEntity`, `patchApiEntityById` and `deleteApiEntityById`, and `Module`, `ModulePage`, `CreateModuleBody`, `UpdateModuleBody` are `Entity`, `EntityPage`, `CreateEntityBody`, `UpdateEntityBody`. Re-run `bun run api:types` after the server moves. No behaviour change.

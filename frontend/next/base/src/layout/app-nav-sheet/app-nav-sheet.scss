@@ -1,0 +1,8 @@
+@use 'setup/breakpoints';
+
+// The trigger exists on a phone only; from the tablet breakpoint the nav is on screen.
+.nav-sheet__trigger {
+  @include breakpoints.up(md) {
+    display: none;
+  }
+}
