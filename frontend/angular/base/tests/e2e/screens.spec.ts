@@ -11,7 +11,7 @@ import { screenProblems, setTheme } from './support'
 // auth, in the project's viewport and in both themes. The theme is stored before the page loads
 // (as ThemeService writes it), so it holds whatever the brand's default theme is. Each screen is
 // also checked: no WCAG A/AA axe violation, no sideways scroll, exactly one h1.
-// A route also in SIGNED_IN_ROUTES is captured only signed in: signed out it would be the sign-in
+// A route also in SIGNED_IN_ROUTES is captured only signed in: signed out it would be the login
 // redirect, written to the same file name.
 const THEMES = ['light', 'dark'] as const
 type Theme = (typeof THEMES)[number]

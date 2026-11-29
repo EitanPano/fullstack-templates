@@ -1,0 +1,7 @@
+// The row under the header: the side nav (app and admin) and `main`, filling the rest of the
+// column so `main` reaches the viewport bottom.
+.main-layout__body {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}

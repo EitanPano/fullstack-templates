@@ -1,6 +1,6 @@
 import type { PublicUser } from '@/models/user/type'
 
-// What the auth tests share: an account as the API names it, the sign-in response around it, and
+// What the auth tests share: an account as the API names it, the login response around it, and
 // an error envelope. Kept out of each test so the contract's shape is spelled once.
 export const USER: PublicUser = {
   id: 'u1',

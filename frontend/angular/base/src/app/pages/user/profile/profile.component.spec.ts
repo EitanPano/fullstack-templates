@@ -115,11 +115,11 @@ describe('ProfileComponent', () => {
     expect(load).toHaveBeenCalledOnce()
   })
 
-  it('signs out from the header button', async () => {
+  it('logs out from the page header button', async () => {
     status.set('loaded')
     profile.set(PROFILE)
     const { buttonByText } = await render()
-    buttonByText('Sign out')?.click()
+    buttonByText('Logout')?.click()
     expect(logout).toHaveBeenCalledOnce()
   })
 

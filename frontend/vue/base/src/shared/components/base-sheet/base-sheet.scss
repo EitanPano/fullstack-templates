@@ -1,0 +1,59 @@
+@use 'setup/functions';
+
+// Reka's Dialog as a side panel: the backdrop and the panel are siblings in the portal. The panel
+// fills the viewport's height at the inline start; data-state is open or closed.
+.sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: functions.z(overlay);
+  background: var(--backdrop);
+}
+
+.sheet {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: functions.z(overlay);
+  display: flex;
+  flex-direction: column;
+  inline-size: min(20rem, 85vw);
+  border-inline-end: 1px solid var(--border-strong);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-2);
+  overflow-y: auto;
+
+  &[data-state='open'] {
+    animation: sheet-in 150ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'] {
+      animation: none;
+    }
+  }
+}
+
+.sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: functions.space(3);
+  padding-block: functions.space(2);
+  padding-inline: functions.space(4);
+  border-block-end: 1px solid var(--border);
+}
+
+.sheet__title {
+  font-size: var(--text-lg);
+}
+
+.sheet__body {
+  padding: functions.space(2);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}

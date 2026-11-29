@@ -78,10 +78,10 @@ describe('login and signup', () => {
     expect(
       withCopy(
         error as never,
-        { conflict: 'That email is already registered. Sign in instead.' },
+        { conflict: 'That email is already registered. Use Login instead.' },
         { fields: { conflict: 'email' } },
       ).fieldErrors,
-    ).toEqual({ email: 'That email is already registered. Sign in instead.' })
+    ).toEqual({ email: 'That email is already registered. Use Login instead.' })
   })
 })
 
@@ -104,7 +104,7 @@ describe('logout', () => {
 
     expect(hasSessionHint()).toBe(false)
     expect(console.error).toHaveBeenCalledWith(
-      '[auth] sign-out could not revoke the session',
+      '[auth] logout could not revoke the session',
       expect.anything(),
     )
   })

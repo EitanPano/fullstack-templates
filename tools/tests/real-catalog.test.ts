@@ -223,3 +223,81 @@ describe('a frontend alone is a subset of its default stack', () => {
     }, 60_000)
   }
 })
+
+// ADR 0022: the auth group in one folder (V01), the frame by type (V03), no user menu without
+// auth (V04), asserted on generated trees so the real templates and the type selections meet.
+describe('the shell by frontend type', () => {
+  const SPAS = [
+    { id: 'react', src: 'src' },
+    { id: 'vue', src: 'src' },
+    { id: 'angular', src: 'src/app' },
+  ]
+  const walk = (dir: string): string[] =>
+    existsSync(dir)
+      ? listFiles(dir).map((file) => path.relative(dir, file).split(path.sep).join('/'))
+      : []
+  const importsOf = (text: string) =>
+    [...text.matchAll(/(?:from\s+|import\s*\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1] as string)
+
+  for (const { id, src } of SPAS) {
+    test(`${id}: layout/ holds no auth part and only auth.routes reaches pages/auth`, () => {
+      generated({ stack: `${id}-bun-express` }, (out) => {
+        const root = path.join(out, 'frontend', src)
+        expect(walk(path.join(root, 'layout')).filter((f) => /auth/.test(f))).toEqual([])
+        expect(
+          walk(path.join(root, 'pages/auth')).some((f) => /^auth\.routes\.tsx?$/.test(f)),
+        ).toBe(true)
+        const outside = walk(root).filter(
+          (f) => !f.startsWith('pages/auth/') && /\.(ts|tsx|vue)$/.test(f),
+        )
+        const reaching = outside.flatMap((f) =>
+          importsOf(readFileSync(path.join(root, f), 'utf8'))
+            .filter((spec) => spec.includes('pages/auth'))
+            .map((spec) => `${f} -> ${spec}`),
+        )
+        expect(reaching.filter((line) => !/pages\/auth\/auth\.routes$/.test(line))).toEqual([])
+        expect(reaching.length).toBeGreaterThan(0)
+        expect(existsSync(path.join(root, 'layout/app-user-menu'))).toBe(true)
+        expect(existsSync(path.join(root, 'layout/app-side-nav'))).toBe(false)
+      })
+    }, 60_000)
+    test(`${id}: without auth there is no auth group and no user menu`, () => {
+      generated({ stack: `${id}-bun-express`, flags: ['auth=false'] }, (out) => {
+        const root = path.join(out, 'frontend', src)
+        expect(existsSync(path.join(root, 'pages/auth'))).toBe(false)
+        expect(existsSync(path.join(root, 'layout/app-user-menu'))).toBe(false)
+        expect(existsSync(path.join(root, 'layout/app-theme-menu'))).toBe(true)
+      })
+    }, 60_000)
+    test(`${id}: at admin the frame has the side nav`, () => {
+      generated(
+        { stack: `${id}-bun-express`, frontends: [{ dir: 'admin', template: `frontend/${id}` }] },
+        (out) => {
+          expect(existsSync(path.join(out, 'admin', src, 'layout/app-side-nav'))).toBe(true)
+        },
+      )
+    }, 60_000)
+  }
+
+  test('next: the auth group is app/(auth), layout/ holds no auth part, the type picks the side nav', () => {
+    generated({ stack: 'next-bun-express' }, (out) => {
+      const root = path.join(out, 'frontend/src')
+      expect(existsSync(path.join(root, 'app/(auth)/login'))).toBe(true)
+      expect(existsSync(path.join(root, 'app/(auth)/signup'))).toBe(true)
+      expect(existsSync(path.join(root, 'app/(main)'))).toBe(true)
+      expect(walk(path.join(root, 'layout')).filter((f) => /auth/.test(f))).toEqual([])
+      expect(existsSync(path.join(root, 'layout/app-user-menu'))).toBe(true)
+      expect(existsSync(path.join(root, 'layout/app-side-nav'))).toBe(false)
+    })
+    generated({ stack: 'next-bun-express', flags: ['auth=false'] }, (out) => {
+      expect(existsSync(path.join(out, 'frontend/src/app/(auth)'))).toBe(false)
+      expect(existsSync(path.join(out, 'frontend/src/layout/app-user-menu'))).toBe(false)
+    })
+    generated(
+      { stack: 'next-bun-express', frontends: [{ dir: 'app', template: 'frontend/next' }] },
+      (out) => {
+        expect(existsSync(path.join(out, 'app/src/layout/app-side-nav'))).toBe(true)
+      },
+    )
+  }, 120_000)
+})

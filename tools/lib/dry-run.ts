@@ -14,6 +14,7 @@ import { UNPROCESSED_HINT, findUnprocessed } from './unprocessed'
 import { isApiKind } from './package-dir'
 import {
   FRONTENDS_SELECTION,
+  FRONTEND_TYPES,
   FRONTEND_SELECTION,
   SERVER_SELECTION,
   SINGLE_SELECTION,
@@ -80,6 +81,10 @@ function unprocessedProblems(template: LoadedTemplate): string[] {
   })
 }
 
+// Every `@name` in a file, with or without the -start and -end suffixes: a superset of its markers
+// is enough for the projection key.
+const MARKER_NAME = /@([a-z][a-z0-9-]*(?::[a-z0-9-]+)?)/g
+
 // `serverNames` are the flags and capability kinds the catalog servers declare; a frontend sees
 // each as server:<name>, on or off, and on only when the plan has a server.
 export function dryRunMarkers(
@@ -112,6 +117,20 @@ export function dryRunMarkers(
   }
 
   const problems = new Set<string>(unprocessedProblems(template))
+  const checked = new Map<string, Set<string>>()
+  const names = new Map<string, string[]>()
+  // `@nox` resolves to `nox` when selected, else to `x` negated, so both names enter the key.
+  const projection = (content: string, selections: Record<string, boolean>) => {
+    let raw = names.get(content)
+    if (raw === undefined) {
+      const found = [...content.matchAll(MARKER_NAME)].map((match) => match[1] as string)
+      raw = [...new Set(found.flatMap((name) => [name, name.replace(/-(start|end)$/, '')]))]
+      names.set(content, raw)
+    }
+    const value = (name: string) =>
+      Object.hasOwn(selections, name) ? String(selections[name]) : '-'
+    return raw.map((name) => `${value(name)}${value(name.slice(2))}`).join(',')
+  }
   for (const capabilities of capabilityCombinations(template)) {
     const overlays = Object.entries(capabilities).flatMap(([kind, provider]) => {
       const overlay = template.overlays.get(`${kind}/${provider}`)
@@ -119,57 +138,69 @@ export function dryRunMarkers(
     })
     const files = filesFor(template, overlays)
 
-    for (let mask = 0; mask < 2 ** flagNames.length; mask++) {
-      const switches: Record<string, boolean> = {}
-      flagNames.forEach((name, index) => (switches[name] = (mask & (1 << index)) !== 0))
-      const hasServer = switches[SERVER_SELECTION] === true
-      const single = switches[SINGLE_SELECTION] === true
-      // Single without a server cannot happen, and selectionsFor would make it split again.
-      if (single && !hasServer) continue
-      const facts = Object.fromEntries(
-        factNames.map((name) => [name, switches[SERVER_PREFIX + name] === true]),
-      )
-      // A server selection cannot be on in a plan without a server.
-      if (!hasServer && Object.values(facts).some(Boolean)) continue
-      delete switches[SERVER_SELECTION]
-      delete switches[SINGLE_SELECTION]
-      const hasSdk = switches[SDK_SELECTION] === true
-      delete switches[SDK_SELECTION]
-      const frontend = kind === 'serverless' ? switches[FRONTEND_SELECTION] === true : undefined
-      const several =
-        (kind === 'serverless' || kind === 'frontend') && switches[FRONTENDS_SELECTION] === true
-      // Several frontends cannot be on in a plan with none, nor beside no API package.
-      if (several && kind === 'serverless' && frontend !== true) continue
-      if (several && kind === 'frontend' && !hasServer) continue
-      delete switches[FRONTEND_SELECTION]
-      delete switches[FRONTENDS_SELECTION]
-      for (const name of factNames) delete switches[SERVER_PREFIX + name]
-      const selections = selectionsFor(
-        template,
-        switches,
-        hasServer,
-        single,
-        capabilities,
-        facts,
-        frontend,
-        several,
-        hasSdk,
-      )
+    // A frontend runs once per type and once outside the four: one type at a time, not a switch
+    // each, since a directory has one type (ADR 0022 S6).
+    for (const type of kind === 'frontend' ? [null, ...FRONTEND_TYPES] : [null])
+      for (let mask = 0; mask < 2 ** flagNames.length; mask++) {
+        const switches: Record<string, boolean> = {}
+        flagNames.forEach((name, index) => (switches[name] = (mask & (1 << index)) !== 0))
+        const hasServer = switches[SERVER_SELECTION] === true
+        const single = switches[SINGLE_SELECTION] === true
+        // Single without a server cannot happen, and selectionsFor would make it split again.
+        if (single && !hasServer) continue
+        const facts = Object.fromEntries(
+          factNames.map((name) => [name, switches[SERVER_PREFIX + name] === true]),
+        )
+        // A server selection cannot be on in a plan without a server.
+        if (!hasServer && Object.values(facts).some(Boolean)) continue
+        delete switches[SERVER_SELECTION]
+        delete switches[SINGLE_SELECTION]
+        const hasSdk = switches[SDK_SELECTION] === true
+        delete switches[SDK_SELECTION]
+        const frontend = kind === 'serverless' ? switches[FRONTEND_SELECTION] === true : undefined
+        const several =
+          (kind === 'serverless' || kind === 'frontend') && switches[FRONTENDS_SELECTION] === true
+        // Several frontends cannot be on in a plan with none, nor beside no API package.
+        if (several && kind === 'serverless' && frontend !== true) continue
+        if (several && kind === 'frontend' && !hasServer) continue
+        delete switches[FRONTEND_SELECTION]
+        delete switches[FRONTENDS_SELECTION]
+        for (const name of factNames) delete switches[SERVER_PREFIX + name]
+        const selections = selectionsFor(
+          template,
+          switches,
+          hasServer,
+          single,
+          capabilities,
+          facts,
+          frontend,
+          several,
+          hasSdk,
+          type,
+        )
 
-      for (const file of files) {
-        const where = relative(template.dir, file)
-        const syntaxes = commentSyntaxesFor(file)
-        if (syntaxes.length === 0 || inGeneratedDir(packagePath(template, overlays, file))) continue
-        try {
-          const output = applyMarkers(read(file), syntaxes, where, selections)
-          const leftover = findLeftoverMarker(output, syntaxes[0])
-          if (leftover !== null) problems.add(`${where}: leftover marker ${leftover}`)
-        } catch (error) {
-          if (!(error instanceof MarkerError)) throw error
-          problems.add(error.message)
+        for (const file of files) {
+          const where = relative(template.dir, file)
+          const syntaxes = commentSyntaxesFor(file)
+          if (syntaxes.length === 0 || inGeneratedDir(packagePath(template, overlays, file)))
+            continue
+          // A file's output depends only on the selections its markers name, so each projection
+          // of the selections onto those names is checked once.
+          const key = projection(read(file), selections)
+          const seen = checked.get(file) ?? new Set<string>()
+          checked.set(file, seen)
+          if (seen.has(key)) continue
+          seen.add(key)
+          try {
+            const output = applyMarkers(read(file), syntaxes, where, selections)
+            const leftover = findLeftoverMarker(output, syntaxes[0])
+            if (leftover !== null) problems.add(`${where}: leftover marker ${leftover}`)
+          } catch (error) {
+            if (!(error instanceof MarkerError)) throw error
+            problems.add(error.message)
+          }
         }
       }
-    }
   }
   return [...problems]
 }

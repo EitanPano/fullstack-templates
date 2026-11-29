@@ -16,7 +16,7 @@ export type ErrorCopy = Partial<Record<string, string>>
 
 export const DEFAULT_COPY: Record<ErrorCode | 'network', string> = {
   validation_failed: 'Check the form and try again.',
-  unauthenticated: 'Your session has expired. Sign in again.',
+  unauthenticated: 'Your session has expired. Log in again.',
   forbidden: "You don't have access to this.",
   not_found: "We couldn't find that.",
   conflict: 'That conflicts with something that already exists.',

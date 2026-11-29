@@ -141,8 +141,8 @@ describe('safeNextPath', () => {
     expect(safeNextPath(['/a'])).toBe('/')
   })
 
-  it('does not send a signed-in account back to the sign-in screens', () => {
-    expect(safeNextPath('/sign-in?next=/x')).toBe('/')
-    expect(safeNextPath('/sign-up')).toBe('/')
+  it('does not send a signed-in account back to the login screens', () => {
+    expect(safeNextPath('/login?next=/x')).toBe('/')
+    expect(safeNextPath('/signup')).toBe('/')
   })
 })

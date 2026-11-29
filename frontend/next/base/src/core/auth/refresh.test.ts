@@ -135,7 +135,7 @@ describe('refreshSession', () => {
     expect(forwarded).not.toContain(expired)
   })
 
-  it('keeps the cookies when the API cannot answer (an outage is not a sign-out)', async () => {
+  it('keeps the cookies when the API cannot answer (an outage is not a logout)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const down = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'))
     vi.stubGlobal('fetch', down)

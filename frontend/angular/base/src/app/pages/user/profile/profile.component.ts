@@ -28,7 +28,7 @@ import { UserStore } from '@app/store/user.store'
 import { profileForm } from '../user.form'
 
 // The signed-in account: e-mail, role, when it was created, whether the address is verified, its
-// phone number (the one editable field) and sign-out. Leaving with an unsaved phone number asks
+// phone number (the one editable field) and Logout. Leaving with an unsaved phone number asks
 // first (unsavedChangesGuard on the route).
 @Component({
   selector: 'app-profile',
@@ -92,7 +92,7 @@ export class ProfileComponent {
     if (outcome.ok) this.notifications.showSuccess('profile.saved')
   }
 
-  protected signOut(): void {
+  protected logout(): void {
     void this.auth.logout()
   }
 }

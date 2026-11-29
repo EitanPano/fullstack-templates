@@ -21,17 +21,17 @@ describe('safeNextPath', () => {
     ['undefined', undefined],
     ['null', null],
     ['an array', ['/a']],
-    ['the sign-in screen', '/sign-in'],
-    ['the sign-up screen with a query', '/sign-up?x=1'],
-    ['the sign-in screen with a hash', '/sign-in#x'],
-    ['the sign-in screen in capitals', '/Sign-In'],
-    ['the sign-in screen with an encoded letter', '/%73ign-in'],
+    ['the login screen', '/login'],
+    ['the signup screen with a query', '/signup?x=1'],
+    ['the login screen with a hash', '/login#x'],
+    ['the login screen in capitals', '/LogIn'],
+    ['the login screen with an encoded letter', '/%6Cogin'],
     ['a malformed escape', '/%zz'],
   ])('sends %s home', (_what, value) => {
     expect(safeNextPath(value)).toBe('/')
   })
 
-  it.each(['/profile', '/profile?tab=1#x', '/a/b', '/sign-in-help', '/'])('keeps %s', (value) => {
+  it.each(['/profile', '/profile?tab=1#x', '/a/b', '/login-help', '/'])('keeps %s', (value) => {
     expect(safeNextPath(value)).toBe(value)
   })
 })

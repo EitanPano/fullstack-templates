@@ -8,6 +8,8 @@ export {
   EyeOffIcon,
   InboxIcon,
   LogOutIcon,
+  MenuIcon,
+  SunMoonIcon,
   TriangleAlertIcon,
   UserIcon,
   XIcon,

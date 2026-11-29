@@ -1,0 +1,7 @@
+<ng-template #panel>
+  <app-toast
+    [toasts]="notifications.toasts()"
+    (dismissed)="notifications.dismiss($event)"
+    (held)="notifications.hold($event)"
+  />
+</ng-template>

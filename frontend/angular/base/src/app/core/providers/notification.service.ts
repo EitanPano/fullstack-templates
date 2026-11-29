@@ -1,10 +1,7 @@
-import { Overlay, OverlayRef } from '@angular/cdk/overlay'
-import { ComponentPortal } from '@angular/cdk/portal'
-import { ComponentRef, DestroyRef, Injectable, inject, signal } from '@angular/core'
+import { DestroyRef, Injectable, inject, signal } from '@angular/core'
 
 import type { Toast, ToastAction } from '@app/models/notification/interface'
 import type { ToastKind, ToastParams } from '@app/models/notification/type'
-import { ToastComponent } from '@app/shared/components/toast/toast.component'
 
 const TIMEOUT_MS: Record<ToastKind, number> = {
   success: 4000,
@@ -21,18 +18,15 @@ interface Countdown {
 }
 
 // The toast queue. A caller passes a key of the copy table (never raw text), so the toast follows
-// the language. The queue renders through the toast component on the CDK overlay, created on the
-// first toast. Call it from the handler that awaited the work, never from an interceptor.
-// Timers pause while the list is hovered or focused (WCAG 2.2.1) and resume afterwards.
+// the language. `layout/app-toast-host` renders the queue; this service owns no DOM. Call it from
+// the handler that awaited the work, never from an interceptor. Timers pause while the list is
+// hovered or focused (`hold`, WCAG 2.2.1) and resume afterwards.
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private readonly overlay = inject(Overlay)
   private readonly queue = signal<readonly Toast[]>([])
   private readonly countdowns = new Map<number, Countdown>()
   private held = false
   private nextId = 1
-  private overlayRef: OverlayRef | null = null
-  private panel: ComponentRef<ToastComponent> | null = null
 
   readonly toasts = this.queue.asReadonly()
 
@@ -41,7 +35,6 @@ export class NotificationService {
       this.countdowns.forEach(({ timer }) => {
         if (timer !== null) clearTimeout(timer)
       })
-      this.overlayRef?.dispose()
     })
   }
 
@@ -66,7 +59,6 @@ export class NotificationService {
     if (countdown?.timer != null) clearTimeout(countdown.timer)
     this.countdowns.delete(id)
     this.queue.update((toasts) => toasts.filter((toast) => toast.id !== id))
-    this.render()
   }
 
   // Holds every countdown while the user reads or acts on the list, then restarts them with the
@@ -106,14 +98,10 @@ export class NotificationService {
         timeoutMs,
       },
     ])
-    if (action) {
-      this.render()
-      return id
-    }
+    if (action) return id
     const countdown: Countdown = { remainingMs: timeoutMs, startedAt: Date.now(), timer: null }
     this.countdowns.set(id, countdown)
     if (!this.held) this.start(id, countdown)
-    this.render()
     return id
   }
 
@@ -122,24 +110,5 @@ export class NotificationService {
     countdown.timer = setTimeout(() => {
       this.dismiss(id)
     }, countdown.remainingMs)
-  }
-
-  // Keeps the panel in step with the queue. The panel stays attached once created, so its live
-  // region exists before a toast lands in it and assistive technology announces the arrival.
-  private render(): void {
-    if (!this.panel) {
-      this.overlayRef = this.overlay.create({
-        positionStrategy: this.overlay.position().global().bottom().end(),
-        panelClass: 'toast-overlay',
-      })
-      this.panel = this.overlayRef.attach(new ComponentPortal(ToastComponent))
-      this.panel.instance.dismissed.subscribe((id) => {
-        this.dismiss(id)
-      })
-      this.panel.instance.held.subscribe((held) => {
-        this.hold(held)
-      })
-    }
-    this.panel.setInput('toasts', this.queue())
   }
 }

@@ -8,7 +8,7 @@ const [source = ''] = config.matcher
 const matcher = new RegExp('^' + source + '$')
 
 describe('proxy matcher', () => {
-  it.each(['/', '/profile', '/user/jane.doe', '/release/v1.2', '/sign-in', '/a.b/c'])(
+  it.each(['/', '/profile', '/user/jane.doe', '/release/v1.2', '/login', '/a.b/c'])(
     'refreshes the session on the page %s',
     (path) => {
       expect(matcher.test(path)).toBe(true)

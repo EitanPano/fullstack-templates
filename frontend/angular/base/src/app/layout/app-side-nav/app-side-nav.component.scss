@@ -1,0 +1,20 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+
+// Hidden on a phone (display: none takes it out of the accessibility tree too); a column from md.
+:host {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+    flex: none;
+    inline-size: 15rem;
+    border-inline-end: 1px solid var(--border);
+  }
+}
+
+.side-nav {
+  position: sticky;
+  inset-block-start: 0;
+  padding: functions.space(3);
+}

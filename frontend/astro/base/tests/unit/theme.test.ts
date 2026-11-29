@@ -6,13 +6,7 @@ import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_THEME, THEME_KEY } from '../../src/models/theme/constant'
-import {
-  nextTheme,
-  readTheme,
-  resolveTheme,
-  toTheme,
-  writeTheme,
-} from '../../src/services/theme'
+import { readTheme, resolveTheme, toTheme, writeTheme } from '../../src/services/theme'
 
 function storage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
@@ -29,12 +23,6 @@ describe('theme logic', () => {
     expect(toTheme('system')).toBe('system')
     expect(toTheme('purple')).toBeNull()
     expect(toTheme(null)).toBeNull()
-  })
-
-  it('cycles light, dark, system', () => {
-    expect(nextTheme('light')).toBe('dark')
-    expect(nextTheme('dark')).toBe('system')
-    expect(nextTheme('system')).toBe('light')
   })
 
   it('reads the stored choice, else the brand default, else system', () => {

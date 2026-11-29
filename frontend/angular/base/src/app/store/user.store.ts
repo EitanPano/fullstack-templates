@@ -16,7 +16,7 @@ const INITIAL: UserState = { profile: null }
 
 // The account's profile as the profile page reads and edits it. `AuthStore` answers who is signed
 // in; this store holds the profile data, so a save here never touches the session. It holds an
-// account's data, so it resets whenever nobody is signed in (sign-out, a refused refresh), which
+// account's data, so it resets whenever nobody is signed in (logout, a refused refresh), which
 // also drops an answer still in flight: the next account must never see, or save, this one's.
 export const UserStore = signalStore(
   { providedIn: 'root' },

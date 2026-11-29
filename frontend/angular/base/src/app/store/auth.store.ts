@@ -52,7 +52,7 @@ export const AuthStore = signalStore(
       logger = inject(LoggerService),
       router = inject(Router),
     ) => {
-      const signIn = ({ user }: AuthSession): void => {
+      const startSession = ({ user }: AuthSession): void => {
         session.start()
         patchState(store, { _account: user })
       }
@@ -88,7 +88,7 @@ export const AuthStore = signalStore(
             mutation: true,
             form: true,
             overrides: { unauthenticated: 'auth.login.invalid' },
-            onSuccess: signIn,
+            onSuccess: startSession,
           })
         },
 
@@ -97,7 +97,7 @@ export const AuthStore = signalStore(
             mutation: true,
             form: true,
             overrides: { conflict: 'auth.signup.conflict' },
-            onSuccess: signIn,
+            onSuccess: startSession,
           })
         },
 

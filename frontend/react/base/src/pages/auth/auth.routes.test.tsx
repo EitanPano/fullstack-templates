@@ -13,27 +13,28 @@ afterEach(() => {
 })
 
 describe('the auth routes', () => {
-  it('renders the sign-in screen for a visitor, without the shell', async () => {
+  it('renders the login screen for a visitor, without the header', async () => {
     stubApi({ 'GET /api/user/me': () => envelope('unauthenticated', 401) })
 
-    renderRoutes({ initialEntries: ['/sign-in'] })
+    renderRoutes({ initialEntries: ['/login'] })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Skip to content' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument()
     expect(screen.getAllByRole('main')).toHaveLength(1)
   })
 
-  it('renders the sign-up screen for a visitor', async () => {
+  it('renders the signup screen for a visitor', async () => {
     stubApi({ 'GET /api/user/me': () => envelope('unauthenticated', 401) })
 
-    renderRoutes({ initialEntries: ['/sign-up'] })
+    renderRoutes({ initialEntries: ['/signup'] })
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Create your account' }),
+      await screen.findByRole('heading', { level: 1, name: 'Signup' }),
     ).toBeInTheDocument()
   })
 
-  it.each(['/sign-in', '/sign-up'])('keeps a signed-in account out of %s', async (path) => {
+  it.each(['/login', '/signup'])('keeps a signed-in account out of %s', async (path) => {
     stubApi({ 'GET /api/user/me': Response.json(USER) })
 
     const { router } = renderRoutes({ initialEntries: [path] })
@@ -43,7 +44,7 @@ describe('the auth routes', () => {
     })
   })
 
-  it('shows the auth skeleton, without the shell, while the first loader runs', async () => {
+  it('shows the auth skeleton, without the header, while the first loader runs', async () => {
     let release: (response: Response) => void = () => undefined
     stubApi({
       'GET /api/user/me': () =>
@@ -52,14 +53,14 @@ describe('the auth routes', () => {
         }),
     })
 
-    renderRoutes({ initialEntries: ['/sign-in'] })
+    renderRoutes({ initialEntries: ['/login'] })
 
     expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Skip to content' })).not.toBeInTheDocument()
 
     release(envelope('unauthenticated', 401))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login' })).toBeInTheDocument()
     expect(screen.queryByRole('status', { name: 'Loading' })).not.toBeInTheDocument()
   })
 })

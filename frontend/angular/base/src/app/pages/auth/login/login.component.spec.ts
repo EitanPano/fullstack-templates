@@ -55,7 +55,7 @@ describe('LoginComponent', () => {
   it('has one h1 and links to the signup screen', async () => {
     const { element } = await render()
     expect(element.querySelectorAll('h1')).toHaveLength(1)
-    expect(element.querySelector('h1')?.textContent).toBe('Sign in')
+    expect(element.querySelector('h1')?.textContent).toBe('Login')
     expect(element.querySelector('.login__alt a')?.getAttribute('href')).toBe('/auth/signup')
   })
 

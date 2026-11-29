@@ -1,5 +1,5 @@
 @layer basics {
-  // The layout is a column: the skip link and main. A product's header and footer sit around main.
+  // The frame is a full-height column: the skip link, the header, then the row that holds main.
   .shell {
     display: flex;
     flex-direction: column;
@@ -9,5 +9,6 @@
   // Main carries no width and no padding: the Page pattern owns the container and the gutters.
   .main {
     flex: 1;
+    min-inline-size: 0;
   }
 }

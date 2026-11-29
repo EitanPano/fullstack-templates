@@ -12,7 +12,7 @@ import { useRequestStatus } from './request-status'
 
 // The account's profile as the profile page reads and edits it. `useAuthStore` answers who is
 // signed in; this store holds the profile data, so a save here never touches the session. It holds
-// an account's data, so it clears itself whenever nobody is signed in (sign-out, a refused
+// an account's data, so it clears itself whenever nobody is signed in (logout, a refused
 // refresh): the next account must never see, or save, this one's profile.
 export const useUserStore = defineStore('user', () => {
   const request = useRequestStatus()

@@ -4,8 +4,8 @@ import { NAV } from '../../src/app/nav'
 // `nav.ts` is covered with no edit here. The auth screens are not in the nav: they are added with
 // the server's auth.
 export const AUTH_ROUTES: readonly string[] = [
-  '/sign-in', // @server:auth
-  '/sign-up', // @server:auth
+  '/login', // @server:auth
+  '/signup', // @server:auth
 ]
 
 // What a role setup receives: the account just registered and the URL of the browser-test
@@ -29,7 +29,7 @@ export const SIGNED_IN_ROUTES: readonly SignedInRoute[] = [
 ]
 
 // Every route captured signed out: the nav's, minus the ones captured signed in (signed out they
-// are the sign-in redirect, which would write the same file name), then the auth screens.
+// are the login redirect, which would write the same file name), then the auth screens.
 export function capturedRoutes(
   nav: readonly string[] = NAV.map((entry) => entry.to),
   signedIn: readonly string[] = SIGNED_IN_ROUTES.map((entry) => entry.route),

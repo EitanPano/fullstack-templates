@@ -8,6 +8,12 @@ cases:
     stack: angular-bun-express
     deploy: split
     withApp: true
+  # The `admin` type (ADR 0022 S3): the side nav beside main, the header with the user menu. Every
+  # other case generates at `frontend`, the header frame.
+  - name: admin
+    stack: angular-bun-express
+    frontends: ["admin=frontend/angular"]
+    deploy: single
   - name: python
     stack: angular-python-fastapi
     deploy: single

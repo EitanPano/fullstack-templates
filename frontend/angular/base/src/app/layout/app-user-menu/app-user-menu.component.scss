@@ -1,0 +1,18 @@
+:host {
+  display: contents;
+}
+
+// The initials on a round badge; they are visible text, so the trigger's name contains them
+// (WCAG 2.5.3, label in name).
+.user-menu__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}

@@ -4,12 +4,16 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AppMainError } from '@/layout/app-main-error'
+import { AppProviders } from '@/app/providers'
+import { NAV } from '@/app/nav'
+import { AppMainError } from '@/layout/app-main-layout/app-main-error'
 import { AppMainLayout } from '@/layout/app-main-layout/app-main-layout'
+import { createStore } from '@/store'
 import { stubApi } from '@/testing/stub-api'
 import { renderRoutes } from '@/testing/render-routes'
 
 describe('the route table', () => {
+  // With auth the header's user menu reads the session; the page itself makes no call.
   it('renders the home route as one h1 and one line of copy, with no data call', async () => {
     const fetchMock = stubApi({})
 
@@ -21,7 +25,9 @@ describe('the route table', () => {
     expect(screen.getByText('Replace this page with the first screen.')).toBeVisible()
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))
     await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(fetchMock).not.toHaveBeenCalled()
+    const paths = fetchMock.mock.calls.map(([request]) => new URL(request.url).pathname)
+    expect(paths).toEqual(['/api/user/me']) // @server:auth
+    expect(paths).toEqual([]) // @noserver:auth
   })
 
   it('renders Page not found inside main, as the page container, for an unknown URL', async () => {
@@ -53,7 +59,7 @@ describe('the route table', () => {
       const router = createMemoryRouter(
         [
           {
-            element: <AppMainLayout />,
+            element: <AppMainLayout nav={NAV} />,
             children: [
               {
                 ErrorBoundary: AppMainError,
@@ -76,7 +82,12 @@ describe('the route table', () => {
         ],
         { initialEntries: ['/'] },
       )
-      const view = render(<RouterProvider router={router} />)
+      stubApi({})
+      const view = render(
+        <AppProviders store={createStore()}>
+          <RouterProvider router={router} />
+        </AppProviders>,
+      )
       return { view, recover: () => (recovered = true) }
     }
 

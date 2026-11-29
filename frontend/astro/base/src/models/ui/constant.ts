@@ -6,6 +6,10 @@ export const UI_COPY = {
   loading: 'Loading',
   dismiss: 'Dismiss',
   notifications: 'Notifications',
-  themeToggle: (current: string, next: string) => `Theme: ${current}. Switch to ${next}`,
-  themeCurrent: (current: string) => `Theme: ${current}`,
+  theme: 'Theme',
+  themeChoice: { light: 'Light', dark: 'Dark', system: 'System' },
+  mainNavigation: 'Main',
+  navigation: 'Navigation',
+  openNavigation: 'Open navigation',
+  closeNavigation: 'Close navigation',
 } as const

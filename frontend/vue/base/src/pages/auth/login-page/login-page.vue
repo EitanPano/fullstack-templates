@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { NEXT_PARAM } from '@/models/user/constant'
 import BaseInput from '@/shared/components/form/base-input.vue'
-import AuthCard from '@/shared/components/auth-card/auth-card.vue'
 import FormActions from '@/shared/components/form/form-actions/form-actions.vue'
 import FormField from '@/shared/components/form/form-field/form-field.vue'
 import { autofocus as vAutofocus } from '@/shared/directives/autofocus'
@@ -14,9 +13,10 @@ import { applyFieldErrors } from '@/shared/validators/server-errors'
 import { useAuthStore } from '@/store/auth.store'
 import { useNotificationStore } from '@/store/notification.store'
 
+import AuthCard from '../auth-card/auth-card.vue'
 import { loginForm } from '../auth.form'
 
-// The sign-in screen. The store toasts every failure but `validation_failed`; that one lands on
+// The login screen. The store toasts every failure but `validation_failed`; that one lands on
 // the fields, and the page toasts only for the paths no field shows. `next` (the route's query
 // parameter) is where to go after signing in; anything but a path on this site is the home page.
 const auth = useAuthStore()

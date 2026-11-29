@@ -1,0 +1,13 @@
+// The signed-in trigger shows the account's initials, drawn in the theme's primary colour.
+.user-menu__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}

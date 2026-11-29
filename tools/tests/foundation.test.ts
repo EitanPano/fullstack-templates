@@ -455,7 +455,7 @@ describe('route-group paths (parentheses) in onlyWhen and onlyPaths', () => {
   }
 
   test('the schema accepts a route group and refuses escapes', () => {
-    for (const ok of ['src/app/(auth)', 'src/app/(site)/(staff)/page.tsx', 'src/app/(auth)/id']) {
+    for (const ok of ['src/app/(auth)', 'src/app/(main)/(staff)/page.tsx', 'src/app/(auth)/id']) {
       expect(validateAgainst('template', frontend([ok]))).toEqual([])
     }
     for (const bad of [

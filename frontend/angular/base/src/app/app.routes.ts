@@ -1,15 +1,11 @@
 import { Routes } from '@angular/router'
 
-import { AppAuthLayoutComponent } from './layout/app-auth-layout/app-auth-layout.component' // @server:auth
 import { AppMainLayoutComponent } from './layout/app-main-layout/app-main-layout.component'
 
 export const routes: Routes = [
   // @server:auth-start
-  {
-    path: 'auth',
-    component: AppAuthLayoutComponent,
-    loadChildren: () => import('./pages/auth/auth.routes'),
-  },
+  // The auth group brings its own frame (pages/auth/auth.routes.ts).
+  { path: 'auth', loadChildren: () => import('./pages/auth/auth.routes') },
   // @server:auth-end
   {
     path: '',

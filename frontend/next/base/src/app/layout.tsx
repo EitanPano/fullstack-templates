@@ -5,8 +5,8 @@ import '@/styles/styles.scss'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { AppToastHost } from '@/layout/app-toast-host/app-toast-host'
 import { ThemeProvider } from '@/shared/components/theme/theme'
-import { Toaster } from '@/shared/components/toaster/toaster'
 import { TooltipProvider } from '@/shared/components/tooltip/tooltip'
 
 export const metadata: Metadata = {
@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   description: '__PROJECT_DISPLAY_NAME__',
 }
 
-// The document, the theme and the providers every route needs. The page frame is the route
-// group's layout, so a screen without chrome (sign-in) can live in a group of its own. This is
-// the one file that loads the global style tree.
+// The document, the theme and the providers every route needs, and the toast host after every
+// group's frame. The frame is the route group's layout, so a screen without chrome (login) lives
+// in a group of its own. This is the one file that loads the global style tree.
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     // The theme provider sets `data-theme` on <html> before paint, so the attribute differs from the
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         <ThemeProvider defaultTheme="__THEME_DEFAULT__">
           <TooltipProvider>{children}</TooltipProvider>
-          <Toaster />
+          <AppToastHost />
         </ThemeProvider>
       </body>
     </html>

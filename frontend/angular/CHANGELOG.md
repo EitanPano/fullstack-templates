@@ -1,5 +1,54 @@
 # Changelog
 
+## 6.0.0 — 2026-11-29
+
+The frame by frontend type, the auth group in one folder, one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes ADR 0010 D1 and D2). `app-main-layout` renders the skip link, `app-header` (the display name linking home, the Main navigation on a site, a platform or any other directory, the controls), `app-side-nav` on an `app` or `admin` directory (the `sidenav` selection) and the one `main`. The header holds `app-user-menu` with the server's auth, else `app-theme-menu` and, with `i18n`, `app-language-menu`. Below `md` the navigation opens in a sheet from Open navigation. A project generated before keeps its tree; there is no migration tool.
+
+### Breaking
+
+All paths are under `src/app/`.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Auth frame | `layout/app-auth-layout/` (`AppAuthLayoutComponent`) | `pages/auth/auth-layout/` (`AuthLayoutComponent`, selector `app-auth-layout`); `auth.routes.ts` returns the whole group (frame and children) and `app.routes.ts` mounts it with `{ path: 'auth', loadChildren }` alone |
+| Auth card | `shared/components/auth-card/` | `pages/auth/auth-card/`, the auth screens' own component; a page may now import a folder of its own page folder (`eslint.config.mjs`) |
+| Account control | `layout/app-account-menu/` (a sign-in link, or a hand-built panel) | `layout/app-user-menu/`: one CDK menu; signed out Login, Signup, Theme, Language; signed in the email, Settings (only given `settingsLink`), Theme, Language, Logout |
+| Theme control | `layout/app-theme-toggle/` (a cycling button) | `layout/app-theme-menu/`: a Theme button with Light, Dark and System radio rows, standalone or as the user menu's group (`injectThemeGroup()`) |
+| Language control (`i18n`) | `layout/app-language-toggle/` | `layout/app-language-menu/`: a Language button with a radio row per language, standalone or as the user menu's group (`injectLanguageGroup()`) |
+| Toast outlet | `NotificationService` created the overlay and rendered `app-toast` on the first toast | `layout/app-toast-host/`, mounted once in `app.component.html` (both frames share it), renders the queue on a CDK overlay pane from start; the service holds the queue only |
+| New | — | `layout/app-header/`, `layout/app-menu/` (the nav table through `entries`, `aria-current="page"`, the role filter), `layout/app-side-nav/` (`onlyWhen: sidenav`), `shared/components/dropdown-menu/` (CDK menu), `shared/components/sheet/` (CDK dialog), `models/menu/`, the icons `check`, `user` and `globe`, the `.sheet__panel` and `.sheet__backdrop` rules in `styles/basics/_layout.scss` |
+| `pwa` | `app-install-button` and `app-install-hint` placed by no file | the button leads the header's controls; the main layout renders the hint above `main` |
+| Words | Sign in, Sign out; `signOut()`, `signOutThroughUi`, `fillSignIn`, `fillSignUp`, `signIn` (auth store) | Login, Logout; `logout()`, `logoutThroughUi`, `fillLogin`, `fillSignup`, `startSession`. The routes stay `/auth/login` and `/auth/signup` |
+| Copy keys | `auth.menu.{signIn,signOut,profile}`, `theme.{toggle,current}`, `language.{toggle,current}` | `auth.menu.{label,labelSignedIn,login,signup,settings,logout}`, `theme.label`, `language.label`, `nav.{main,open,sheet}`; `auth.login.title` and `submit` read Login; `errors.unauthenticated` ends "Log in again." |
+
+- `template.yaml`: `onlyWhen` `server:auth` names `layout/app-user-menu` (no longer `app-account-menu`, `app-auth-layout`, `shared/components/auth-card`); `sidenav` names `layout/app-side-nav`; the `i18n` flag's paths name `app-language-menu`.
+- `tests/cases.yaml`: new case `admin` (`frontends: ["admin=frontend/angular"]`), the side nav with auth on.
+- `tests/unit/folders.spec.ts`: rule 4, `layout/` holds no auth frame, loading or error, `pages/auth/` holds `auth.routes.ts` and `auth-layout/`, and `app.routes.ts` reaches the group through `auth.routes` alone. `eslint-boundaries.spec.ts`: a page importing a sibling folder of its page folder is allowed.
+- `tests/e2e/shell.spec.ts`: the banner holds a link to `/`; the Main navigation inside the banner (`@nosidenav`, desktop) or beside it (`@sidenav`, desktop); the banner's controls; the account menu's Login, Signup and preference groups (`@server:auth`) or the Theme menu (`@noserver:auth`); `@phone`: Open navigation opens the Navigation dialog whose links are the nav table's, and a choice closes it.
+- The profile page's button reads Logout. Angular has no route-level loading or error component, so the auth group has no `auth-loading` or `auth-error`.
+
+### Tests removed, and their successors
+
+| Removed | Successor |
+| --- | --- |
+| `app-account-menu.component.spec.ts` › shows a sign-in link to a visitor and no menu | `app-user-menu.component.spec.ts` › signed out: a button named Account menu with Login, Signup, Theme and Language |
+| › shows the avatar of a signed-in account, closed, and opens the menu from it | › signed in: the initials in the name, the email, Theme, Language and Logout |
+| › signs out from the menu and closes it | › runs the logout action from Logout and closes the menu |
+| › closes on Escape | `shell.spec.ts` › the account menu offers Login, Signup and the preference groups (Escape closes it) |
+| `app-theme-toggle.component.spec.ts` › cycles the theme from the toggle and announces the new state | `app-theme-menu.component.spec.ts` › offers Light, Dark and System as the Theme group; › sets the theme from a choice; › stands alone as a button named Theme |
+| `app-language-toggle.component.spec.ts` › shows the other language as the toggle and announces the current one | `app-language-menu.component.spec.ts` › offers each language as the Language group; › stands alone as a button named Language |
+| › switches the language and the direction from the toggle | › switches the language and the direction from a choice |
+| `app-main-layout.component.spec.ts` › renders no banner, navigation or contentinfo landmark and no brand text | › renders the header between the skip link and main, and no footer; the side nav and install hint tests; `app-header.component.spec.ts` › opens with the brand |
+| `notification.service.spec.ts` › renders the queue through the toast component on the overlay | `app-toast-host.component.spec.ts` › renders the queue through the toast component on the overlay; › mounts the empty live region before any toast |
+| › dismisses by id, from the queue and the overlay | › dismisses by id; `app-toast-host` › dismisses when the toast close button is pressed |
+| › dismisses when the toast close button is pressed | `app-toast-host` › dismisses when the toast close button is pressed |
+| › holds when the pointer enters the overlay list and releases when it leaves | `app-toast-host` › holds the countdown while the pointer is on the list and releases it when it leaves |
+| › releases the hold when the focused dismiss button is removed by dismissing; › recomputes focus after a dismiss that leaves other toasts | `app-toast-host` › releases the hold when the focused dismiss button is removed by dismissing (one toast left) |
+| `shell.spec.ts` › the 404 control is a 44 px touch target | › the 404 and banner controls are 44 px touch targets (the compact density test counts the banner too) |
+| `profile.component.spec.ts` › signs out from the header button | › logs out from the page header button |
+| `auth.spec.ts` › sign up creates the account…; › sign in, see the profile, sign out; › a guarded page sends a visitor to sign in… | renamed: › signup creates the account…; › login, see the profile, logout; › a guarded page sends a visitor to login… |
+| `translator.provider.spec.ts` › fills placeholders (over `theme.current`) | the same test over `auth.menu.labelSignedIn` |
+
 ## 5.0.0 — 2026-11-24
 
 The server's sample is renamed from `module` to `entity` ([ADR 0018](../../docs/adr/0018-entity-term-and-service-facades.md) E2, E4); the generated client follows it. Needs a server with the `/api/entity` sample.

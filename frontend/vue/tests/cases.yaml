@@ -4,6 +4,12 @@ cases:
     stack: vue-bun-express
     deploy: single
     withApp: true
+  # The `platform` type with auth on: the header frame at a typed directory, the user menu in it.
+  # Every other case generates at `frontend`, which also takes the header frame.
+  - name: platform
+    stack: vue-bun-express
+    frontends: ["platform=frontend/vue"]
+    deploy: single
   - name: split
     stack: vue-bun-express
     deploy: split
@@ -27,7 +33,7 @@ cases:
     stack: vue-bun-express
     deploy: single
     server: { capabilities: { database: postgres } }
-  # The flag at its non-default value: he.json, the language store and the toggle go; vue-i18n stays.
+  # The flag at its non-default value: he.json, the language store and the language menu go; vue-i18n stays.
   - name: i18n-off
     stack: vue-bun-express
     deploy: single

@@ -10,8 +10,8 @@ export type Language = {
 // English is bundled and the fallback of every other language.
 export const ENGLISH: Language = { code: 'en', dir: 'ltr', locale: 'en-US' }
 
-// The languages the app ships a copy table for, in the order the toggle cycles. A new language is
-// a code in LanguageCode, an entry here, an entry in the store's loaders and
+// The languages the app ships a copy table for, in the order the language menu lists them. A new
+// language is a code in LanguageCode, an entry here, an entry in the store's loaders and
 // translations/<code>.json (the parity test compares every file to en.json).
 export const LANGUAGES: readonly Language[] = [ENGLISH, { code: 'he', dir: 'rtl', locale: 'he-IL' }]
 

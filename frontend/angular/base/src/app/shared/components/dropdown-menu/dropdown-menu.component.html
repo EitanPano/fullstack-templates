@@ -1,0 +1,59 @@
+<button
+  type="button"
+  class="dropdown-menu__trigger"
+  [cdkMenuTriggerFor]="panel"
+  [cdkMenuPosition]="positions()"
+  [attr.aria-label]="label()"
+>
+  <ng-content />
+</button>
+
+<ng-template #panel>
+  <div class="dropdown-menu" cdkMenu [attr.aria-label]="label()">
+    @if (heading(); as text) {
+      <div class="dropdown-menu__heading">{{ text }}</div>
+    }
+    @for (group of groups(); track $index; let index = $index) {
+      <div
+        class="dropdown-menu__group"
+        cdkMenuGroup
+        [attr.aria-labelledby]="group.labelKey ? id + '-' + index : null"
+      >
+        @if (group.labelKey; as key) {
+          <div class="dropdown-menu__label" [id]="id + '-' + index">{{ key | t }}</div>
+        }
+        @for (item of group.items; track item.labelKey) {
+          @if (item.kind === 'link') {
+            <a class="dropdown-menu__item" cdkMenuItem [routerLink]="item.link">{{
+              item.labelKey | t
+            }}</a>
+          } @else if (item.kind === 'action') {
+            <button
+              type="button"
+              class="dropdown-menu__item"
+              cdkMenuItem
+              (cdkMenuItemTriggered)="item.run()"
+            >
+              {{ item.labelKey | t }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="dropdown-menu__item"
+              cdkMenuItemRadio
+              [cdkMenuItemChecked]="item.checked"
+              (cdkMenuItemTriggered)="item.run()"
+            >
+              <span class="dropdown-menu__check">
+                @if (item.checked) {
+                  <app-icon name="check" />
+                }
+              </span>
+              {{ item.labelKey | t }}
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+</ng-template>

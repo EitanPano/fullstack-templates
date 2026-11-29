@@ -22,6 +22,8 @@ type Options = {
   routes?: RouteRecordRaw[]
   // The i18n instance to install; a fresh English one by default.
   i18n?: ReturnType<typeof createAppI18n>
+  // Values to provide, as app/plugins.ts does (ROLES_KEY).
+  provide?: Record<symbol, unknown>
 }
 
 // Renders a component the way the app mounts it: a testing Pinia, a memory-history router over the
@@ -44,7 +46,7 @@ export async function renderWithApp(component: Component, options: Options = {})
     slots: options.slots,
     global: {
       plugins: [pinia, router, i18n],
-      provide: { [DEV_KEY as symbol]: options.dev ?? true },
+      provide: { [DEV_KEY as symbol]: options.dev ?? true, ...options.provide },
     },
   })
   return { ...view, pinia, router, i18n }

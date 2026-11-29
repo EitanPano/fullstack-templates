@@ -34,6 +34,12 @@ describe('language store', () => {
     expect(store.next.code).toBe('he')
   })
 
+  it('lists every language with a copy table, English first', async () => {
+    const { store } = await fresh()
+
+    expect(store.languages.map((language) => language.code)).toEqual(['en', 'he'])
+  })
+
   it('wraps around: the language after the last is the first', async () => {
     const { store } = await fresh()
 

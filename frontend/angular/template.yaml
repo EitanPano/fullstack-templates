@@ -2,8 +2,8 @@ schemaVersion: 1
 id: angular
 kind: frontend
 name: Angular 22 SPA
-version: 5.0.0
-summary: "Angular 22 single-page app on standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags"
+version: 6.0.0
+summary: "Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags"
 runtime: { language: typescript, platform: node, minVersion: "24" }
 tools:
   - { name: bun, min: "1.4" }
@@ -32,13 +32,13 @@ postGenerate:
   - format
 flags:
   i18n:
-    summary: "Transloco with English and Hebrew (RTL), a language toggle and runtime-loaded copy tables"
+    summary: "Transloco with English and Hebrew (RTL), a language menu and runtime-loaded copy tables"
     default: true
     onlyPaths:
-      - src/app/layout/app-language-toggle/app-language-toggle.component.html
-      - src/app/layout/app-language-toggle/app-language-toggle.component.scss
-      - src/app/layout/app-language-toggle/app-language-toggle.component.spec.ts
-      - src/app/layout/app-language-toggle/app-language-toggle.component.ts
+      - src/app/layout/app-language-menu/app-language-menu.component.html
+      - src/app/layout/app-language-menu/app-language-menu.component.scss
+      - src/app/layout/app-language-menu/app-language-menu.component.spec.ts
+      - src/app/layout/app-language-menu/app-language-menu.component.ts
       - src/app/core/i18n/i18n.config.ts
       - src/app/core/i18n/language.service.spec.ts
       - src/app/core/i18n/language.service.ts
@@ -106,8 +106,7 @@ onlyWhen:
     scripts:
       remove: ["api:types"]
   server:auth:
-    - src/app/layout/app-account-menu
-    - src/app/layout/app-auth-layout
+    - src/app/layout/app-user-menu
     - src/app/core/guards/auth-guards.spec.ts
     - src/app/core/guards/auth.guard.ts
     - src/app/core/guards/role.guard.ts
@@ -123,7 +122,6 @@ onlyWhen:
     - src/app/services/auth.service.ts
     - src/app/services/user.service.spec.ts
     - src/app/services/user.service.ts
-    - src/app/shared/components/auth-card
     - src/app/shared/utils/next-path.spec.ts
     - src/app/shared/utils/next-path.ts
     - src/app/store/auth.store.spec.ts
@@ -134,6 +132,9 @@ onlyWhen:
     - src/app/store/user.store.ts
     - tests/e2e/auth-support.ts
     - tests/e2e/auth.spec.ts
+  # The side nav of an `app` or `admin` frontend (ADR 0022 S3); every other directory has the header's.
+  sidenav:
+    - src/app/layout/app-side-nav
   server:database:
     - scripts/e2e-database-url.ts
     - tests/unit/e2e-database-url.spec.ts

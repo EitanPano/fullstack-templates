@@ -4,18 +4,20 @@ Vue 3 single-page app on Vite: Vue Router 5 with explicit route tables, Pinia 4 
 client, SDK and zod schemas generated from the server's OpenAPI contract (Hey API's fetch client),
 forms on a composable over the generated zod schemas, Reka UI primitives styled by co-located SCSS
 on a global token tree, vue-i18n, Vitest and Playwright with axe. When the stack's server has its `auth` flag on it
-adds the session glue (same-origin HttpOnly cookies, one refresh on a 401, route guards, sign-in
-and sign-up). Generated alone or as the `frontend` of the `vue-bun-express` or
+adds the session glue (same-origin HttpOnly cookies, one refresh on a 401, route guards, login
+and signup). Generated alone or as the `frontend` of the `vue-bun-express` or
 `vue-python-fastapi` stack. The shape it follows is ADR 0008 and
-`docs/conventions.md › Frontend, single-page app`. A generated app is a skip link, one `main` and
-an index route of one `h1` and one line of copy: the header, navigation, footer and any status
-screen are product code (ADR 0010, `base/AGENTS.md › The shell`).
+`docs/conventions.md › Frontend, single-page app`. A generated app opens with the frame its
+directory's type needs (ADR 0022): a header with the brand and the controls (the user menu with
+auth, else the theme and language menus), the main navigation in the header or, for `app` and
+`admin`, in a side nav, a phone sheet, one `main` and an index route of one `h1`. No footer and no
+status screen (ADR 0010); the first frontend task restyles the frame (`base/AGENTS.md › The shell`).
 
 ## Flags
 
 | Flag   | Default | What it adds                                                                                                   |
 | ------ | ------- | -------------------------------------------------------------------------------------------------------------- |
-| `i18n` | on      | English and Hebrew (RTL), a language toggle, a lazily loaded Hebrew copy table (vue-i18n stays in either mode) |
+| `i18n` | on      | English and Hebrew (RTL), a language menu, a lazily loaded Hebrew copy table (vue-i18n stays in either mode)   |
 | `pwa`  | on      | Web manifest, icons, the Workbox service worker (`vite-plugin-pwa`), update and install prompts                |
 
 ## Layout
@@ -23,22 +25,26 @@ screen are product code (ADR 0010, `base/AGENTS.md › The shell`).
 - `template.yaml`: the manifest (commands, contract, HTTP surface, flags). `onlyWhen` lists the
   files that exist only with a server (`server`: the generated client, its wrapper, interceptors,
   error models and stores, with the `api:types` script and `@hey-api/openapi-ts`), with the
-  server's `auth` flag (`server:auth`) or `database` capability, and `// @server` and
+  server's `auth` flag (`server:auth`) or `database` capability, or with the side nav of an `app`
+  or `admin` directory (`sidenav`), and `// @server` and
   `// @server:auth` markers cover the lines inside shared files. A `.vue` file takes template block
-  markers only, so no template file imports a file that exists only with a flag.
+  markers only, so it imports a file that exists only with a flag through a `parts.ts` beside it.
 - `base/`: the files copied into the generated package, including `AGENTS.md`, `bun.lock` and, in a
   stack, the committed `src/services/generated/`. Its `src/` is `app/` (routes, nav table), `layout/`
-  (`app-main-layout`, `app-toast-host`, and the components a product places: `app-theme-toggle`,
-  with the flags `app-account-menu`, `app-language-toggle`, `app-install-button`), `pages/`
-  (`home/`, `not-found/`, and with auth `auth/`, `user/`, `forbidden/`), `shared/components/`
-  (the `base-*` primitives and patterns, `page-container` among them, the form controls in
-  `form/`), `models/` (one folder per noun), `store/`, `services/`.
+  (the frame: `app-main-layout`, `app-header`, `app-menu`, `app-theme-menu`, `app-toast-host`;
+  `app-side-nav` for `app` and `admin`; with the flags `app-user-menu`, `app-language-menu`,
+  `app-install-button`), `pages/` (`home/`, `not-found/`, and with auth `auth/` (the auth group:
+  `auth-layout/`, `auth-card/`, login, signup, verify-otp, `auth.routes.ts`), `user/`,
+  `forbidden/`), `shared/components/` (the `base-*` primitives and patterns, `page-container`,
+  `base-sheet` and `dropdown-menu` among them, the form controls in `form/`), `models/` (one folder
+  per noun), `store/`, `services/`.
 - `base/Dockerfile`, `base/nginx/`: the `dist` and `serve` image targets and the nginx config
   template and headers snippet of the `split` mode.
 - `compose.yaml`: the Compose service body, keyed by the package directory at generation and
   written per deploy mode (`single`: build-only, `split`: nginx on its own port).
-- `tests/cases.yaml`: the generated variants the catalog gates (`default`, `split`, `python`,
-  `alone`, `alone-lean`, `auth-off`, `postgres`, `i18n-off`, `pwa-off`, `flags-off`, `brand`).
+- `tests/cases.yaml`: the generated variants the catalog gates (`default`, `platform`, `split`,
+  `python`, `alone`, `alone-lean`, `auth-off`, `postgres`, `i18n-off`, `pwa-off`, `flags-off`,
+  `brand`).
 - `CHANGELOG.md`: version history.
 
 ## Commands

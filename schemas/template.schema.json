@@ -195,7 +195,7 @@
       },
       "propertyNames": {
         "not": {
-          "enum": ["server", "single", "sdk", "frontend", "frontends", "serverless", "database", "cache", "messaging"]
+          "enum": ["server", "single", "sdk", "frontend", "frontends", "serverless", "sidenav", "type", "database", "cache", "messaging"]
         }
       }
     },
@@ -282,9 +282,9 @@
     },
     "onlyWhen": {
       "type": "object",
-      "description": "What exists only while a selection of the plan is on. A frontend takes server and server:<name>; a server or serverless template takes sdk (the plan holds an sdk package). A key is server (the plan has a server package) or server:<name> for a flag or capability kind a server template declares. A value is a list of paths kept only while the selection is on, or an object with onlyPaths and the dependencies and scripts removed while it is off; every path must exist in base/, every removed name in the dependency manifest. Alone, the frontend has every server selection off.",
+      "description": "What exists only while a selection of the plan is on. A frontend takes server, server:<name>, type:<site|platform|app|admin> (its directory's type) and sidenav (type app or admin); a server or serverless template takes sdk (the plan holds an sdk package). A key is server (the plan has a server package) or server:<name> for a flag or capability kind a server template declares. A value is a list of paths kept only while the selection is on, or an object with onlyPaths and the dependencies and scripts removed while it is off; every path must exist in base/, every removed name in the dependency manifest. Alone, the frontend has every server selection off.",
       "propertyNames": {
-        "pattern": "^(sdk|server(:[a-z][a-z0-9-]*)?)$"
+        "pattern": "^(sdk|sidenav|type:(site|platform|app|admin)|server(:[a-z][a-z0-9-]*)?)$"
       },
       "additionalProperties": {
         "oneOf": [

@@ -21,7 +21,7 @@ describe('safeNextPath', () => {
     ['an encoded newline', '/a%0d%0aX'],
     ['a javascript URL', 'javascript:alert(1)'],
     ['a relative path', 'profile'],
-    ['a sign-in screen', '/auth/login?next=/x'],
+    ['a login screen', '/auth/login?next=/x'],
     ['the signup screen', '/auth/signup'],
     ['nothing', undefined],
     ['a list', ['/a', '/b']],
@@ -34,7 +34,7 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/%E0%A4%A')).toBe('/')
   })
 
-  it('keeps the OTP step, which is no sign-in screen', () => {
+  it('keeps the OTP step, which is no login screen', () => {
     expect(safeNextPath('/auth/verify-otp')).toBe('/auth/verify-otp')
   })
 })

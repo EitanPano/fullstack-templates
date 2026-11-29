@@ -1,0 +1,40 @@
+---
+// app-menu.astro belongs: the site's main navigation, one link per entry of the nav table it is
+// given (src/nav.ts through the layout), the current page marked aria-current="page". The header
+// places it twice: in the bar, and in the phone's navigation sheet.
+// It does not belong: the table itself (src/nav.ts) or where the menu sits (app-header).
+import type { NavEntry } from '../../models/nav/type'
+import { UI_COPY } from '../../models/ui/constant'
+import './app-menu.scss'
+
+type Props = {
+  entries: readonly NavEntry[]
+  current: string
+  class?: string
+}
+
+const { entries, current, class: className } = Astro.props
+
+// A built page's path may end in `.html` or `/index` (build.format: 'file'); an entry's never does.
+const path =
+  current
+    .replace(/\.html$/, '')
+    .replace(/\/index$/, '/')
+    .replace(/(.)\/$/, '$1') || '/'
+---
+
+<nav class:list={['app-menu', className]} aria-label={UI_COPY.mainNavigation}>
+  <ul class="app-menu__list">
+    {entries.map((entry) => (
+      <li>
+        <a
+          class="app-menu__link"
+          href={entry.path}
+          aria-current={entry.path === path ? 'page' : undefined}
+        >
+          {entry.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
