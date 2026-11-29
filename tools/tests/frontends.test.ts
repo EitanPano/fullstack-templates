@@ -2,7 +2,7 @@
 // The fixtures are serverless/mini-fn, frontend/mini-site (islands flag, port 4321, no image),
 // frontend/mini-ui, stacks/mini-site-fn and stacks/mini.
 import { describe, expect, test } from 'bun:test'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parse } from 'yaml'
 import { loadCatalog, serverSelectionNames } from '../lib/catalog'
@@ -10,10 +10,13 @@ import { listCases, requestFor } from '../lib/cases'
 import { dryRunMarkers } from '../lib/dry-run'
 import { generate, packagePlaceholders } from '../lib/generate'
 import {
+  FRONTEND_TYPES,
   PlanError,
+  frontendType,
   parseFrontendArg,
   resolveRequest,
   selectionsFor,
+  type FrontendType,
   type RequestInput,
 } from '../lib/plan'
 import { runCase, type Options } from '../lib/run-case'
@@ -762,5 +765,137 @@ describe('cases', () => {
     ],
   ])('refuses a case that %s', (_what, yaml, message) => {
     expect(() => loadCatalog(withCase(yaml))).toThrow(message)
+  })
+})
+
+// ADR 0022 S6: the directory's type picks the frame. `type:<t>` is on for the one type the
+// directory names (`app-<tool>` is `app`), `sidenav` for `app` and `admin`; a directory outside
+// the four has every type selection off.
+describe('the frontend type', () => {
+  const typeOf = (sel: Record<string, boolean>) =>
+    FRONTEND_TYPES.filter((type) => sel[`type:${type}`] === true)
+  test('frontendType reads the directory name', () => {
+    expect(frontendType('site')).toBe('site')
+    expect(frontendType('platform')).toBe('platform')
+    expect(frontendType('app')).toBe('app')
+    expect(frontendType('app-billing')).toBe('app')
+    expect(frontendType('admin')).toBe('admin')
+    expect(frontendType('apps/admin')).toBe('admin')
+    expect(frontendType('frontend')).toBeNull()
+    expect(frontendType('application')).toBeNull()
+    expect(frontendType('app-')).toBeNull()
+  })
+  test('selectionsFor gives a frontend one type on and sidenav for app and admin', () => {
+    const site = catalog.templates.get(SITE)!
+    const sel = (type: FrontendType | null) =>
+      selectionsFor(site, {}, true, false, {}, {}, undefined, false, false, type)
+    expect(typeOf(sel('app'))).toEqual(['app'])
+    expect(sel('app').sidenav).toBe(true)
+    expect(sel('admin').sidenav).toBe(true)
+    expect(typeOf(sel('platform'))).toEqual(['platform'])
+    expect(sel('platform').sidenav).toBe(false)
+    expect(typeOf(sel(null))).toEqual([])
+    expect(sel(null).sidenav).toBe(false)
+    expect(Object.keys(sel(null))).toEqual(expect.arrayContaining(['type:site', 'type:admin']))
+    const server = catalog.templates.get('server/mini')!
+    const serverSel = selectionsFor(server, {}, false, false, {}, {}, undefined, false, false, null)
+    expect(serverSel.sidenav).toBeUndefined()
+    expect(serverSel['type:site']).toBeUndefined()
+  })
+  test('the plan gives each frontend the type of its directory', () => {
+    const plan = resolveRequest(catalog, request({ frontends: [pair('site'), pair('admin')] }))
+    expect(typeOf(pkgOf(plan, 'site').selections)).toEqual(['site'])
+    expect(pkgOf(plan, 'site').selections.sidenav).toBe(false)
+    expect(typeOf(pkgOf(plan, 'admin').selections)).toEqual(['admin'])
+    expect(pkgOf(plan, 'admin').selections.sidenav).toBe(true)
+    const stack = resolveRequest(catalog, request({ frontends: undefined }))
+    expect(typeOf(pkgOf(stack, 'frontend').selections)).toEqual([])
+    expect(pkgOf(stack, FN).selections.sidenav).toBeUndefined()
+    const alone = resolveRequest(catalog, {
+      ...base,
+      out: tempDir(),
+      template: SITE,
+      dir: 'app-crm',
+    })
+    expect(typeOf(pkgOf(alone, 'app-crm').selections)).toEqual(['app'])
+  })
+  test('a type marker and a sidenav onlyWhen reach the generated files', () => {
+    const root = copyFixture('catalog')
+    const src = path.join(root, 'frontend/mini-site/base/src')
+    writeFileSync(
+      path.join(src, 'frame.ts'),
+      [
+        "export const frame = 'header' // @nosidenav",
+        "export const frame = 'side nav' // @sidenav",
+        'export const admin = true // @type:admin',
+        'export const admin = false // @notype:admin',
+        '',
+      ].join('\n'),
+    )
+    writeFileSync(path.join(src, 'side-nav.ts'), 'export const sideNav = true\n')
+    const manifest = path.join(root, 'frontend/mini-site/template.yaml')
+    writeFileSync(
+      manifest,
+      readFileSync(manifest, 'utf8').replace(
+        'onlyWhen:\n',
+        'onlyWhen:\n  sidenav: [src/side-nav.ts]\n',
+      ),
+    )
+    const typed = loadCatalog(root)
+    expect(dryRunMarkers(typed.templates.get(SITE)!, ['auth'])).toEqual([])
+    const out = tempDir()
+    generate(typed, resolveRequest(typed, request({ out })))
+    expect(read(out, 'site/src/frame.ts')).toBe(
+      "export const frame = 'header'\nexport const admin = false\n",
+    )
+    expect(read(out, 'admin/src/frame.ts')).toBe(
+      "export const frame = 'side nav'\nexport const admin = true\n",
+    )
+    expect(existsSync(path.join(out, 'site/src/side-nav.ts'))).toBe(false)
+    expect(existsSync(path.join(out, 'admin/src/side-nav.ts'))).toBe(true)
+  })
+  test('the dry run finds a leftover that only one type keeps', () => {
+    const root = copyFixture('catalog')
+    writeFileSync(
+      path.join(root, 'frontend/mini-site/base/src/frame.ts'),
+      'export const x = 1 // @islands // @type:app\n',
+    )
+    const problems = dryRunMarkers(loadCatalog(root).templates.get(SITE)!, ['auth'])
+    expect(problems).toEqual(['base/src/frame.ts: leftover marker // @islands'])
+  })
+  test('the dry run refuses a type outside the four', () => {
+    const root = copyFixture('catalog')
+    writeFileSync(
+      path.join(root, 'frontend/mini-site/base/src/frame.ts'),
+      'export const x = 1 // @type:docs\n',
+    )
+    const problems = dryRunMarkers(loadCatalog(root).templates.get(SITE)!, ['auth'])
+    expect(problems.join('\n')).toContain('unknown marker name "type:docs"')
+  })
+  test('the schema takes type and sidenav as onlyWhen keys and reserves them as flags', () => {
+    const manifest = {
+      schemaVersion: 1,
+      id: 'x',
+      kind: 'frontend',
+      name: 'X',
+      version: '1.0.0',
+      summary: 's',
+      runtime: { language: 'typescript', platform: 'bun' },
+      tools: [{ name: 'bun', min: '1.4' }],
+      placeholders: ['PROJECT_NAME'],
+      dependencies: { manifest: 'package.json', adapter: 'npm' },
+      commands: { check: 'bun run check' },
+      agents: 'AGENTS.md',
+    }
+    const only = (key: string) => ({ ...manifest, onlyWhen: { [key]: ['src/a.ts'] } })
+    expect(validateAgainst('template', only('sidenav'))).toEqual([])
+    expect(validateAgainst('template', only('type:admin'))).toEqual([])
+    expect(validateAgainst('template', only('type:docs'))).not.toEqual([])
+    const flag = (name: string) => ({
+      ...manifest,
+      flags: { [name]: { summary: 's', default: true } },
+    })
+    expect(validateAgainst('template', flag('sidenav'))).not.toEqual([])
+    expect(validateAgainst('template', flag('type'))).not.toEqual([])
   })
 })
