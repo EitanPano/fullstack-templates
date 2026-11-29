@@ -33,11 +33,11 @@ template finds the same shape.
 | `bun-express` | server | 4.1.0 | auth | database | Layered Express 5 API on Bun: zod schemas, OpenAPI from them, auth, jobs and a bus |
 | `python-fastapi` | server | 3.1.0 | auth | database | Layered FastAPI API on Python 3.14 and uv: pydantic models, OpenAPI from them, one error envelope |
 | `cloudflare` | serverless | 3.1.0 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
-| `angular` | frontend | 5.0.0 | i18n, pwa | — | Angular 22 single-page app on standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
-| `astro` | frontend | 1.1.1 | islands | — | Astro 7 static site: pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
-| `next` | frontend | 5.0.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
-| `react` | frontend | 7.0.0 | — | — | Vite and React 19 single-page app: React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
-| `vue` | frontend | 5.0.0 | i18n, pwa | — | Vite and Vue 3 single-page app: Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
+| `angular` | frontend | 6.0.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
+| `astro` | frontend | 2.0.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
+| `next` | frontend | 6.0.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
+| `react` | frontend | 8.0.0 | — | — | Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
+| `vue` | frontend | 6.0.0 | i18n, pwa | — | Vite and Vue 3 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
 | `browser` | sdk | 1.0.0 | — | — | Embeddable browser SDK: units a host page mounts in place, by a call or by markup, or opens as a modal, each drawn in a sandboxed iframe from the API's origin with a stylesheet of its own; a kernel with an error boundary, a kill switch and consent; three outputs (npm ESM and CJS, a CDN loader, the frame) and size, API-report, tarball and screens gates |
 
 | Stack | Packages | Summary |
@@ -226,7 +226,7 @@ stack; production does not refuse its credentials if you export them.
   ([ADR 0012](docs/adr/0012-next-spa-tree-colocated-scss.md)). All four frontends take one set of
   folder rules (`models/<entity>/` of four file kinds, `layout/` for the chrome, the form controls
   in `shared/components/form/`, a folder per multi-file component: `frontend/react` 6.0.0,
-  `frontend/vue` 4.0.0, `frontend/angular` 4.0.0), and the sign-up endpoint is
+  `frontend/vue` 4.0.0, `frontend/angular` 4.0.0), and the signup endpoint is
   `POST /api/auth/signup` (`server/bun-express` 3.0.0, `server/python-fastapi` 2.0.0;
   [ADR 0013](docs/adr/0013-owner-folder-rules-and-signup.md)).
 - v1.15.0: several frontends in one plan, each in a directory of its own (`generate --frontend
@@ -255,6 +255,12 @@ stack; production does not refuse its credentials if you export them.
   4.1.0, `server/python-fastapi` 3.1.0 and `serverless/cloudflare` 3.1.0
   ([ADR 0020](docs/adr/0020-sdk-kind.md), [ADR 0021](docs/adr/0021-sdk-units.md));
   `generate --sdk <dir>=<template>`.
+- v1.19.0: the shell by frontend type ([ADR 0022](docs/adr/0022-shell-by-type.md)): every
+  frontend template ships a frame by its directory's type (a header with the menu for `site`,
+  `platform` and any other name; a side nav for `app` and `admin`; the menu in a sheet on a
+  phone), the user menu with the server's auth, the auth group in one folder, and login, signup
+  and logout as the one term set (`frontend/react` 8.0.0, `frontend/next` 6.0.0, `frontend/vue`
+  6.0.0, `frontend/angular` 6.0.0, `frontend/astro` 2.0.0).
 - Next: mongodb, redis, and a worker with rabbitmq.
 
 The design is in [ADR 0001](docs/adr/0001-catalog-architecture.md).

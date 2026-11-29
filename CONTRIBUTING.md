@@ -157,25 +157,29 @@ The checklist is what `validate` and the cases prove.
 
 - [ ] `template.yaml`: `kind: frontend`, `commands` for the fixed vocabulary, `http: { port, health }`,
       `placeholders`, `defaultStack`, and `onlyWhen: { "server": [...], "server:auth": [...],
-      "server:database": [...] }` for the files that follow the server (`server`: paths, dependencies
+      "server:database": [...], "sidenav": [...] }` for the files that follow the server or the
+      type (`server`: paths, dependencies
       and scripts that exist only with one; [ADR 0011](docs/adr/0011-frontend-without-a-server.md))
       and its flags.
       A frontend declares no `auth` flag of its own.
 - [ ] With a server, the invariants hold in the template's own terms: the generated client in a committed directory
       the agents file names; the API at relative `/api` with no compiled-in URL, no CORS and a dev
-      proxy; one env module; the shell a skip link and one `main` filling a viewport-high
-      column, with no header, navigation or footer, no example screen, an index route of one `h1`,
-      and the page pattern owning the container
+      proxy; one env module; the frame per type (a skip link, a header with the brand, a side nav
+      on `sidenav`, the menu from the one nav table, the user menu on `server:auth`, one `main`
+      filling a viewport-high column, no footer; [ADR 0022](docs/adr/0022-shell-by-type.md)), no
+      example screen, an index route of one `h1`, and the page pattern owning the container
       ([ADR 0010](docs/adr/0010-no-chrome-no-example-screen.md)); the brand placeholders
       (`__THEME_LIGHT__`, `__THEME_DARK__`, `__THEME_RADIUS__`, `__THEME_FONT_STACK__`,
       `__THEME_DENSITY__`, `__PROJECT_DISPLAY_NAME__`) in the files that carry the tokens, with the
-      dark selector the template declares; `theme-init.js` a file, never inline; with auth, the guards,
-      `/forbidden`, the 401 refresh that collapses and the session hint.
+      dark selector the template declares; `theme-init.js` a file, never inline; with auth, the auth
+      group in one folder, the guards, `/forbidden`, the 401 refresh that collapses and the session
+      hint.
 - [ ] The tests the template owns: its own glue once (the main layout's unit test, the one nav
-      table that `screens.spec` reads, the components the template ships for the product to place
-      (the theme toggle, the account menu), each with its unit test, the error mapping, theme
+      table that `screens.spec` reads, each frame component (header, side nav, menu, user menu,
+      theme menu) with its unit test, the error mapping, theme
       toggling, form bindings and, with auth, the session helpers, every auth action's success and
-      failure and a refresh that two concurrent 401s trigger once); the e2e `shell.spec`,
+      failure and a refresh that two concurrent 401s trigger once); the e2e `shell.spec` (the
+      regions per type by landmark, never the brand's words),
       `screens.spec`, `smoke.spec` (structure, never the placeholder's words) and the auth
       journeys on the `phone` and `desktop` projects, with `reuseExistingServer: false`, `RATE_LIMIT_SCALE`, the API's command chained as `e2eDb && start`
       (no `globalSetup`), `E2E_BASE_URL` and `retries: 0`.
@@ -847,8 +851,16 @@ the lockfiles is still to be configured.
   fields for a server's flags, the `e2eDb` command, the provider's `e2e` URL); v1.4.1 adds the case
   field `brand`; v1.5.0 and v1.5.1 add none; v1.11.0 widens `onlyWhen` (a bare `server` key, an
   object form) without a bump; v1.18.0 adds the manifest key `cdn`, the case field `sdk`, the
-  `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional.
-- This release is `v1.18.0`, a minor: the template kind `sdk` with `sdk/browser` 1.0.0, an
+  `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional;
+  v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump.
+- This release is `v1.19.0`, a minor: the shell by frontend type
+  ([ADR 0022](docs/adr/0022-shell-by-type.md)). Each frontend template ships a frame per type (a
+  header, a side nav for `app` and `admin`, the user menu with `server:auth`, the menu in a sheet on a
+  phone), the auth group in one folder, and login, signup and logout as the one term set:
+  `frontend/react` 8.0.0, `frontend/next` 6.0.0, `frontend/vue` 6.0.0, `frontend/angular` 6.0.0,
+  `frontend/astro` 2.0.0; `schemaVersion` 1; a tool change (the reserved `type:<t>` and `sidenav`
+  selections, accepted by markers and `onlyWhen`).
+  Before it, `v1.18.0`, a minor: the template kind `sdk` with `sdk/browser` 1.0.0, an
   embeddable browser SDK, and the SDK namespace in `server/bun-express` 4.1.0,
   `server/python-fastapi` 3.1.0 and `serverless/cloudflare` 3.1.0, each behind the `sdk`
   selection, so a project without an SDK generates the tree it had
@@ -885,7 +897,7 @@ the lockfiles is still to be configured.
   ([ADR 0014](docs/adr/0014-astro-cloudflare-pages.md)). Earlier, `v1.12.0`, a minor with six template majors: `frontend/next` 4.0.0 (the SPA layer
   names and co-located SCSS; [ADR 0012](docs/adr/0012-next-spa-tree-colocated-scss.md)), and with
   it `frontend/react` 6.0.0, `frontend/vue` 4.0.0 and `frontend/angular` 4.0.0 on one set of folder
-  rules, `server/bun-express` 3.0.0 and `server/python-fastapi` 2.0.0 with the sign-up endpoint
+  rules, `server/bun-express` 3.0.0 and `server/python-fastapi` 2.0.0 with the signup endpoint
   `POST /api/auth/signup` ([ADR 0013](docs/adr/0013-owner-folder-rules-and-signup.md));
   `schemaVersion` 1; a one-line tools change (the generated client's directory). The previous release, `v1.11.0`, a minor, was `frontend/next` 3.1.0,
   `frontend/react` 5.1.0, `frontend/vue` 3.1.0 and `frontend/angular` 3.1.0, four template minors
