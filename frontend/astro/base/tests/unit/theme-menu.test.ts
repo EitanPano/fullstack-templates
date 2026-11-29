@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { initThemeMenu } from '../../src/components/ui/theme-menu/theme-menu'
+import { DEFAULT_THEME } from '../../src/models/theme/constant'
 
 const MARKUP = `
   <div data-theme-menu>
@@ -53,7 +54,8 @@ describe('initThemeMenu', () => {
     })
     try {
       const { menu, button, list, item } = mount()
-      expect(menu.dataset.choice).toBe('system')
+      // Nothing is readable, so the brand's default theme applies.
+      expect(menu.dataset.choice).toBe(DEFAULT_THEME)
       button.click()
       expect(list.hidden).toBe(false)
       item('Dark').click()
