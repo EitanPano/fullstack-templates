@@ -4,22 +4,23 @@
     "loading": "Loading"
   },
   "nav": {
-    "home": "Home"
+    "home": "Home",
+    "label": "Main",
+    "open": "Open navigation",
+    "sheet": "Navigation"
   },
   "home": {
     "description": "Replace this page with the first screen."
   },
   "language": {
-    "toggle": "Switch language to {name}",
-    "current": "Language: {name}",
+    "label": "Language",
     "name": {
       "en": "English",
       "he": "עברית"
     }
   },
   "theme": {
-    "toggle": "Theme: {current}. Switch to {next}.",
-    "current": "{current} theme",
+    "label": "Theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
@@ -37,7 +38,7 @@
     "pattern": "Enter a value in the expected format",
     "invalid": "This value is not valid",
     "validation_failed": "Check the form and try again.",
-    "unauthenticated": "Your session has expired. Sign in again.",
+    "unauthenticated": "Your session has expired. Log in again.",
     "forbidden": "You do not have access to this.",
     "not_found": "We could not find that.",
     "conflict": "That conflicts with something that already exists.",
@@ -62,19 +63,19 @@
     "password": "Password",
     "confirm": "Confirm password",
     "login": {
-      "title": "Sign in",
-      "description": "Welcome back. Sign in to continue.",
-      "submit": "Sign in",
+      "title": "Login",
+      "description": "Welcome back. Log in to continue.",
+      "submit": "Login",
       "noAccount": "No account yet?",
-      "signupLink": "Create an account",
+      "signupLink": "Signup",
       "invalid": "The email or password is incorrect."
     },
     "signup": {
-      "title": "Create your account",
+      "title": "Signup",
       "description": "Use your email and a password of at least 8 characters.",
-      "submit": "Create account",
+      "submit": "Signup",
       "hasAccount": "Already have an account?",
-      "loginLink": "Sign in",
+      "loginLink": "Login",
       "conflict": "An account with this email already exists."
     },
     "otp": {
@@ -91,9 +92,11 @@
     },
     "menu": {
       "label": "Account menu",
-      "profile": "Profile",
-      "signOut": "Sign out",
-      "signIn": "Sign in"
+      "labelSignedIn": "Account menu, {initials}",
+      "login": "Login",
+      "signup": "Signup",
+      "settings": "Settings",
+      "logout": "Logout"
     }
   },
   "role": {

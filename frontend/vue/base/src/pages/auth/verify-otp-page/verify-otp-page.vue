@@ -6,17 +6,17 @@ import { useRouter } from 'vue-router'
 import { PROFILE_PATH } from '@/models/user/constant'
 import BaseButton from '@/shared/components/base-button/base-button.vue'
 import BaseInput from '@/shared/components/form/base-input.vue'
-import AuthCard from '@/shared/components/auth-card/auth-card.vue'
 import FormActions from '@/shared/components/form/form-actions/form-actions.vue'
 import FormField from '@/shared/components/form/form-field/form-field.vue'
 import { applyFieldErrors } from '@/shared/validators/server-errors'
 import { useAuthStore } from '@/store/auth.store'
 import { useNotificationStore } from '@/store/notification.store'
 
+import AuthCard from '../auth-card/auth-card.vue'
 import { otpForm } from '../auth.form'
 
 // Verifying the signed-in account's address: ask for a code, enter the six digits, done. The OTP
-// calls need a session, so the route sits behind authGuard; this is not a way to sign in.
+// calls need a session, so the route sits behind authGuard; this is not a way to log in.
 const auth = useAuthStore()
 const { loading, user } = storeToRefs(auth)
 const notifications = useNotificationStore()

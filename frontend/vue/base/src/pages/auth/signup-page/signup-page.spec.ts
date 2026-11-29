@@ -38,13 +38,13 @@ describe('SignupPage', () => {
     localStorage.clear()
   })
 
-  it('shows the card with a link to sign in', async () => {
+  it('shows the card with a link to login', async () => {
     await renderWithApp(SignupPage, { route: '/auth/signup', routes })
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Create your account' }),
+      screen.getByRole('heading', { level: 1, name: 'Signup' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login')
+    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/auth/login')
   })
 
   it('creates the account, signs it in and sends only the credentials', async () => {
@@ -54,7 +54,7 @@ describe('SignupPage', () => {
     const { router } = await renderWithApp(SignupPage, { route: '/auth/signup', routes })
 
     await fill(USER.email, PASSWORD, PASSWORD)
-    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signup' }))
 
     await expect.poll(() => router.currentRoute.value.path).toBe('/')
     expect(useAuthStore().user).toEqual(USER)
@@ -71,7 +71,7 @@ describe('SignupPage', () => {
     })
 
     await fill(USER.email, PASSWORD, PASSWORD)
-    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signup' }))
 
     await expect.poll(() => router.currentRoute.value.path).toBe('/profile')
   })
@@ -81,7 +81,7 @@ describe('SignupPage', () => {
     await renderWithApp(SignupPage, { route: '/auth/signup', routes })
 
     await fill(USER.email, PASSWORD, 'another-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signup' }))
 
     expect(screen.getByText('The values do not match')).toBeInTheDocument()
     expect(screen.getByLabelText('Confirm password')).toHaveAttribute('aria-invalid', 'true')
@@ -93,7 +93,7 @@ describe('SignupPage', () => {
     const { router } = await renderWithApp(SignupPage, { route: '/auth/signup', routes })
 
     await fill(USER.email, PASSWORD, PASSWORD)
-    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signup' }))
 
     expect(
       await screen.findByText('An account with this email already exists.'),
@@ -117,7 +117,7 @@ describe('SignupPage', () => {
     await renderWithApp(SignupPage, { route: '/auth/signup', routes })
 
     await fill(USER.email, PASSWORD, PASSWORD)
-    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signup' }))
 
     expect(await screen.findByText('This value is not valid')).toBeInTheDocument()
     expect(toastKeys()).toEqual([])

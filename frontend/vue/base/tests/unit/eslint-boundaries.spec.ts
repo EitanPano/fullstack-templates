@@ -26,7 +26,8 @@ const FILES = [
   'src/app/router.ts',
   'src/app/routes.ts',
   'src/layout/app-main-layout/app-main-layout.vue',
-  'src/layout/app-theme-toggle/app-theme-toggle.vue',
+  'src/layout/app-theme-menu/app-theme-menu.vue',
+  'src/layout/app-toast-host/app-toast-host.vue',
   'src/store/post.store.ts',
   'src/store/loading.store.ts',
   'src/store/theme.store.ts',
@@ -64,6 +65,7 @@ const FILES = [
   'src/pages/post/post.form.ts',
   'src/pages/post/post-page/post-page.vue',
   'src/pages/post/post-badge/post-badge.vue',
+  'src/pages/post/post-layout/post-layout.vue',
   'src/pages/other/other.routes.ts',
   'src/pages/other/other-page/other-page.vue',
   'src/testing/render.ts',
@@ -148,6 +150,7 @@ const GUARDED = [
 
 const PAGE = 'src/pages/post/x-page/x-page.vue'
 const COMPONENT = 'src/pages/post/x-badge/x-badge.vue'
+const FRAME = 'src/pages/post/x-layout/x-layout.vue'
 const ROUTES = 'src/pages/post/post.routes.ts'
 const FORM = 'src/pages/post/post.form.ts'
 const AUTH_WRAPPER = 'src/core/interceptors/auth.interceptor.ts'
@@ -192,7 +195,7 @@ const violations: Violation[] = [
   [
     'main → layout',
     'src/main.ts',
-    "import '@/layout/app-theme-toggle/app-theme-toggle.vue'",
+    "import '@/layout/app-theme-menu/app-theme-menu.vue'",
     BOUNDARY,
     'main.ts imports app/',
   ],
@@ -258,7 +261,7 @@ const violations: Violation[] = [
   [
     'page → layout',
     PAGE,
-    "import '@/layout/app-theme-toggle/app-theme-toggle.vue'",
+    "import '@/layout/app-theme-menu/app-theme-menu.vue'",
     BOUNDARY,
     'a page reads a store',
   ],
@@ -289,6 +292,21 @@ const violations: Violation[] = [
     "import '../../other/other-page/other-page.vue'",
     BOUNDARY,
     'a page folder never imports another one',
+  ],
+  // pages/<name>/<name>-layout/: a group's frame is a screen, plus the toast host.
+  [
+    'group frame → services',
+    FRAME,
+    "import '@/services/post.service'",
+    BOUNDARY,
+    'a page reads a store, never services/',
+  ],
+  [
+    'group frame → a layout/ piece but the toast host',
+    FRAME,
+    "import '@/layout/app-theme-menu/app-theme-menu.vue'",
+    BOUNDARY,
+    'a page reads a store',
   ],
   // pages/<name>/<component>/ beside a *-page: shared, models.
   [
@@ -418,7 +436,7 @@ const violations: Violation[] = [
   [
     'core/interceptors/error → layout',
     ERROR_INTERCEPTOR,
-    "import '@/layout/app-theme-toggle/app-theme-toggle.vue'",
+    "import '@/layout/app-theme-menu/app-theme-menu.vue'",
     BOUNDARY,
     'core wiring (guards, initializers',
   ],
@@ -777,7 +795,7 @@ const violations: Violation[] = [
   ],
   [
     'reka-ui in layout/',
-    'src/layout/app-theme-toggle/app-theme-toggle.vue',
+    'src/layout/app-theme-menu/app-theme-menu.vue',
     SFC("import { ToastProvider } from 'reka-ui'; void ToastProvider"),
     IMPORTS,
     'reka-ui is imported only inside shared/components/',
@@ -839,7 +857,7 @@ const allowed: Allowed[] = [
   [
     'app → layout, store, shared, models, core',
     'src/app/x.ts',
-    "import '@/layout/app-theme-toggle/app-theme-toggle.vue'; import '@/store/theme.store'; import '@/shared/utils/time'; import '@/models/nav/interface'; import '@/core/config/env'; import '@/core/guards/auth.guard'",
+    "import '@/layout/app-theme-menu/app-theme-menu.vue'; import '@/store/theme.store'; import '@/shared/utils/time'; import '@/models/nav/interface'; import '@/core/config/env'; import '@/core/guards/auth.guard'",
   ],
   ['app → a page folder *.routes.ts', 'src/app/x.ts', "import '@/pages/post/post.routes'"],
   [
@@ -863,6 +881,11 @@ const allowed: Allowed[] = [
     "import '@/store/post.store'; import '@/shared/utils/time'; import '@/models/post/interface'; import '@/core/config/constants'; import '@/core/providers/logger'; import '@/core/guards/unsaved-changes.guard'",
   ],
   ['page → its own component', PAGE, "import '../post-badge/post-badge.vue'"],
+  [
+    'group frame → store, core/config, the toast host, its own pages',
+    FRAME,
+    "import '@/store/theme.store'; import '@/core/config/constants'; import '@/layout/app-toast-host/app-toast-host.vue'; import '../post-badge/post-badge.vue'",
+  ],
   ['page → its own form', PAGE, "import '../post.form'"],
   ['page → generated types by an alias model', PAGE, "import '@/models/post/interface'"],
   [

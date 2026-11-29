@@ -15,8 +15,8 @@ The layer map of this package. Commands are in `package.json`; the contract code
 - `app/`: the wiring; no product logic, no fetch. `App.vue` (a `<RouterView />`), `plugins.ts`
   (`installPlugins`: Pinia, router, i18n, the error interceptor, the global error handler, the
   `has-role` directive and `ROLES_KEY`, the session and PWA initializers), `routes.ts` (the main
-  layout, one lazy `*.routes.ts` per page folder, the catch-all last; the auth layout and its
-  routes with auth), `router.ts` (sets `document.title` from
+  layout with the nav table as its `nav` prop, one lazy `*.routes.ts` per page folder, the
+  catch-all last; with auth `auth.routes.ts`, the auth group whole), `router.ts` (sets `document.title` from
   `meta.titleKey`) and `nav.ts` (the one navigation table, read by `screens.spec`; `NavEntry` lives in `models/nav/`).
 - `core/`: singletons wired once in `app/plugins.ts`, never imported by `shared/`.
   `config/` (`env.ts` the only reader of `import.meta`, `constants.ts` with the `STORAGE_KEYS`,
@@ -24,28 +24,12 @@ The layer map of this package. Commands are in `package.json`; the contract code
   `initializers/`, `providers/` (storage, logger, theme DOM helpers and, with auth, the session
   hint: platform wrappers with no reactive state), `i18n/` (vue-i18n with English bundled; with
   the `i18n` flag also `languages.ts` and `translations/he.json`), `errors/`.
-- `layout/`: the app-wide components, every one `app-*` in a folder of its name (a lone file stays a
-  file) with its `.scss` and spec beside it when styled. `app-main-layout` (the skip link, the one `<main id="main">` and the toast host; no
-  header, navigation or footer, see "The shell") and `app-toast-host`. A component the product
-  places: `app-theme-toggle`. A component goes here when a layout composes it or it reads a store;
-  a reusable control or pattern goes to `shared/components/`.
-
-<!-- @server:auth-start -->
-
-- With auth: `app-auth-layout` (centred card, no shell) and `app-account-menu`, which the product
-  places.
-
-<!-- @server:auth-end -->
-<!-- @i18n-start -->
-
-- With `i18n`: `app-language-toggle`, which the product places.
-
-<!-- @i18n-end -->
-<!-- @pwa-start -->
-
-- With `pwa`: `app-install-button`, which the product places.
-
-<!-- @pwa-end -->
+- `layout/`: what stays on screen around `main`, and the connected controls it composes;
+  `shared/components/` stays presentational. Every one `app-*` in a folder of its name with its
+  `.scss` and spec: `app-main-layout` (the frame, see "The shell"), `app-header`, `app-side-nav`
+  (`app`, `admin`), `app-menu`, `app-theme-menu`, `app-toast-host`; with auth `app-user-menu`, with
+  `i18n` `app-language-menu`, with `pwa` `app-install-button`. A `.vue` file imports no file a flag
+  removes: a `parts.ts` beside it holds those imports on marked lines.
 
 - `pages/<name>/`: one directory per entity or screen group, named for the glossary
   noun: `<name>.routes.ts` (a default export of `RouteRecordRaw[]`), the routed
@@ -53,7 +37,9 @@ The layer map of this package. Commands are in `package.json`; the contract code
   `<page>-page.scss` and spec), when needed `<name>.form.ts` (a form over the generated
   schemas); the page folder's own presentational pieces sit beside the pages (a folder of their name
   when they have a sheet or a spec), never in a `components/` folder. A page never imports another page
-  folder. `home/` is the index route and `not-found/` the catch-all.
+  folder. `home/` is the index route and `not-found/` the catch-all. With auth, `auth/` holds the
+  auth group whole: `auth-layout/` (its frame), `auth-card/`, the login, signup and verify-otp
+  pages and `auth.routes.ts`, which returns the group; `layout/` holds none of it.
 - `store/`: every Pinia store, all setup stores. The domain stores (one per
   entity; with auth `auth` and `user`) and the app-state stores (`theme`, `notification`,
   `network`, `loading`; `language` with `i18n`; `app-update` and `install-prompt` with `pwa`),
@@ -89,7 +75,10 @@ Write the files by hand, copying the nearest sibling.
 | A routed screen                             | `pages/<name>/<page>-page/<page>-page.vue` + `.scss`     |
 | A presentational piece of one page          | `pages/<name>/<piece>/<piece>.vue` + `.scss`             |
 | A form                                      | `pages/<name>/<name>.form.ts`                            |
-| An app-wide component (a header, a menu)    | `layout/app-<name>/app-<name>.vue` + `app-<name>.scss`   |
+| An app-wide component (a menu, a control)   | `layout/app-<name>/app-<name>.vue` + `app-<name>.scss`   |
+| A header change (brand, controls)           | `layout/app-header/`                                     |
+| A side nav change                           | `layout/app-side-nav/`                                   |
+| A footer (by need)                          | `layout/app-footer/`, rendered after `main`              |
 | A primitive (button, input, dialog)         | `shared/components/base-<name>/base-<name>.vue`          |
 | A library facade                            | `services/<name>.ts`                                     |
 | A reusable pattern or composable            | `shared/`                                                |
@@ -102,7 +91,7 @@ Write the files by hand, copying the nearest sibling.
 `home-page.vue` renders as `<HomePage>`. `<script setup lang="ts">` and the
 Composition API only. A primitive carries the `Base` prefix (`base-button.vue`,
 `<BaseButton>`; `vue/multi-word-component-names`), an app-wide component the `App` prefix
-(`app-theme-toggle.vue`, `<AppThemeToggle>`). A file that is not a component takes a suffix:
+(`app-theme-menu.vue`, `<AppThemeMenu>`). A file that is not a component takes a suffix:
 `*.store.ts`, `*.service.ts`, `*.guard.ts`, `*.interceptor.ts`, `*.routes.ts`, `*.form.ts`,
 `*.initializer.ts`; a composable is `use-kebab.ts` and exports `useKebab`. Cross-layer imports use
 the alias `@/*` (`src/*`); imports inside one page folder stay relative. Specs sit beside the file as
@@ -115,7 +104,7 @@ the alias `@/*` (`src/*`); imports inside one page folder stay relative. Specs s
 | `app/`                                                                                                   | components, pages (`*.routes.ts` only), core, store, shared, models; never `services/`                                                                   |
 | `main.ts` (the entry)                                                                                    | app, core, shared, models                                                                                                                                |
 | `layout/`                                                                                                | `core/config`, `core/providers`, store, shared, models                                                                                                   |
-| `pages/<name>/` screens (`*-page.vue` and any other `.ts` beside them, not `*.routes.ts` or `*.form.ts`) | store, shared, models, `core/config`, `core/providers`, `core/guards` (the unsaved-changes composable), its own page folder's components and `*.form.ts` |
+| `pages/<name>/` screens (`*-page.vue`, a group's `*-layout.vue`, any other `.ts` beside them, not `*.routes.ts` or `*.form.ts`) | store, shared, models, `core/config`, `core/providers`, `core/guards` (the unsaved-changes composable), its own page folder's components and `*.form.ts`; a `*-layout.vue` also `layout/app-toast-host` |
 | `pages/<name>/` components (a `.vue` that is not a `*-page.vue`)                                         | shared, models                                                                                                                                           |
 | `pages/<name>/*.routes.ts`                                                                               | `core/guards`, its own page folder's pages                                                                                                               |
 | `pages/<name>/*.form.ts`                                                                                 | `shared/validators`, the `services/validation.ts` facade, models, the generated zod schemas (`@/services/generated/zod.gen`)                             |
@@ -298,9 +287,9 @@ exist once step 1 has run.
 <!-- @server:auth-start -->
 
 **Account data.** A store that holds an account's data (`user.store.ts` is the example) exposes
-`reset()` and clears itself when `auth.isLoggedIn` turns false, so sign-out and a refused refresh
+`reset()` and clears itself when `auth.isLoggedIn` turns false, so logout and a refused refresh
 leave nothing for the next account. Its `load()` drops the old value before it calls, and ignores
-an answer that arrives after sign-out.
+an answer that arrives after logout.
 
 <!-- @server:auth-end -->
 
@@ -366,29 +355,13 @@ an answer that arrives after sign-out.
 8. **Specs** beside each file (see Tests): service, store, page.
 <!-- @server-end -->
 
-**The shell.** The template renders no header, navigation or footer: `layout/app-main-layout/app-main-layout.vue`
-is the skip link, the page's one `main` and the toast host. A product's chrome is an `app-*`
-component in `layout/` (this template's home for app-wide components) that the layout renders
-between the skip link and `<main>`. `layout/` may not import `app/`, so a navigation takes the
-table of `app/nav.ts` as a prop that `routes.ts` passes (`props: { nav: NAV }`). `app-theme-toggle` is
-ready to place there.
-
-<!-- @server:auth-start -->
-
-With the server's auth, `app-account-menu` is ready to place there too: avatar, email, profile and
-sign out, and no theme control.
-
-<!-- @server:auth-end -->
-<!-- @i18n-start -->
-
-With `i18n`, so is `app-language-toggle`.
-
-<!-- @i18n-end -->
-<!-- @pwa-start -->
-
-With `pwa`, so is `app-install-button`.
-
-<!-- @pwa-end -->
+**The shell.** `app-main-layout` is the frame per type (ADR 0022): the skip link, `app-header`,
+the side nav (`app`, `admin`), the one `main`, the toast host; no footer. The header holds the
+brand (the display name linking home, theme tokens only), the `Main` navigation for other types,
+and the controls: with auth `app-user-menu` (Settings only when `settingsTo` is passed), else the
+theme and language menus. Below `md` `Open navigation` opens `app-menu` in a sheet. `app-menu`
+takes the `app/nav.ts` table as a prop. The first frontend task's `shell` line restyles or
+replaces this frame, and `tests/e2e/shell.spec.ts` changes with it.
 
 `main` has no width and no padding: a page gets its container from `PageContainer`
 (`shared/components/page-container/page-container.vue`), and a full-bleed page leaves it out.
@@ -415,11 +388,11 @@ hint (`STORAGE_KEYS.sessionHint`, the value `'1'`, through `core/providers/sessi
 browser signed in". With the hint, start-up reads `GET /api/user/me`
 (`core/initializers/session.initializer.ts` starts `authStore.restoreSession()`, never awaited by
 the mount) and a 401 may trigger a refresh; without it a visitor's page load calls neither. A
-login or signup sets it, a sign-out or a refused refresh clears it, and a network error or an
+login or signup sets it, a logout or a refused refresh clears it, and a network error or an
 outage keeps it. Never store anything else under it, and never branch on it outside the auth
 store, the session initializer and the auth interceptor. The restore is capped at 5 s
 (`SESSION_RESTORE_TIMEOUT_MS`): after the cap the app is a visitor for good, a late answer is
-discarded, and a guarded deep link lands on sign-in with `next`.
+discarded, and a guarded deep link lands on login with `next`.
 <!-- @server-end -->
 
 <!-- @server-start -->
@@ -492,7 +465,7 @@ basics, and the three groups sit in cascade layers (`@layer setup, themes, basic
 - **Logical properties only** (`margin-inline`, `padding-block`, `inset-inline-start`,
   `text-align: start`): the layout mirrors under `dir="rtl"`, so no `left`, `right`,
   `margin-left` and the like (`tests/unit/rtl-styles.spec.ts`). Check a new component with
-  `<html dir="rtl">` (the language toggle sets it).
+  `<html dir="rtl">` (the language menu sets it).
 - **44 px.** Every control spans at least 44 px under `(pointer: coarse)`, whatever
   `data-density` says: use `@include touch-target` on any new control.
 - **Icons.** One set: `shared/components/base-icon/base-icon.vue` over `lucide-vue-next` (the entries of
@@ -505,13 +478,13 @@ basics, and the three groups sit in cascade layers (`@layer setup, themes, basic
   itself; Reka's toasts, which it portals into its
   viewport, animate through their own `data-state`. Every transition class sits in the owner's
   sheet with a `@media (prefers-reduced-motion: reduce)` rule that switches it off.
-- **Theme toggle.** One toggle for everyone, `layout/app-theme-toggle/app-theme-toggle.vue`: a ghost icon button
-  that cycles light, dark and system, which the product places (see The shell).
+- **Theme.** `layout/app-theme-menu/`: Light, Dark and System as radio items, standalone or, with
+  `items`, inside the user menu (see The shell).
 - **Copy.** Every user-visible string goes through `$t('notFound.title')` in a template or `t` from
   `useI18n()` in script, with its key in `core/i18n/translations/en.json`, nested by area, `{param}`
   for values, and the same key in `he.json` when the `i18n` flag is on. vue-i18n is installed in
   both modes, so nothing branches on the flag.
-- **Flag off (`i18n`).** The language toggle, `he.json`, `languages.ts`, the language store and
+- **Flag off (`i18n`).** The language menu, `he.json`, `languages.ts`, the language store and
   initializer and the RTL spec are gone; the English table stays bundled and every `t` call site
   is unchanged.
 - **Width.** A form lives in a view no wider than `40rem` (`home-page.scss`); do not stretch a form
@@ -537,6 +510,8 @@ basics, and the three groups sit in cascade layers (`@layer setup, themes, basic
 | `page-header` (`PageHeader`)                                  | Page heading, description and an `actions` slot.                                                                                                                                  |
 | `data-table` (`DataTable`)                                    | `columns`, `rows`, a `cell` slot, `captionKey`, an empty state; scrolls inside its container.                                                                                     |
 | `base-modal`, `confirm-dialog`                                | `BaseModal` (`title`, `size`, `v-model:open`) is the dialog; `ConfirmDialog` (`title`, `message`, `danger`, `@confirm`, `@cancel`) is the confirm pattern; both over Reka Dialog. |
+| `base-sheet` (`BaseSheet`)                                    | A side panel over Reka Dialog: `title`, `v-model:open`, the body in the slot.                                                                                                     |
+| `dropdown-menu`                                               | An icon-button menu over Reka DropdownMenu; its parts are `-item`, `-label`, `-radio-group`, `-radio-item`, `-separator`.                                                         |
 | `base-toast`                                                  | One toast, presentational; the list is rendered by `layout/app-toast-host/app-toast-host.vue`.                                                                                               |
 | `empty-state`, `error-state`                                  | What a list shows with nothing to show, and what a failed load shows (`heading`, `description`, `@retry`).                                                                        |
 | `base-skeleton`, `base-spinner`                               | Loading placeholders; the spinner is a status region unless `decorative`.                                                                                                         |
@@ -547,9 +522,8 @@ basics, and the three groups sit in cascade layers (`@layer setup, themes, basic
 
 <!-- @server:auth-start -->
 
-With the server's `auth` flag, `shared/components/auth-card/auth-card.vue` (`AuthCard`) is the sign-in and
-sign-up card, 26rem wide: props `heading` (required) and `description`, the default slot for the
-form and a `footer` slot for the alternate link. The file exists only with `auth`.
+With auth, `pages/auth/auth-card/` (`AuthCard`) is the login and signup card, 26rem wide:
+`heading`, `description`, the form in the slot, a `footer` slot.
 
 <!-- @server:auth-end -->
 
@@ -596,9 +570,9 @@ awaited the call shows the outcome.
   401 for reasons a refresh cannot fix; the exemption is by URL). It does the refresh itself with
   the global `fetch`, never through the store. Concurrent 401s share the one in-flight refresh; a
   replay that fails again reaches the caller, and so does the original 401 when the refresh fails.
-  Sign-out is not exempt: with only the refresh cookie left it needs a refresh to revoke the
-  session. `unauthenticated` reads "Your session has expired. Sign in again." everywhere except
-  sign-in, where the store shows `auth.login.invalid`; `forbidden` reads "You do not have access
+  Logout is not exempt: with only the refresh cookie left it needs a refresh to revoke the
+  session. `unauthenticated` reads "Your session has expired. Log in again." everywhere except
+  login, where the store shows `auth.login.invalid`; `forbidden` reads "You do not have access
   to this." and a role the account lacks goes to `/forbidden` instead.
 - **A refused refresh ends the session on screen.** When the refresh answers 400, 401 or 403, the
   wrapper clears the hint and emits `sessionLost` (`core/providers/session.ts`); the session
@@ -702,8 +676,8 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
   (`devices['Desktop Chrome']`) runs `shell.spec.ts` and `screens.spec.ts`. A check that belongs to
   one of them carries `@phone` or `@desktop` in its title and the other project's `grepInvert`
   leaves it out, so nothing skips at run time; never a `test.skip`.
-- **Specs.** `shell.spec.ts` asserts the skip link, the one `main`, no horizontal overflow, the 404
-  inside `main`, its control's 44 px touch target (phone, also with `data-density="compact"`), the
+- **Specs.** `shell.spec.ts` asserts the skip link, the one `main`, the header and navigation per
+  type, the theme choice, the phone sheet, no horizontal overflow, the 404 inside `main`, the 44 px touch targets (phone, also with `data-density="compact"`), the
   desktop densities, the compact padding of the page container, a clean console, the theme script
   served as a file and the bundle under a CSP that forbids eval.
 <!-- @noserver-start -->
@@ -722,15 +696,14 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
 <!-- @i18n-start -->
 
 - **RTL.** With `i18n`, `shell.spec.ts` stores the Hebrew choice before the page loads and asserts
-  `dir="rtl"`, no horizontal overflow and no axe violation: the toggle is on no page of the
-  template, so the check starts from the stored choice.
+  `dir="rtl"`, no horizontal overflow and no axe violation.
 
 <!-- @i18n-end -->
 
 - **Screen routes.** `tests/e2e/screen-routes.ts` builds the list from `src/app/nav.ts`, so a nav
   entry is covered with no edit. A route that is not in the nav (an auth screen) is added to
   `AUTH_ROUTES`; a route that needs an account is added to `SIGNED_IN_ROUTES` instead, because
-  signed out it is the sign-in redirect and would write the same screenshot name. A nav entry with
+  signed out it is the login redirect and would write the same screenshot name. A nav entry with
   `roles` must be listed in `SIGNED_IN_ROUTES`; one that needs a role the test account lacks gets
   a `setup` the project writes in `tests/e2e/auth-support.ts`. The `SetupAccount` a setup receives
   has a `databaseUrl` member only when the server has a database (its line carries
@@ -741,8 +714,8 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
 - **Signed in.** `SIGNED_IN_ROUTES` (`/profile`, `/auth/verify-otp`) are captured after
   `signupThroughApi`, which signs up through the API (the cookies land in the browser context)
   and plants the session hint (`localStorage` key `session-hint`, the JSON string `"1"`). Entries
-  share one account per project because the sign-up route is rate limited. `auth.spec.ts` covers
-  sign-up, sign-in, the profile, sign-out, a wrong password, a taken email on its field, the
+  share one account per project because the signup route is rate limited. `auth.spec.ts` covers
+  signup, login, the profile, logout, a wrong password, a taken email on its field, the
   guarded redirect with `next`.
   An e2e that forces a theme writes the JSON-quoted value (`setTheme`).
 
@@ -799,8 +772,8 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
 - **Install.** The manifest is configuration in `vite.config.ts` (its theme and background colours
   are `#ffffff`; change them to the brand) and the placeholder icons are in `public/icons/`
   (`icon.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`).
-  **Replace the icons** with the product's own. `app-install-button` is the button the product
-  places when the browser offers one; iOS Safari gets a hint toast (no install event there).
+  **Replace the icons** with the product's own. `app-install-button` sits in the header while the
+  browser offers to install; iOS Safari gets a hint toast (no install event there).
 - **Flag off.** Without `pwa` the plugin lines, `vite-plugin-pwa` and `workbox-window`, the icons,
   the stores, the initializer and `app-install-button` are gone, and the build emits no worker.
 <!-- @server-start -->
@@ -835,7 +808,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
   is `index.html`; a missing file with an extension, a dotfile and a bare `/assets/` are 404 (never
   a listing); a path above the root is nginx's own 400; `/api/` is proxied with `X-Forwarded-For`
   and the server's own headers pass through. Keep three rules when editing: no `add_header` at
-  server level (a location with its own drops the inherited ones), no dollar sign in a comment
+  server level (a location with its own drops the inherited ones), no dollar signs in a comment
   (`envsubst` rewrites it), and no environment variable named like an nginx variable (`host`,
   `uri`).
 <!-- @server-end -->
@@ -846,7 +819,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
   `index.html`, the worker files (`pwa`) and any other file are `no-cache`; an extension-less path
   is `index.html`; a missing file with an extension, a dotfile and a bare `/assets/` are 404 (never
   a listing); a path above the root is nginx's own 400. Keep three rules when editing: no `add_header` at
-  server level (a location with its own drops the inherited ones), no dollar sign in a comment
+  server level (a location with its own drops the inherited ones), no dollar signs in a comment
   (`envsubst` rewrites it), and no environment variable named like an nginx variable (`host`,
   `uri`).
 <!-- @noserver-end -->

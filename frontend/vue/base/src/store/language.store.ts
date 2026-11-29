@@ -32,7 +32,7 @@ export const useLanguageStore = defineStore('language', () => {
   const code = ref<LanguageCode>(DEFAULT_LANGUAGE)
   const language = computed(() => find(code.value) ?? ENGLISH)
   const dir = computed(() => language.value.dir)
-  // The language the toggle switches to: the one after the active language, wrapping around.
+  // The language after the active one, wrapping around.
   const next = computed(() => {
     const index = LANGUAGES.findIndex((entry) => entry.code === code.value)
     return LANGUAGES[(index + 1) % LANGUAGES.length] ?? ENGLISH
@@ -84,5 +84,8 @@ export const useLanguageStore = defineStore('language', () => {
     return true
   }
 
-  return { code, dir, next, initial, setLang }
+  // Every language with a copy table, in order: the language menu lists them.
+  const languages = LANGUAGES
+
+  return { code, dir, next, languages, initial, setLang }
 })

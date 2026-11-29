@@ -11,7 +11,7 @@ import { useAuthStore } from '@/store/auth.store'
 // once and `ready` is already settled.
 //
 // The fetch wrapper emits `sessionLost` when the API refuses the refresh cookie (it has cleared the
-// hint). The store forgets the account; an account that was signed in goes to sign-in with the
+// hint). The store forgets the account; an account that was signed in goes to login with the
 // page it was on, unless the start-up read is running (the guards decide then), or it is already
 // on a login URL. A visitor on a public page stays where they are. Returns the unsubscribe.
 export function initSession(router: Router): () => void {

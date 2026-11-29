@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/auth.store'
 import { toLogin } from './auth.guard'
 
 // A route limited to some roles: `{ beforeEnter: roleGuard, meta: { roles: ['admin'] } }`. A
-// visitor goes to sign-in with `next`; an account with another role goes to /forbidden. A route
+// visitor goes to login with `next`; an account with another role goes to /forbidden. A route
 // with no `meta.roles` is open to any account. The role is the API's answer and the API enforces
 // it again on its own routes.
 export const roleGuard: NavigationGuard = async (to) => {

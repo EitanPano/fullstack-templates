@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { NAV } from '../../src/app/nav'
+
 import {
   collectConsoleProblems,
   expectNoAxeViolations,
@@ -7,9 +9,132 @@ import {
   expectTouchTargets,
 } from './support'
 
-// The 404 is the template's one screen with a control, so the control checks run on it.
+// The 404 is the template's one screen with a control of its own, so the control checks run on it.
 const NOT_FOUND = '/no/such/page'
 const HOME_CONTROL = { name: 'Back to the home page' }
+const FIRST_ENTRY = NAV[0]?.path ?? '/'
+
+// What the header holds in this build, each on a marked line: the user menu with the server's
+// auth, else the theme menu and, with i18n, the language menu.
+const HEADER: { userMenu?: true; i18n?: true } = {
+  userMenu: true, // @server:auth
+  i18n: true, // @i18n
+}
+// The menu that holds the theme choice, and the controls a phone shows on the 404: the brand,
+// `Open navigation`, the header's controls and the 404's own link.
+const THEME_TRIGGER = HEADER.userMenu ? 'Account menu' : 'Theme'
+const PHONE_CONTROLS = 3 + (HEADER.userMenu ? 1 : HEADER.i18n ? 2 : 1)
+
+// The frame's regions, asserted by landmark, role and nav-table entry, never by the brand's words
+// or styles: the first frontend task restyles or replaces the frame, and this file changes with it.
+test('the banner holds a link home', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.getByRole('banner')).toHaveCount(1)
+  await expect(page.getByRole('banner').locator('a[href="/"]').first()).toBeVisible()
+})
+
+// @nosidenav-start
+test(
+  'the main navigation sits in the banner and lists the nav table',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+
+    const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' })
+    await expect(nav).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(1)
+    for (const entry of NAV) {
+      await expect(nav.locator(`a[href="${entry.path}"]`)).toBeVisible()
+    }
+    await expect(nav.locator(`a[href="${FIRST_ENTRY}"]`)).toHaveAttribute('aria-current', 'page')
+  },
+)
+// @nosidenav-end
+
+// @sidenav-start
+test(
+  'the main navigation is a side nav beside main, outside the banner',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    await expect(nav).toHaveCount(1)
+    await expect(nav).toBeVisible()
+    await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0)
+    for (const entry of NAV) {
+      await expect(nav.locator(`a[href="${entry.path}"]`)).toBeVisible()
+    }
+    await expect(nav.locator(`a[href="${FIRST_ENTRY}"]`)).toHaveAttribute('aria-current', 'page')
+  },
+)
+// @sidenav-end
+
+// @server:auth-start
+test('the banner holds the account menu', async ({ page }) => {
+  await page.goto('/')
+  const banner = page.getByRole('banner')
+
+  await expect(banner.getByRole('button', { name: 'Account menu', exact: true })).toBeVisible()
+  await expect(banner.getByRole('button', { name: 'Theme', exact: true })).toHaveCount(0)
+})
+// @server:auth-end
+
+// @noserver:auth-start
+test('the banner holds the theme menu', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: 'Theme', exact: true }),
+  ).toBeVisible()
+})
+// @noserver:auth-end
+
+test(
+  'a theme chosen in the header applies and survives a reload',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: THEME_TRIGGER, exact: true })
+      .click()
+
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+
+    const html = page.locator('html')
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await page.reload()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+  },
+)
+
+// On a phone the main navigation leaves the page (display: none) and a header button opens it in a
+// sheet; choosing an entry closes the sheet.
+test(
+  'Open navigation opens the nav table in a sheet, and an entry closes it',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto(NOT_FOUND)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+
+    await page.getByRole('banner').getByRole('button', { name: 'Open navigation' }).click()
+
+    const sheet = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(sheet).toBeVisible()
+    const hrefs = await sheet
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(hrefs).toEqual(NAV.map((entry) => entry.path))
+
+    await sheet.locator(`a[href="${FIRST_ENTRY}"]`).click()
+
+    await expect(sheet).toBeHidden()
+    expect(new URL(page.url()).pathname).toBe(FIRST_ENTRY)
+  },
+)
 
 test('the skip link is first in the tab order and moves focus to main', async ({ page }) => {
   await page.goto('/')
@@ -84,19 +209,20 @@ test('compact density tightens the page container', async ({ page }) => {
   expect(await padding()).toBe(16)
 })
 
-// The 404 has one control, its way home; the skip link is clipped until focused, so it is outside
-// the set. Counting it keeps the check from passing on an empty page.
-test('the 404 control is a 44 px touch target', { tag: '@phone' }, async ({ page }) => {
+// The 404 has one control of its own, its way home, beside the header's (PHONE_CONTROLS); the
+// skip link is clipped until focused, so it is outside the set. Counting them keeps the check from
+// passing on an empty page.
+test('the 404 and header controls are 44 px touch targets', { tag: '@phone' }, async ({ page }) => {
   await page.goto(NOT_FOUND)
   await expect(page.getByRole('link', HOME_CONTROL)).toBeVisible()
 
-  await expectTouchTargets(page, 44, 1)
+  await expectTouchTargets(page, 44, PHONE_CONTROLS)
   await expectNoAxeViolations(page)
 })
 
 // Compact tightens spacing and never shrinks a touch target.
 test(
-  'compact density does not shrink the 404 control on the phone project',
+  'compact density does not shrink the 404 and header controls on the phone project',
   { tag: '@phone' },
   async ({ page }) => {
     await page.goto(NOT_FOUND)
@@ -105,7 +231,7 @@ test(
       document.documentElement.setAttribute('data-density', 'compact')
     })
 
-    await expectTouchTargets(page, 44, 1)
+    await expectTouchTargets(page, 44, PHONE_CONTROLS)
   },
 )
 
@@ -135,9 +261,9 @@ test(
 )
 
 // @i18n-start
-// The language toggle is on no page of the template, so the click cannot be driven end to end.
 // This stores the Hebrew choice the way the language store persists it (the JSON-encoded key, as
-// screens.spec does for the theme), before the page loads, and checks the layout holds in RTL.
+// screens.spec does for the theme), before the page loads, and checks the layout, header included,
+// holds in RTL. The language menu's click is its unit spec's.
 test('a stored Hebrew choice is applied on load: rtl, no overflow, no axe violation', async ({
   page,
 }) => {
@@ -237,11 +363,11 @@ test('the bundle runs under a CSP that forbids eval', async ({ page }) => {
   // @server:auth-start
   // The form's first parse runs zod, which probes `new Function('')` unless it runs jitless.
   await page.goto('/auth/signup')
-  await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Signup' })).toBeVisible()
   await page.getByLabel('Email').fill('csp@example.com')
   await page.getByLabel('Password', { exact: true }).fill('short')
   await page.getByLabel('Confirm password').fill('short')
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('button', { name: 'Signup' }).click()
   await expect(page.getByText('Enter at least 8 characters')).toBeVisible()
   // @server:auth-end
 

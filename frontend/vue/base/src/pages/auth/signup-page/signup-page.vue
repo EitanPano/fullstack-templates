@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { NEXT_PARAM } from '@/models/user/constant'
 import BaseInput from '@/shared/components/form/base-input.vue'
-import AuthCard from '@/shared/components/auth-card/auth-card.vue'
 import FormActions from '@/shared/components/form/form-actions/form-actions.vue'
 import FormField from '@/shared/components/form/form-field/form-field.vue'
 import { autofocus as vAutofocus } from '@/shared/directives/autofocus'
@@ -14,6 +13,7 @@ import { applyFieldErrors } from '@/shared/validators/server-errors'
 import { useAuthStore } from '@/store/auth.store'
 import { useNotificationStore } from '@/store/notification.store'
 
+import AuthCard from '../auth-card/auth-card.vue'
 import { signupForm } from '../auth.form'
 
 // The signup screen: creates the account, which signs it in, and sends it to `next` or home.

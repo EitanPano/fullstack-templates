@@ -6,7 +6,7 @@ const UNSAFE = /[\\\u0000-\u001f\u007f]/
 
 // Where to send an account after it signs in: the page it was sent away from, but only a path on
 // this site. Anything else (another origin, a protocol-relative URL, a control character, a
-// sign-in screen) is the home page, so the `next` parameter cannot be used as an open redirect.
+// login screen) is the home page, so the `next` parameter cannot be used as an open redirect.
 export function safeNextPath(value: unknown): string {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return '/'
   if (UNSAFE.test(value)) return '/'

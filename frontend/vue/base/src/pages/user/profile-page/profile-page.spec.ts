@@ -139,12 +139,12 @@ describe('ProfilePage', () => {
     expect(toastKeys()).toEqual([])
   })
 
-  it('signs out from the Sign out button and goes home', async () => {
+  it('logs out from the Logout button and goes home', async () => {
     setSessionHint()
     const { router } = await open()
     stubApi({ 'POST /api/auth/logout': new Response(null, { status: 204 }) })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Logout' }))
 
     await expect.poll(() => router.currentRoute.value.path).toBe('/')
     expect(useAuthStore().isLoggedIn).toBe(false)
@@ -176,7 +176,7 @@ describe('ProfilePage', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
-  it('does not ask after sign-out, although the field still holds the typed number', async () => {
+  it('does not ask after logout, although the field still holds the typed number', async () => {
     const { router } = await open()
     await userEvent.type(screen.getByLabelText('Phone number'), '+1415')
     useAuthStore().forget()

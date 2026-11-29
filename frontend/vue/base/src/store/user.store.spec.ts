@@ -84,7 +84,7 @@ describe('useUserStore', () => {
     expect(store.profile?.id).toBe('u9')
   })
 
-  it('ignores an answer that arrives after sign-out', async () => {
+  it('ignores an answer that arrives after logout', async () => {
     const auth = signedIn()
     const later = deferred()
     stubApi({ 'GET /api/user/me': () => later.promise })
@@ -159,7 +159,7 @@ describe('useUserStore', () => {
       expect(store.loaded).toBe(true)
     })
 
-    it('does not keep an answer that arrives after sign-out', async () => {
+    it('does not keep an answer that arrives after logout', async () => {
       const auth = signedIn()
       const later = deferred()
       stubApi({ 'PATCH /api/user/me': () => later.promise })

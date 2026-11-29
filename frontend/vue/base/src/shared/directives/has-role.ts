@@ -16,7 +16,7 @@ type Binding = { wanted: ShallowRef<Wanted>; stop: WatchHandle }
 // hides a control; the API still decides. `shared/` never imports `store/`, and a directive hook
 // cannot `inject()`, so app/plugins.ts builds the directive from the auth store's roles ref
 // (ROLES_KEY, in roles.ts, carries the same ref to components). The effect follows the ref, so a
-// sign-out hides the element without a re-render of its host.
+// logout hides the element without a re-render of its host.
 export function createHasRoleDirective(
   roles: Readonly<Ref<readonly string[]>>,
 ): Directive<HTMLElement, Wanted> {

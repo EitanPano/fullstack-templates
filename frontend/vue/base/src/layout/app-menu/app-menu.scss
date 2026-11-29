@@ -1,0 +1,37 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// A column; the header's nav lays it out in a row (app-header.scss).
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: functions.space(1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__link {
+  display: flex;
+  align-items: center;
+  padding-block: functions.space(1);
+  padding-inline: functions.space(3);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+
+  @include mixins.control-size(2.25rem, 2rem);
+  @include mixins.touch-target;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &[aria-current='page'] {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+}

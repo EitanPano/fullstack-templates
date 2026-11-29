@@ -2,13 +2,12 @@
 import { useTemplateRef } from 'vue'
 
 import { DISPLAY_NAME } from '@/core/config/constants'
+import AppToastHost from '@/layout/app-toast-host/app-toast-host.vue'
 import { useThemeStore } from '@/store/theme.store'
 
-import AppToastHost from '../app-toast-host/app-toast-host.vue'
-
-// The frame of the sign-in, signup and verification screens: a skip link, the product name
-// linking home, one centred <main id="main">. A visitor has nowhere else to go yet. The toast host stays,
-// because the store toasts a failed sign-in.
+// The frame of the auth group (login, signup, the OTP step), returned with them by auth.routes.ts:
+// a skip link, the product name linking home, one centred <main id="main">, no header. The toast
+// host stays, because the store toasts a failed login.
 const main = useTemplateRef<HTMLElement>('main')
 // The saved choice (and the OS preference, for system) applies through the theme store, which
 // each layout owns.
@@ -32,4 +31,4 @@ function skipToMain(): void {
   <AppToastHost />
 </template>
 
-<style lang="scss" src="./app-auth-layout.scss"></style>
+<style lang="scss" src="./auth-layout.scss"></style>

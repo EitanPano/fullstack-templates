@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 // @server:auth-start
 import { e2eDatabaseUrl } from '../../scripts/e2e-database-url' // @server:database
-import { fillSignIn, signupThroughUi, signOutThroughUi } from './auth-support'
+import { fillLogin, signupThroughUi, logoutThroughUi } from './auth-support'
 // @server:auth-end
 import { capturedRoutes } from './screen-routes'
 import { SIGNED_IN_ROUTES, type SetupAccount } from './screen-routes' // @server:auth
@@ -75,7 +75,7 @@ const groups = [
 ].filter((group) => group.length > 0)
 
 // The signed-in test is one test per project, so its timeout grows with the work: a registration
-// (HASHED, and a second sign-in after a setup), a fixed margin for the menu and navigation, and a
+// (HASHED, and a second login after a setup), a fixed margin for the menu and navigation, and a
 // budget per capture (goto, networkidle, screenshot, axe).
 const HASHED = { timeout: 15_000 } // the wait after a submit that hashes a password
 const REGISTRATION_MS = HASHED.timeout
@@ -92,10 +92,10 @@ for (const group of groups) {
     if (setup) {
       await setup(setupAccount(email))
       // The role is a claim in the session's token, so the session the registration made still
-      // has the old one: sign in again to capture as the promoted account.
-      await signOutThroughUi(page, email)
+      // has the old one: log in again to capture as the promoted account.
+      await logoutThroughUi(page, email)
       await page.goto('/auth/login')
-      await fillSignIn(page, email)
+      await fillLogin(page, email)
       await expect(page).toHaveURL(/\/$/, HASHED)
     }
 

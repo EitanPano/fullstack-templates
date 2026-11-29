@@ -16,7 +16,7 @@ describe('the session hint', () => {
     localStorage.clear()
   })
 
-  it('is absent until a sign-in sets it', () => {
+  it('is absent until a login sets it', () => {
     expect(hasSessionHint()).toBe(false)
   })
 

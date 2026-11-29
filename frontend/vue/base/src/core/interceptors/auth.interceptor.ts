@@ -2,8 +2,8 @@ import { clearSessionHint, emitSessionLost, hasSessionHint } from '@/core/provid
 
 const REFRESH_PATH = '/api/auth/refresh'
 
-// Sign-in, sign-up, the OTP calls and the refresh itself answer 401 for reasons a refresh cannot
-// fix. Sign-out is not exempt: with only the refresh cookie left it needs one refresh to revoke
+// Login, signup, the OTP calls and the refresh itself answer 401 for reasons a refresh cannot
+// fix. Logout is not exempt: with only the refresh cookie left it needs one refresh to revoke
 // the session.
 const EXEMPT = new Set([
   '/api/auth/login',
