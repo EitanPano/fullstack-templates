@@ -25,31 +25,31 @@ export async function signupThroughApi(page: Page, run: string): Promise<string>
   return email
 }
 
-export async function fillSignUp(page: Page, email: string, password = PASSWORD) {
+export async function fillSignup(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password').fill(password)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('button', { name: 'Signup' }).click()
 }
 
-export async function fillSignIn(page: Page, email: string, password = PASSWORD) {
+export async function fillLogin(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Login' }).click()
 }
 
 // The signup form, then the profile page, which names the account.
 export async function signupThroughUi(page: Page, run: string): Promise<string> {
   const email = uniqueEmail(run)
   await page.goto('/auth/signup')
-  await fillSignUp(page, email)
+  await fillSignup(page, email)
   await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
   await expectSignedIn(page, email)
   return email
 }
 
 // The profile page is where an account reads its own session: it names the email. A visitor is
-// sent to sign-in instead, so a visible email means signed in. Scoped to main, so a toast or any
+// sent to login instead, so a visible email means signed in. Scoped to main, so a toast or any
 // other text outside it cannot satisfy the check.
 export async function expectSignedIn(page: Page, email: string) {
   await page.goto('/profile')
@@ -57,11 +57,11 @@ export async function expectSignedIn(page: Page, email: string) {
   await expect(page.getByRole('main').getByText(email)).toBeVisible()
 }
 
-// Signs out with the profile page's button, which sends the visitor home, then checks the session
-// is gone: a guarded page now asks for sign-in.
-export async function signOutThroughUi(page: Page, email: string) {
+// Logs out with the profile page's button, which sends the visitor home, then checks the session
+// is gone: a guarded page now asks for login.
+export async function logoutThroughUi(page: Page, email: string) {
   await expectSignedIn(page, email)
-  await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('main').getByRole('button', { name: 'Logout' }).click()
   await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
   await page.goto('/profile')
   await expect(page).toHaveURL(/\/auth\/login\?next=(%2F|\/)profile$/, { timeout: 15_000 })

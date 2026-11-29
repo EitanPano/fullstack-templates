@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { externalBaseUrl } from '../../scripts/e2e-base-url' // @server:auth
 import { NAV } from '../../src/app/nav'
 
-import { fillSignIn, HASHED, signupThroughUi, signOutThroughUi } from './auth-support' // @server:auth
+import { fillLogin, HASHED, signupThroughUi, logoutThroughUi } from './auth-support' // @server:auth
 import { capturedRoutes } from './screen-routes'
 import { screenProblems } from './support'
 
@@ -36,7 +36,7 @@ const SIGNED_IN_ROUTES: { route: string; setup?: (account: SetupAccount) => Prom
 // auth, in the project's viewport and in both themes. The theme is the one next-themes stores,
 // set before the page loads, so it holds whatever the brand's default theme is. Each screen is
 // also checked: no WCAG A/AA axe violation, no sideways scroll, exactly one h1.
-// A route also in SIGNED_IN_ROUTES is captured only signed in: signed out it would be the sign-in
+// A route also in SIGNED_IN_ROUTES is captured only signed in: signed out it would be the login
 // redirect, written to the same file name.
 const SIGNED_IN: string[] = SIGNED_IN_ROUTES.map((entry) => entry.route) // @server:auth
 const SIGNED_IN: string[] = [] // @noserver:auth
@@ -45,8 +45,8 @@ const ROUTES = [
     NAV.map((entry) => entry.href),
     SIGNED_IN,
   ),
-  '/sign-in', // @server:auth
-  '/sign-up', // @server:auth
+  '/login', // @server:auth
+  '/signup', // @server:auth
 ]
 const THEMES = ['light', 'dark'] as const
 type Theme = (typeof THEMES)[number]
@@ -101,14 +101,14 @@ function setupAccount(email: string): Promise<SetupAccount> { // @noserver:datab
 
 // Entries without a setup share one account (the signup route is rate limited); each with a
 // setup has its own. Against a running stack (E2E_BASE_URL) the setup groups are left out when the
-// tests are collected, so no sign-up is spent: the one exclusion of container-mode e2e.
+// tests are collected, so no signup is spent: the one exclusion of container-mode e2e.
 const groups = [
   SIGNED_IN_ROUTES.filter((entry) => !entry.setup),
   ...(EXTERNAL ? [] : SIGNED_IN_ROUTES.filter((entry) => entry.setup).map((entry) => [entry])),
 ].filter((group) => group.length > 0)
 
 // The signed-in test is one test per project, so its timeout grows with the work: a registration
-// (HASHED, and a second sign-in after a setup), a fixed margin for the menu and navigation, and a
+// (HASHED, and a second login after a setup), a fixed margin for the menu and navigation, and a
 // budget per capture (goto, networkidle, screenshot, axe).
 const REGISTRATION_MS = HASHED.timeout
 const MARGIN_MS = 15_000
@@ -124,9 +124,9 @@ for (const group of groups) {
     if (setup) {
       await setup(await setupAccount(email))
       // The role is a claim in the session's token, so the session the registration made still
-      // has the old one: sign in again to capture as the promoted account.
-      await signOutThroughUi(page, email)
-      await fillSignIn(page, email)
+      // has the old one: log in again to capture as the promoted account.
+      await logoutThroughUi(page, email)
+      await fillLogin(page, email)
       await expect(page).toHaveURL(/\/$/, HASHED)
     }
 

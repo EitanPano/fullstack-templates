@@ -14,17 +14,17 @@ const setTheme = vi.fn()
 let theme: string | undefined = 'dark'
 vi.mock('@/shared/components/theme/theme', () => ({ useAppTheme: () => ({ theme, setTheme }) }))
 
-// The toggle renders menu items, so it needs an open menu around it.
-async function openToggle() {
+// As items, the group needs an open menu around it.
+async function openItems() {
   render(
     <DropdownMenu>
-      <DropdownMenuTrigger>Theme menu</DropdownMenuTrigger>
+      <DropdownMenuTrigger>Other menu</DropdownMenuTrigger>
       <DropdownMenuContent>
-        <AppThemeMenu />
+        <AppThemeMenu items />
       </DropdownMenuContent>
     </DropdownMenu>,
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Theme menu' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Other menu' }))
 }
 
 describe('AppThemeMenu', () => {
@@ -33,16 +33,31 @@ describe('AppThemeMenu', () => {
     theme = 'dark'
   })
 
-  it('offers Light, Dark and System and marks the active one', async () => {
-    await openToggle()
+  it('stands alone as a Theme button whose menu offers the three choices', async () => {
+    render(<AppThemeMenu />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }))
+
+    expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'Dark' })).toBeChecked()
+  })
+
+  it('offers Light, Dark and System as items and marks the active one', async () => {
+    await openItems()
 
     expect(screen.getByRole('menuitemradio', { name: 'Dark' })).toBeChecked()
     expect(screen.getByRole('menuitemradio', { name: 'Light' })).not.toBeChecked()
     expect(screen.getByRole('menuitemradio', { name: 'System' })).not.toBeChecked()
   })
 
+  it('renders no Theme button of its own as items', async () => {
+    await openItems()
+
+    expect(screen.queryByRole('button', { name: 'Theme' })).not.toBeInTheDocument()
+  })
+
   it('requests the chosen theme', async () => {
-    await openToggle()
+    await openItems()
 
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Light' }))
 
@@ -51,7 +66,7 @@ describe('AppThemeMenu', () => {
 
   it('reads a theme that is not resolved yet as System', async () => {
     theme = undefined
-    await openToggle()
+    await openItems()
 
     expect(screen.getByRole('menuitemradio', { name: 'System' })).toBeChecked()
   })

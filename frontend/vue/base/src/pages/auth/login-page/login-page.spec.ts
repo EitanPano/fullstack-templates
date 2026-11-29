@@ -41,16 +41,16 @@ describe('LoginPage', () => {
     localStorage.clear()
   })
 
-  it('shows the sign-in card with the email focused and a link to create an account', async () => {
+  it('shows the login card with the email focused and a link to signup', async () => {
     // The test renderer attaches the tree after it mounts, where a real focus has no effect, so the
     // call to focus is what is observed.
     const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     await open()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Login' })).toBeInTheDocument()
     expect(focus.mock.contexts).toContain(screen.getByLabelText('Email'))
     focus.mockRestore()
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Signup' })).toHaveAttribute(
       'href',
       '/auth/signup',
     )
@@ -59,7 +59,7 @@ describe('LoginPage', () => {
   it('carries next to the signup link', async () => {
     await open('/auth/login?next=%2Fprofile')
 
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Signup' })).toHaveAttribute(
       'href',
       '/auth/signup?next=/profile',
     )
@@ -69,19 +69,19 @@ describe('LoginPage', () => {
     const fetchMock = stubApi({})
     await open()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText('Enter at least 8 characters')).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('signs in, sets the hint and goes to the page it was sent away from', async () => {
+  it('logs in, sets the hint and goes to the page it was sent away from', async () => {
     stubApi({ 'POST /api/auth/login': Response.json(SESSION) })
     const { router } = await open('/auth/login?next=%2Fprofile')
 
     await fill(USER.email, 'a-long-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     await expect.poll(() => router.currentRoute.value.path).toBe('/profile')
     expect(useAuthStore().user).toEqual(USER)
@@ -94,7 +94,7 @@ describe('LoginPage', () => {
     const { router } = await open()
 
     await fill(USER.email, 'a-long-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     await expect.poll(() => router.currentRoute.value.path).toBe('/')
   })
@@ -106,7 +106,7 @@ describe('LoginPage', () => {
       const { router } = await open(`/auth/login?next=${encodeURIComponent(next)}`)
 
       await fill(USER.email, 'a-long-password')
-      await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
       await expect.poll(() => router.currentRoute.value.path).toBe('/')
     },
@@ -117,7 +117,7 @@ describe('LoginPage', () => {
     const { router } = await open()
 
     await fill(USER.email, 'a-long-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     await expect.poll(toastKeys).toEqual(['auth.login.invalid'])
     expect(router.currentRoute.value.path).toBe('/auth/login')
@@ -133,7 +133,7 @@ describe('LoginPage', () => {
     await open()
 
     await fill(USER.email, 'a-long-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     expect(await screen.findByText('This value is not valid')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
@@ -149,7 +149,7 @@ describe('LoginPage', () => {
     await open()
 
     await fill(USER.email, 'a-long-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     await expect.poll(toastKeys).toEqual(['errors.validation_failed'])
   })

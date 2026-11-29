@@ -93,12 +93,13 @@ const policies = [
       'layout/ imports core/config, core/providers, store/, shared/ and models/ only: compose pages in app/routes.ts and read data through a store',
   },
   {
-    // A page screen (<name>-page/<name>-page.vue) and the page folder's plain .ts files; a component of
-    // the page sits beside it and has the stricter rule below.
+    // A page screen (<name>-page/<name>-page.vue), a group's frame (<name>-layout/<name>-layout.vue,
+    // the auth layout) and the page folder's plain .ts files; a component of the page sits beside
+    // them and has the stricter rule below.
     from: {
       element: {
         type: 'page',
-        fileInternalPath: ['*-page.vue', '*/*-page.vue', '!(*.routes|*.form).ts'],
+        fileInternalPath: ['*-page.vue', '*/*-page.vue', '*/*-layout.vue', '!(*.routes|*.form).ts'],
       },
     },
     disallow: {
@@ -120,8 +121,19 @@ const policies = [
       'a page reads a store, never services/: add a service method and a store method first (a page imports store/, shared/, models/, core/config, core/providers, core/guards and its own page folder only)',
   },
   {
+    // A group's frame renders the toast host, as the main layout does: the one layout/ file a
+    // page folder reaches.
+    from: { element: { type: 'page', fileInternalPath: '*/*-layout.vue' } },
+    allow: {
+      to: { element: { type: 'layout', fileInternalPath: 'app-toast-host/app-toast-host.vue' } },
+    },
+  },
+  {
     from: {
-      element: { type: 'page', fileInternalPath: ['!(*-page).vue', '*/!(*-page).vue'] },
+      element: {
+        type: 'page',
+        fileInternalPath: ['!(*-page|*-layout).vue', '*/!(*-page|*-layout).vue'],
+      },
     },
     disallow: { to: { element: { type: except('page', 'shared', 'models', 'testing') } } },
     message:

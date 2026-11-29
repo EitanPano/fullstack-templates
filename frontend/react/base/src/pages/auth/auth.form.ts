@@ -21,13 +21,13 @@ const email = check(
   { message: 'Enter a valid email address' },
 )
 
-export const signInSchema = extend(zPostApiAuthLoginBody, { email })
+export const loginSchema = extend(zPostApiAuthLoginBody, { email })
 
-export const signUpSchema = check(
+export const signupSchema = check(
   extend(zPostApiAuthSignupBody, { email, confirm: text() }),
   (value) => value.password === value.confirm,
   { path: ['confirm'], message: 'Passwords do not match' },
 )
 
-export type SignInInput = Input<typeof signInSchema>
-export type SignUpInput = Input<typeof signUpSchema>
+export type LoginInput = Input<typeof loginSchema>
+export type SignupInput = Input<typeof signupSchema>

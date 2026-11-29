@@ -1,6 +1,6 @@
 import { redirect } from 'react-router'
 
-import { FORBIDDEN_PATH, SIGN_IN_PATH } from '@/core/config/constants'
+import { FORBIDDEN_PATH, LOGIN_PATH } from '@/core/config/constants'
 import type { Role, User } from '@/models/user/type'
 import { isUser } from '@/shared/utils/is-user'
 import { userApi } from '@/services/user.api'
@@ -28,20 +28,20 @@ export async function readSession(store: AppStore): Promise<User | null> {
   }
 }
 
-// The path a guard remembers, so sign-in can bring the visitor back.
+// The path a guard remembers, so login can bring the visitor back.
 export function returnToOf(request: Request): string {
   const url = new URL(request.url)
   return `${url.pathname}${url.search}`
 }
 
-// For a loader that needs an account: sends a visitor to sign-in, remembering `returnTo`.
+// For a loader that needs an account: sends a visitor to login, remembering `returnTo`.
 export async function requireAccount(store: AppStore, returnTo?: string): Promise<User> {
   const user = await readSession(store)
   if (user) return user
-  throw redirect(returnTo ? `${SIGN_IN_PATH}?next=${encodeURIComponent(returnTo)}` : SIGN_IN_PATH)
+  throw redirect(returnTo ? `${LOGIN_PATH}?next=${encodeURIComponent(returnTo)}` : LOGIN_PATH)
 }
 
-// For a loader limited to one role: a visitor goes to sign-in, an account with another role to
+// For a loader limited to one role: a visitor goes to login, an account with another role to
 // /forbidden. The API enforces the role again on its own routes.
 export async function requireRole(store: AppStore, role: Role, returnTo?: string): Promise<User> {
   const user = await requireAccount(store, returnTo)
@@ -49,7 +49,7 @@ export async function requireRole(store: AppStore, role: Role, returnTo?: string
   return user
 }
 
-// For the sign-in and sign-up loaders: an account that is already signed in goes home.
+// For the login and signup loaders: an account that is already signed in goes home.
 export async function redirectIfSignedIn(store: AppStore): Promise<null> {
   if (await readSession(store)) throw redirect('/')
   return null

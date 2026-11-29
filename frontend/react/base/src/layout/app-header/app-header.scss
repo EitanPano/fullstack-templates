@@ -1,0 +1,56 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// One row: the brand at the start, the controls at the end. Theme tokens only.
+.header {
+  display: flex;
+  align-items: center;
+  gap: functions.space(4);
+  padding-block: functions.space(2);
+  padding-inline: functions.space(4);
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+
+  @include breakpoints.up(md) {
+    padding-inline: functions.space(8);
+  }
+}
+
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+  }
+
+  @include mixins.control-height;
+}
+
+// Hidden on a phone (display: none takes it out of the accessibility tree); the sheet holds it.
+.header__nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+  }
+}
+
+.header__controls {
+  display: flex;
+  align-items: center;
+  gap: functions.space(2);
+  margin-inline-start: auto;
+}
+
+// Doubled class: it must out-rank .button's display, whatever order the sheets load in.
+.header .header__menu-button {
+  @include breakpoints.up(md) {
+    display: none;
+  }
+}

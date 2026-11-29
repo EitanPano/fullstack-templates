@@ -2,6 +2,7 @@
 // Paths the guards redirect to, and the one table of localStorage keys, so // @noserver
 // no file spells a key twice. The theme key is also read by public/theme-init.js before paint.
 export const LOGIN_PATH = '/auth/login' // @server:auth
+export const SIGNUP_PATH = '/auth/signup' // @server:auth
 export const FORBIDDEN_PATH = '/forbidden' // @server:auth
 
 export const STORAGE_KEYS = {

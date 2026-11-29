@@ -1,6 +1,6 @@
 // theme.ts belongs: the theme choice (light, dark, system), where it is stored and what it resolves
-// to. public/theme-init.js applies the stored value before paint; the theme toggle uses these
-// functions to change it. It does not belong: the toggle's markup (components/ui/theme-toggle).
+// to. public/theme-init.js applies the stored value before paint; the theme menu uses these
+// functions to change it. It does not belong: the menu's markup (components/ui/theme-menu).
 import { DEFAULT_THEME, THEME_KEY } from '../models/theme/constant'
 import type { ResolvedTheme, ThemeChoice } from '../models/theme/type'
 
@@ -8,10 +8,17 @@ export function toTheme(value: unknown): ThemeChoice | null {
   return value === 'light' || value === 'dark' || value === 'system' ? value : null
 }
 
-const ORDER: Record<ThemeChoice, ThemeChoice> = { light: 'dark', dark: 'system', system: 'light' }
-export const nextTheme = (choice: ThemeChoice): ThemeChoice => ORDER[choice]
-
 // The stored choice, else the brand's default, else system. Blocked storage reads as unset.
+// The page's storage, or a stand-in when the browser blocks site data: Chrome then throws on the
+// `localStorage` getter itself, before readTheme or writeTheme can catch anything.
+export function pageStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return window.localStorage
+  } catch {
+    return { getItem: () => null, setItem: () => undefined }
+  }
+}
+
 export function readTheme(
   storage: Pick<Storage, 'getItem'>,
   fallback: string = DEFAULT_THEME,

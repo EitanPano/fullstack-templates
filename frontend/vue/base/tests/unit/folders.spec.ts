@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,9 @@ import { afterAll, describe, expect, it } from 'vitest'
 //   1. models/ holds one folder per entity, and in it only interface.ts, type.ts, enum.ts, constant.ts.
 //   2. A component of two or more files (base-modal.vue, base-modal.scss, ...) is a folder named for it.
 //   3. One folder is named components: shared/components/. The app chrome is layout/.
+//   4. The auth group is one folder, pages/auth/: its frame (auth-layout/) and auth.routes.ts are
+//      there, layout/ holds no auth frame, loading or error, and app/routes.ts reaches the group
+//      through auth.routes alone. Without the server's auth there is no pages/auth/ at all.
 const REAL_SRC = fileURLToPath(new URL('../../src', import.meta.url))
 
 const posix = (path: string) => path.split(sep).join('/')
@@ -87,6 +90,32 @@ const strayComponents = (root: string) =>
     .filter((dir) => basename(dir) === 'components' && dir !== 'shared/components')
     .sort()
 
+// Rule 4.
+const AUTH_PIECE = /(^|\/)(app-)?auth-(layout|loading|error)(\/|\.|$)/
+function authGroupProblems(root: string): string[] {
+  const problems = files(root, 'layout')
+    .filter((name) => AUTH_PIECE.test(name))
+    .map((name) => `${name}: the auth frame, loading and error live in pages/auth/`)
+  const routes = join(root, 'app/routes.ts')
+  const imports = existsSync(routes)
+    ? [...readFileSync(routes, 'utf8').matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? '')
+    : []
+  for (const path of imports.filter((path) => /(^|\/)pages\/auth\//.test(path))) {
+    if (path !== '@/pages/auth/auth.routes') {
+      problems.push(`app/routes.ts: imports ${path}; the auth group is reached through auth.routes`)
+    }
+  }
+  for (const path of imports.filter((path) => /auth-(layout|loading|error)/.test(path))) {
+    problems.push(`app/routes.ts: imports ${path}; auth.routes returns the frame with the screens`)
+  }
+  if (existsSync(join(root, 'pages/auth'))) {
+    for (const needed of ['pages/auth/auth.routes.ts', 'pages/auth/auth-layout/auth-layout.vue']) {
+      if (!existsSync(join(root, needed))) problems.push(`${needed}: missing from the auth group`)
+    }
+  }
+  return problems.sort()
+}
+
 describe('the folder rules', () => {
   it('scans the real tree', () => {
     expect(files(REAL_SRC, 'models').length).toBeGreaterThan(0)
@@ -104,6 +133,10 @@ describe('the folder rules', () => {
 
   it('has no components/ folder but shared/components/', () => {
     expect(strayComponents(REAL_SRC)).toEqual([])
+  })
+
+  it('keeps the auth group whole in pages/auth/, reached through auth.routes', () => {
+    expect(authGroupProblems(REAL_SRC)).toEqual([])
   })
 })
 
@@ -181,6 +214,44 @@ describe('the scan itself', () => {
       'layout/app-menu.scss: app-menu.scss, app-menu.vue share a stem, put them in app-menu/',
       'pages/post/post-page.scss: post-page.scss, post-page.vue share a stem, put them in post-page/',
       'shared/components/badge.spec.ts: badge.spec.ts, badge.vue share a stem, put them in badge/',
+    ])
+  })
+
+  it('accepts the auth group in pages/auth/ and a tree without auth', () => {
+    const withAuth = seed({
+      'app/routes.ts': "import authRoutes from '@/pages/auth/auth.routes'\n",
+      'pages/auth/auth.routes.ts': 'export {}\n',
+      'pages/auth/auth-layout/auth-layout.vue': '\n',
+      'pages/auth/login-page/login-page.vue': '\n',
+      'layout/app-header/app-header.vue': '\n',
+    })
+    const without = seed({
+      'app/routes.ts': "import homeRoutes from '@/pages/home/home.routes'\n",
+      'layout/app-main-layout/app-main-layout.vue': '\n',
+    })
+    expect(authGroupProblems(withAuth)).toEqual([])
+    expect(authGroupProblems(without)).toEqual([])
+  })
+
+  it('refuses an auth frame in layout/ and a route table that reaches into the group', () => {
+    const root = seed({
+      'app/routes.ts': [
+        "import authRoutes from '@/pages/auth/auth.routes'",
+        "import LoginPage from '@/pages/auth/login-page/login-page.vue'",
+        "import AuthLayout from '@/layout/app-auth-layout/app-auth-layout.vue'",
+        '',
+      ].join('\n'),
+      'layout/app-auth-layout/app-auth-layout.vue': '\n',
+      'layout/auth-loading.vue': '\n',
+      'pages/auth/login-page/login-page.vue': '\n',
+    })
+    expect(authGroupProblems(root)).toEqual([
+      'app/routes.ts: imports @/layout/app-auth-layout/app-auth-layout.vue; auth.routes returns the frame with the screens',
+      'app/routes.ts: imports @/pages/auth/login-page/login-page.vue; the auth group is reached through auth.routes',
+      'layout/app-auth-layout/app-auth-layout.vue: the auth frame, loading and error live in pages/auth/',
+      'layout/auth-loading.vue: the auth frame, loading and error live in pages/auth/',
+      'pages/auth/auth-layout/auth-layout.vue: missing from the auth group',
+      'pages/auth/auth.routes.ts: missing from the auth group',
     ])
   })
 

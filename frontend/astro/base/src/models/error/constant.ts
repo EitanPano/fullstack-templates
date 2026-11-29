@@ -6,7 +6,7 @@ import type { ApiErrorCode } from '../api/type'
 
 export const ERROR_COPY: Record<ApiErrorCode, string> = {
   validation_failed: 'Check the form and try again.',
-  unauthenticated: 'You need to sign in to do that.',
+  unauthenticated: 'You need to log in to do that.',
   forbidden: 'You do not have access to this.',
   not_found: 'We could not find that.',
   method_not_allowed: 'That action is not available here.',

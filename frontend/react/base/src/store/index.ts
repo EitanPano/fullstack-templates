@@ -22,7 +22,7 @@ export function createStore(preloaded?: Partial<RootState>) {
     middleware: (getDefault) => getDefault().prepend(listeners.middleware).concat(api.middleware), // @server
     middleware: (getDefault) => getDefault().prepend(listeners.middleware), // @noserver
     preloadedState: preloaded,
-    // The DevTools extension would otherwise see every action's arguments, a sign-in password
+    // The DevTools extension would otherwise see every action's arguments, a login password
     // included; only a development build connects to it.
     devTools: env.MODE !== 'production',
   })

@@ -1,4 +1,4 @@
-const AUTH_SCREENS = /^\/sign-(in|up)(\/|\?|#|$)/
+const AUTH_SCREENS = /^\/(login|signup)(\/|\?|#|$)/
 // Backslashes and control characters: browsers read `/\host` as `//host`, and a newline can
 // split a header.
 // eslint-disable-next-line no-control-regex -- the control characters are what this rejects
@@ -18,7 +18,7 @@ export function safeNextPath(value: unknown): string {
     return '/'
   }
   if (UNSAFE.test(decoded) || decoded.startsWith('//')) return '/'
-  // Matched on the decoded, lowercased path too, so `/Sign-In` and `/%73ign-in` are the screen.
+  // Matched on the decoded, lowercased path too, so `/Login` and `/%6Cogin` are the screen.
   if (AUTH_SCREENS.test(value) || AUTH_SCREENS.test(decoded.toLowerCase())) return '/'
   return value
 }

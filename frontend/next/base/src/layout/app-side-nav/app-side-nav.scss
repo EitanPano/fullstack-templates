@@ -1,0 +1,15 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+
+// Off the accessibility tree on a phone (the sheet holds the menu), a column from the tablet up.
+.side-nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+    flex-shrink: 0;
+    inline-size: 15rem;
+    padding: functions.space(4);
+    border-inline-end: 1px solid var(--border);
+  }
+}

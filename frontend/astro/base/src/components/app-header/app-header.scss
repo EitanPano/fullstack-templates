@@ -1,0 +1,88 @@
+@use 'setup/functions';
+@use 'setup/breakpoints';
+@use 'setup/mixins';
+
+// One row: the brand, the navigation, the controls at the end. Below md the navigation leaves the
+// bar (display: none, so it leaves the accessibility tree too) and the open button takes its place.
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: functions.space(4);
+  padding-block: functions.space(2);
+  padding-inline: functions.space(4);
+  border-block-end: 1px solid var(--border);
+
+  @include breakpoints.up(md) {
+    padding-inline: functions.space(8);
+  }
+}
+
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+
+  @include mixins.touch-target;
+}
+
+.app-header__nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+  }
+}
+
+.app-header__controls {
+  display: flex;
+  align-items: center;
+  gap: functions.space(1);
+  margin-inline-start: auto;
+}
+
+.app-header .app-header__open {
+  @include breakpoints.up(md) {
+    display: none;
+  }
+}
+
+// The phone's navigation: a sheet from the inline end, over a dimmed page. The dialog has no
+// padding, so a click whose target is the dialog itself is a click on the backdrop.
+.app-header__sheet {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: min(20rem, 85vw);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+
+  &::backdrop {
+    background: var(--backdrop);
+  }
+
+  .app-menu__list {
+    flex-direction: column;
+  }
+}
+
+.app-header__sheet-body {
+  display: grid;
+  align-content: start;
+  gap: functions.space(2);
+  block-size: 100%;
+  padding: functions.space(4);
+}
+
+.app-header__close {
+  justify-self: end;
+}

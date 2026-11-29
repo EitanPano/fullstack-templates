@@ -11,8 +11,8 @@ import type { CreateClientConfig } from '@/services/generated/client.gen'
 
 // @server:auth-start
 const REFRESH_URL = '/api/auth/refresh'
-// Sign-in, sign-up, the OTP calls and the refresh itself answer 401 for reasons a refresh cannot
-// fix. Sign-out is not exempt: with only the refresh cookie left it needs one refresh to revoke
+// Login, signup, the OTP calls and the refresh itself answer 401 for reasons a refresh cannot
+// fix. Logout is not exempt: with only the refresh cookie left it needs one refresh to revoke
 // the session.
 const EXEMPT = new Set([
   '/api/auth/login',
@@ -54,7 +54,7 @@ function refreshSession(): Promise<boolean> {
 
 // Turns a 401 into one refresh and one retry, for a browser that signed in (the hint). When the
 // refresh fails, the original 401 goes back to the caller (the route guards send the visitor to
-// sign-in).
+// login).
 const fetchWithRefresh: typeof fetch = async (input, init) => {
   const request = new Request(input, init)
   // Cloned before the first send: a request body can be read only once.

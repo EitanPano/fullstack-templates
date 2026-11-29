@@ -15,8 +15,9 @@ import tseslint from 'typescript-eslint'
 //
 // A layer is an element (a folder) or, for the files that sit beside folders, a file category:
 // `app` (the files directly in src/app), `page-routes` and `page-form` (beside the page folders in
-// src/app/pages/<name>/). `components` is the app-wide folder (the shells and what they compose);
-// `page` is a page folder and `page-components` a page folder's own presentational pieces.
+// src/app/pages/<name>/). `layout` is the app-wide folder (the frame and what it composes); `page`
+// is a folder of a page folder (a routed page, or a piece its pages share such as
+// pages/auth/auth-card/) and `page-components` a page's own presentational pieces.
 // `service-facade` is a file directly in services/ that wraps one library (FACADES, the same
 // list that names the library's one importer below); every layer may import it. The plugin skips
 // an import inside one element, so the facade block at the end bars the rest of services/.
@@ -89,8 +90,10 @@ const policies = [
       sel(['store', ...SHARED, 'models', 'core-config', 'core-providers']),
       sel('page-components', { feature: same('element') }),
       sel('page-form', { feature: same('element') }),
+      // A folder of the same page folder: what its screens share (pages/auth/auth-card/).
+      sel('page', { feature: same('element') }),
     ],
-    'a page imports store/, shared/, models/, core/config, core/providers, its own components and its page folder *.form.ts: call services through a store method, never directly',
+    'a page imports store/, shared/, models/, core/config, core/providers, its own components, its page folder siblings and *.form.ts: call services through a store method, never directly',
   ),
   ...row(
     'page-components',

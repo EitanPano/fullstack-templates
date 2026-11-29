@@ -1,5 +1,60 @@
 # Changelog
 
+## 6.0.0 — 2026-11-29
+
+The shell by frontend type, the auth group in one folder, one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes [ADR 0010](../../docs/adr/0010-no-chrome-no-example-screen.md) D1 and D2). A generated app opens with a frame: the skip link, a header (the display name linking home, theme tokens only; the controls at the end), the `Main` navigation in the header or, for an `app` or `admin` directory, in a side nav, a phone sheet behind `Open navigation`, one `main` and the toast host; no footer. With the server's auth the header holds one user menu; without it the theme and language menus. A project generated from 5.x keeps its tree; there is no migration tool.
+
+### Breaking
+
+All paths are under `src/`.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Auth frame | `layout/app-auth-layout/app-auth-layout.{vue,scss,spec.ts}` | `pages/auth/auth-layout/auth-layout.{vue,scss,spec.ts}`; it renders `layout/app-toast-host`, the one `layout/` file a page folder's `*-layout.vue` may import (lint). |
+| Auth card | `shared/components/auth-card/` | `pages/auth/auth-card/`, a component of the auth page folder. |
+| Auth routes | `pages/auth/auth.routes.ts` returned the screens; `app/routes.ts` mounted them under `AppAuthLayout` at `/auth` | `auth.routes.ts` returns the group whole (`/auth` with the lazy `auth-layout` and the screens as children); `app/routes.ts` spreads it and imports nothing else of the group. Routes stay `/auth/login`, `/auth/signup`, `/auth/verify-otp`. |
+| Main layout | `app-main-layout`: skip link, `main`, toast host | The frame above; it takes the nav table as a required `nav` prop, which `app/routes.ts` passes (`props: { nav: NAV }`). `layout/app-main-layout/parts.ts` brings the side nav on `sidenav`. |
+| New in `layout/` | | `app-header/` (with `parts.ts`, the controls a flag or auth brings), `app-menu/` (the nav table as a prop, `roles` honoured through `ROLES_KEY`, `aria-current` on the current entry), `app-side-nav/` (`onlyWhen: sidenav`), `app-user-menu/` (`server:auth`; with `parts.ts` for the language group), `app-theme-menu/`, `app-language-menu/` (`i18n`). |
+| Account menu | `layout/app-account-menu/` (a sign-in link for a visitor; avatar, email, Profile and Sign out for an account, a hand-built panel) | `layout/app-user-menu/` on `dropdown-menu`: a button named `Account menu` (signed in `Account menu, <initials>`, the initials visible); signed out Login, Signup, Theme, Language; signed in the email, Settings only with a `settingsTo` prop (none passed), Theme, Language, Logout. The Profile link is gone; `/profile` keeps its Logout button. |
+| Theme and language | `layout/app-theme-toggle/` (one button cycling the theme), `layout/app-language-toggle/` (one button switching to the next language) | `layout/app-theme-menu/` and `layout/app-language-menu/`: a `Theme` or `Language` button opening radio items (Light, Dark, System; each language named in itself), or with `items` the same group inside the user menu. The language store exposes `languages`. |
+| Kit | | `shared/components/dropdown-menu/` (`dropdown-menu`, `-item`, `-label`, `-radio-group`, `-radio-item`, `-separator`) on Reka DropdownMenu and `shared/components/base-sheet/` on Reka Dialog; icons `user` and `languages`. |
+| Styles | `.shell` a column, `.main` filling it | `.shell__body` (side nav and `main`) fills the column; `.main` gets `min-inline-size: 0`. |
+| Words | Sign in, Create account, Sign out; `signOut()`, keys `auth.menu.signIn`, `auth.menu.signOut`, `auth.menu.profile`, `theme.toggle`, `theme.current`, `language.toggle`, `language.current`; e2e helpers `fillSignIn`, `fillSignUp`, `signOutThroughUi` | Login, Signup, Logout in titles, buttons, links and menu items (both copy tables); `logout()`, keys `auth.menu.login`, `.signup`, `.logout`, `.settings`, `.labelSignedIn`, `theme.label`, `language.label`, `nav.label`, `nav.open`, `nav.sheet`; `errors.unauthenticated` reads "Log in again."; helpers `fillLogin`, `fillSignup`, `logoutThroughUi`; comments and test names say login, signup, logout. |
+| Constants | `LOGIN_PATH` | Also `SIGNUP_PATH` (`server:auth`). |
+| Lint and tests | | `eslint.config.mjs`: a page folder's `*-layout.vue` is a screen and may import `layout/app-toast-host`; `eslint-boundaries.spec.ts` has a refused and an allowed case for it. `tests/unit/folders.spec.ts` gains rule 4 (the auth group whole in `pages/auth/`, no auth frame, loading or error in `layout/`, `app/routes.ts` through `auth.routes` only) with seeded cases. `renderWithApp` takes `provide`. |
+| `template.yaml` | | `onlyWhen.sidenav: [src/layout/app-side-nav]`; `server:auth` names `src/layout/app-user-menu` and no longer the moved files; `i18n` names `src/layout/app-language-menu`. |
+| Cases | | `platform` (`vue-bun-express`, `platform=frontend/vue`, auth on). |
+
+### Tests removed, and their successors
+
+| Removed | Successor |
+| --- | --- |
+| `app-account-menu.spec` › offers a visitor a link to sign in and nothing else | `app-user-menu.spec` › signed out: a button named Account menu with Login, Signup, Theme and Language |
+| › shows an account an avatar button, named by its label alone and closed | › signed in: named with the initials it shows, the email, Theme, Language and Logout |
+| › opens a panel with the email, the profile link and sign out | the same, and › lists Settings after the email only when it receives a settings route; › leaves Settings out signed out |
+| › closes on Escape and returns the focus to the trigger | `dropdown-menu.spec` › closes on Escape and hands focus back to the trigger |
+| › closes when focus leaves the menu | `dropdown-menu.spec` › closes on a click outside it |
+| › closes after the profile link is followed | `dropdown-menu.spec` › follows a link item through the router (and closes) |
+| › signs out through the API, clears the hint and goes home | `app-user-menu.spec` › logs out through the API from Logout, clears the hint and goes home |
+| › stays signed in, on the page, when sign-out fails | › stays signed in, on the page, when logout fails |
+| › swaps to the sign-in link when the session is lost under it | › turns back to the signed-out button when the session is lost under it |
+| `app-theme-toggle.spec` › cycles the theme from the toggle and names the current and next choice | `app-theme-menu.spec` › standalone: a Theme button opening Light, Dark and System, the current one checked; › sets the theme chosen and closes; `shell.spec` › a theme chosen in the header applies and survives a reload |
+| › wraps from system back to light | `theme.store.spec` › cycles light, dark, system, light (the store keeps `cycle`) |
+| › puts a class passed to it on its one root, with no Vue warning | `app-theme-menu.spec` › puts a class passed to it on its trigger, with no Vue warning |
+| `app-language-toggle.spec` › shows the other language as the toggle and announces the current one | `app-language-menu.spec` › standalone: a Language button opening each language named in itself, the current checked |
+| › switches the language and the direction from the toggle | › switches the language and the direction from the menu |
+| › stays on the current language when the table cannot be loaded; › puts a class … | the same names in `app-language-menu.spec` (the class lands on the trigger) |
+| `app-main-layout.spec` › has the skip link first in the tab order, then the one main, and no other landmark | › has the skip link first in the tab order, then the banner, then the one main; › has one main navigation: in the banner, or beside main for a side-nav type |
+| `not-found.routes.spec` › … expected the main layout to take no props | › sits inside the main layout of the route table (its props are `{ nav: NAV }`) |
+| `shell.spec` › the 404 control is a 44 px touch target; › compact density does not shrink the 404 control | › the 404 and header controls are 44 px touch targets; › compact density does not shrink the 404 and header controls (the count follows the header's controls) |
+
+Moved with their files, unchanged but for the words: `auth-layout.spec`, `auth-card.spec`. Renamed only: the login, signup and profile page specs and `auth.spec` journeys (sign in, sign up, sign out → login, signup, logout).
+
+### Added
+
+- `shell.spec`: the banner holds a link home; the `Main` navigation in the banner (`@nosidenav`) or outside it (`@sidenav`) with the nav table's entries and `aria-current`; the banner holds `Account menu` (`@server:auth`) or `Theme` (`@noserver:auth`); the theme chosen in the header survives a reload; `@phone`: `Open navigation` opens the `Navigation` dialog with the nav table's links, and an entry closes it.
+- Unit specs for `app-header`, `app-menu`, `app-side-nav`, `app-user-menu`, `app-theme-menu`, `app-language-menu`, `dropdown-menu`, `base-sheet`; `auth.routes.spec` checks the group's shape.
+
 ## 5.0.0 — 2026-11-24
 
 The server templates name their sample `entity` ([ADR 0018](../../docs/adr/0018-entity-term-and-service-facades.md)), and the generated client follows. Markup, copy, routes and behaviour are unchanged.

@@ -25,7 +25,7 @@ import { useUserStore } from '@/store/user.store'
 import { profileForm } from '../user.form'
 
 // The signed-in account: e-mail, role, when it was created, whether the address is verified, its
-// phone number (the one editable field) and sign-out. Leaving with an unsaved phone number asks
+// phone number (the one editable field) and logout. Leaving with an unsaved phone number asks
 // first.
 const store = useUserStore()
 const auth = useAuthStore()
@@ -34,7 +34,7 @@ const router = useRouter()
 const { locale } = useI18n()
 const { profile, loading, failed, error } = storeToRefs(store)
 const form = profileForm()
-// No account, no question: after sign-out the store has dropped the profile while the field still
+// No account, no question: after logout the store has dropped the profile while the field still
 // holds what was typed, and that is not an unsaved change of anyone.
 const leaving = useUnsavedChangesGuard(
   () =>
@@ -70,7 +70,7 @@ async function save(): Promise<void> {
   })
 }
 
-async function signOut(): Promise<void> {
+async function logout(): Promise<void> {
   if (await auth.logout()) await router.push('/')
 }
 </script>
@@ -80,8 +80,8 @@ async function signOut(): Promise<void> {
     <section class="profile">
       <PageHeader :heading="$t('profile.title')" :description="$t('profile.description')">
         <template #actions>
-          <BaseButton variant="secondary" @click="signOut">{{
-            $t('auth.menu.signOut')
+          <BaseButton variant="secondary" @click="logout">{{
+            $t('auth.menu.logout')
           }}</BaseButton>
         </template>
       </PageHeader>

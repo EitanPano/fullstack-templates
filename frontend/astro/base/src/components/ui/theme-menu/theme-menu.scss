@@ -1,0 +1,70 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// The icon shown is the active choice (system until the script has read it); the menu drops below
+// the button, aligned to its end so it never overflows the viewport.
+.theme-menu {
+  position: relative;
+  display: inline-flex;
+
+  &__icon {
+    display: none;
+  }
+
+  &:not([data-choice]) &__icon--system,
+  &[data-choice='light'] &__icon--light,
+  &[data-choice='dark'] &__icon--dark,
+  &[data-choice='system'] &__icon--system {
+    display: block;
+  }
+
+  &__list {
+    position: absolute;
+    inset-block-start: calc(100% + #{functions.space(1)});
+    inset-inline-end: 0;
+    z-index: functions.z(overlay);
+    display: grid;
+    min-inline-size: 10rem;
+    padding: functions.space(1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-2);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: functions.space(2);
+    padding-inline: functions.space(3);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+
+    @include mixins.control-size(2.25rem, 2rem);
+    @include mixins.touch-target;
+
+    // The radio mark: an empty ring, filled for the checked item.
+    &::before {
+      content: '';
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+
+    &[aria-checked='true']::before {
+      background: currentColor;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+  }
+}

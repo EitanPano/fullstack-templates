@@ -1,0 +1,107 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+:host {
+  display: contents;
+}
+
+// The trigger: a ghost icon button, 40 px, 44 px under a coarse pointer.
+.dropdown-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: functions.space(1);
+  min-block-size: 2.5rem;
+  min-inline-size: 2.5rem;
+  padding-inline: functions.space(2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  cursor: pointer;
+
+  @include mixins.touch-target;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+// The panel renders in the CDK overlay from this template, so this sheet still owns it.
+.dropdown-menu {
+  display: grid;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, calc(100vw - #{functions.space(4)}));
+  padding: functions.space(1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-2);
+}
+
+.dropdown-menu__heading {
+  padding-block: functions.space(2);
+  padding-inline: functions.space(3);
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.dropdown-menu__group {
+  display: grid;
+
+  & + &,
+  .dropdown-menu__heading + & {
+    margin-block-start: functions.space(1);
+    padding-block-start: functions.space(1);
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+.dropdown-menu__label {
+  padding-block: functions.space(1);
+  padding-inline: functions.space(3);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.dropdown-menu__item {
+  display: flex;
+  align-items: center;
+  gap: functions.space(2);
+  min-block-size: 2.25rem;
+  padding-inline: functions.space(3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  @include mixins.touch-target;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+  }
+}
+
+.dropdown-menu__check {
+  display: inline-flex;
+  inline-size: 1rem;
+}

@@ -16,7 +16,7 @@ import { ACCESS_COOKIE } from './cookies'
 export type Session = { user: PublicUser; accessToken: string }
 export type Role = PublicUser['role']
 
-export const SIGN_IN_PATH = '/sign-in'
+export const LOGIN_PATH = '/login'
 export const FORBIDDEN_PATH = '/forbidden'
 
 // Who the access cookie belongs to, as the API says: `GET /api/user/me` with the token as a
@@ -53,15 +53,15 @@ function isUser(value: unknown): value is PublicUser {
   )
 }
 
-// For a page, layout or loader that needs an account: sends a visitor to sign-in, remembering
-// `returnTo` (the page's own path) so sign-in can bring them back.
+// For a page, layout or loader that needs an account: sends a visitor to login, remembering
+// `returnTo` (the page's own path) so login can bring them back.
 export async function requireAccount(returnTo?: string): Promise<Session> {
   const session = await readSession()
   if (session) return session
-  redirect(returnTo ? `${SIGN_IN_PATH}?next=${encodeURIComponent(returnTo)}` : SIGN_IN_PATH)
+  redirect(returnTo ? `${LOGIN_PATH}?next=${encodeURIComponent(returnTo)}` : LOGIN_PATH)
 }
 
-// For a route or loader limited to one role: a visitor goes to sign-in (remembering `returnTo`),
+// For a route or loader limited to one role: a visitor goes to login (remembering `returnTo`),
 // an account with another role to the /forbidden page. The server API enforces the role again
 // on its own routes.
 export async function requireRole(role: Role, returnTo?: string): Promise<Session> {

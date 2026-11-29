@@ -435,6 +435,11 @@ describe('cross-package selections', () => {
       'server:auth': true,
       'server:database': false,
       'server:serverless': false,
+      'type:site': false,
+      'type:platform': false,
+      'type:app': false,
+      'type:admin': false,
+      sidenav: false,
     })
   })
 
@@ -472,6 +477,11 @@ describe('cross-package selections', () => {
       'server:auth': false,
       'server:database': false,
       'server:serverless': false,
+      'type:site': false,
+      'type:platform': false,
+      'type:app': false,
+      'type:admin': false,
+      sidenav: false,
     })
   })
 
@@ -484,6 +494,11 @@ describe('cross-package selections', () => {
       frontends: false,
       'server:auth': true,
       'server:database': false,
+      'type:site': false,
+      'type:platform': false,
+      'type:app': false,
+      'type:admin': false,
+      sidenav: false,
     })
   })
 })

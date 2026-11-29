@@ -1,0 +1,82 @@
+---
+// app-header.astro belongs: the site's banner. The brand (the display name, a link home, theme
+// tokens only), the main navigation (app-menu), and the controls at the end: the theme menu and,
+// on a phone, the button that opens the navigation sheet (a native <dialog>) holding the same menu.
+// The first frontend task's `shell` line restyles or replaces it.
+// It does not belong: the nav table (src/nav.ts, passed in) or page content.
+import type { NavEntry } from '../../models/nav/type'
+import { UI_COPY } from '../../models/ui/constant'
+import AppMenu from '../app-menu/app-menu.astro'
+import Button from '../ui/button/button.astro'
+import ThemeMenu from '../ui/theme-menu/theme-menu.astro'
+import './app-header.scss'
+
+type Props = {
+  nav: readonly NavEntry[]
+  current: string
+}
+
+const { nav, current } = Astro.props
+---
+
+<header class="app-header">
+  <a class="app-header__brand" href="/">
+    __PROJECT_DISPLAY_NAME__
+  </a>
+  <AppMenu class="app-header__nav" entries={nav} current={current} />
+  <div class="app-header__controls">
+    <Button
+      variant="ghost"
+      size="icon"
+      class="app-header__open"
+      aria-label={UI_COPY.openNavigation}
+      aria-haspopup="dialog"
+      data-app-header-open
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </Button>
+    <ThemeMenu />
+  </div>
+  <dialog class="app-header__sheet" aria-label={UI_COPY.navigation} data-app-header-sheet>
+    <div class="app-header__sheet-body">
+      <Button
+        variant="ghost"
+        size="icon"
+        class="app-header__close"
+        aria-label={UI_COPY.closeNavigation}
+        data-app-header-close
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </Button>
+      <AppMenu entries={nav} current={current} />
+    </div>
+  </dialog>
+</header>
+
+<script>
+  import { initAppHeader } from './app-header'
+
+  initAppHeader()
+</script>

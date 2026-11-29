@@ -1,0 +1,81 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// Reka's DropdownMenu content is portaled to the body; its items, labels, groups and separators
+// (dropdown-menu-*.vue) share this sheet. data-state is open or closed; a highlighted item carries
+// data-highlighted.
+.dropdown-menu {
+  z-index: functions.z(overlay);
+  display: grid;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, 100vw - 2rem);
+  padding: functions.space(1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-2);
+
+  &[data-state='open'] {
+    animation: dropdown-menu-in 120ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'] {
+      animation: none;
+    }
+  }
+}
+
+.dropdown-menu__item {
+  display: flex;
+  align-items: center;
+  gap: functions.space(2);
+  padding-block: functions.space(1);
+  padding-inline: functions.space(2);
+  border-radius: var(--radius);
+  color: inherit;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+
+  @include mixins.control-size(2rem, 1.75rem);
+  @include mixins.touch-target;
+
+  &[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.dropdown-menu__indicator {
+  display: inline-flex;
+  inline-size: 1rem;
+}
+
+.dropdown-menu__label {
+  padding-block: functions.space(1);
+  padding-inline: functions.space(2);
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.dropdown-menu__separator {
+  block-size: 1px;
+  margin-block: functions.space(1);
+  background: var(--border);
+}
+
+@keyframes dropdown-menu-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -29,11 +29,11 @@ describe.each(['plain', 'regex'] as const)(
       vi.doUnmock('@/services/generated/zod.gen')
     })
 
-    it('accepts a valid sign-in and sign-up', async () => {
-      const { signInSchema, signUpSchema } = await loadModels(shape)
-      expect(validate(signInSchema, { email: 'a@b.co', password: 'correct horse' }).ok).toBe(true)
+    it('accepts a valid login and signup', async () => {
+      const { loginSchema, signupSchema } = await loadModels(shape)
+      expect(validate(loginSchema, { email: 'a@b.co', password: 'correct horse' }).ok).toBe(true)
       expect(
-        validate(signUpSchema, {
+        validate(signupSchema, {
           email: 'a@b.co',
           password: 'correct horse',
           confirm: 'correct horse',
@@ -42,27 +42,27 @@ describe.each(['plain', 'regex'] as const)(
     })
 
     it('words a malformed email in our copy on both forms', async () => {
-      const { signInSchema, signUpSchema } = await loadModels(shape)
-      const signIn = validate(signInSchema, { email: 'not-an-email', password: 'correct horse' })
-      const signUp = validate(signUpSchema, {
+      const { loginSchema, signupSchema } = await loadModels(shape)
+      const login = validate(loginSchema, { email: 'not-an-email', password: 'correct horse' })
+      const signup = validate(signupSchema, {
         email: 'not-an-email',
         password: 'correct horse',
         confirm: 'correct horse',
       })
-      expect(messages(signIn)).toEqual(['Enter a valid email address'])
-      expect(messages(signUp)).toEqual(['Enter a valid email address'])
+      expect(messages(login)).toEqual(['Enter a valid email address'])
+      expect(messages(signup)).toEqual(['Enter a valid email address'])
     })
 
     it('words an empty email in our copy', async () => {
-      const { signInSchema } = await loadModels(shape)
-      const result = validate(signInSchema, { email: '', password: 'correct horse' })
+      const { loginSchema } = await loadModels(shape)
+      const result = validate(loginSchema, { email: '', password: 'correct horse' })
       expect(messages(result)).toEqual(['Enter a valid email address'])
     })
 
     it('keeps the contract length limit: a well-formed email over 254 characters is refused', async () => {
-      const { signInSchema } = await loadModels(shape)
+      const { loginSchema } = await loadModels(shape)
       const long = `${'a'.repeat(250)}@b.co`
-      const result = validate(signInSchema, { email: long, password: 'correct horse' })
+      const result = validate(loginSchema, { email: long, password: 'correct horse' })
       expect(messages(result)).toEqual(['Enter a valid email address'])
     })
   },

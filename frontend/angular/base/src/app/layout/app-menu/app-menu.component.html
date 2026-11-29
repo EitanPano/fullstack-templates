@@ -1,0 +1,15 @@
+<ul class="menu" [class.menu--vertical]="vertical()">
+  @for (entry of visible(); track entry.path) {
+    <li>
+      <a
+        class="menu__link"
+        [routerLink]="entry.path"
+        routerLinkActive="menu__link--current"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: entry.path === '/' }"
+        (click)="navigated.emit()"
+        >{{ entry.labelKey | t }}</a
+      >
+    </li>
+  }
+</ul>

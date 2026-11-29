@@ -2,8 +2,8 @@ schemaVersion: 1
 id: react
 kind: frontend
 name: React 19 SPA (Vite)
-version: 7.0.0
-summary: "Vite and React 19 single-page app: React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree"
+version: 8.0.0
+summary: "Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree"
 runtime: { language: typescript, platform: node, minVersion: "24" }
 tools:
   - { name: bun, min: "1.4" }
@@ -55,10 +55,7 @@ onlyWhen:
   server:auth:
     - src/core/auth
     - src/core/config/api-client-refresh.test.ts
-    - src/layout/app-account-menu
-    - src/layout/app-auth-error.tsx
-    - src/layout/app-auth-layout
-    - src/layout/app-auth-loading.tsx
+    - src/layout/app-user-menu
     - src/models/user
     - src/pages/auth
     - src/pages/forbidden
@@ -67,18 +64,21 @@ onlyWhen:
     - src/services/auth.api.ts
     - src/services/user.api.test.ts
     - src/services/user.api.ts
-    - src/shared/components/auth-card
     - src/shared/utils/initials.test.ts
     - src/shared/utils/initials.ts
     - src/shared/utils/is-user.test.ts
     - src/shared/utils/is-user.ts
     - src/shared/utils/next-path.test.ts
     - src/shared/utils/next-path.ts
-    - src/store/use-sign-out.ts
+    - src/store/use-logout.ts
     - src/testing/auth-fixtures.ts
     - src/testing/render-in-router.tsx
     - tests/e2e/auth-support.ts
     - tests/e2e/auth.spec.ts
+  # The side nav exists for the app and admin types (ADR 0022); the other types keep the Main
+  # navigation in the header. Lines inside the header and the main layout carry // @sidenav markers.
+  sidenav:
+    - src/layout/app-side-nav
   server:database:
     - scripts/e2e-database-url.ts
     - tests/unit/e2e-database-url.test.ts

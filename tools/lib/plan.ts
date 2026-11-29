@@ -1,8 +1,14 @@
 import {
   CAPABILITY_KINDS,
   DEPLOY_MODES,
+  FRONTEND_TYPES,
   SDK_SELECTION,
   SERVER_PREFIX,
+  SIDENAV_SELECTION,
+  SIDENAV_TYPES,
+  TYPE_PREFIX,
+  frontendType,
+  type FrontendType,
   SERVERLESS_FACT,
   defaultDir,
   serverSelectionNames,
@@ -364,7 +370,7 @@ function routeShorthandCapabilities(
   return routed
 }
 
-// "server", "single", "sdk" and "frontend" are reserved: a manifest cannot declare a flag of any of them. A marker
+// "server", "single", "sdk", "frontend", "sidenav" and "type" are reserved: a manifest cannot declare a flag of any of them. A marker
 // asks whether the plan has a server package (a lone frontend must not depend on one) and whether
 // the plan deploys as one image, which only a plan with a server can.
 export const SERVER_SELECTION = 'server'
@@ -373,6 +379,9 @@ export const SINGLE_SELECTION = 'single'
 export const FRONTEND_SELECTION = 'frontend'
 // Likewise: the plan holds more than one frontend (ADR 0015 F2). A frontend package has it too.
 export const FRONTENDS_SELECTION = 'frontends'
+
+// The type selections live in catalog.ts beside the other reserved names; re-exported for callers.
+export { FRONTEND_TYPES, SIDENAV_SELECTION, TYPE_PREFIX, frontendType, type FrontendType }
 
 // Shared by the plan and the marker dry-run so the two cannot drift: every flag, the reserved
 // server and single, then per declared kind `<kind>` (a provider is selected) and `<kind>:<provider>` for
@@ -388,6 +397,7 @@ export function selectionsFor(
   hasFrontend?: boolean,
   severalFrontends = false,
   hasSdk = false,
+  type: FrontendType | null = null,
 ): Record<string, boolean> {
   const selections: Record<string, boolean> = {
     ...flags,
@@ -402,6 +412,10 @@ export function selectionsFor(
   } else if (template.manifest.kind === 'frontend') {
     // A frontend package asks the same question of its plan: is there a second frontend?
     selections[FRONTENDS_SELECTION] = severalFrontends
+  }
+  if (template.manifest.kind === 'frontend') {
+    for (const each of FRONTEND_TYPES) selections[TYPE_PREFIX + each] = each === type
+    selections[SIDENAV_SELECTION] = type !== null && SIDENAV_TYPES.includes(type)
   }
   for (const [kind, spec] of Object.entries(template.manifest.capabilities ?? {})) {
     selections[kind] = capabilities[kind] !== undefined
@@ -625,6 +639,7 @@ export function resolveRequest(catalog: Catalog, input: RequestInput): Generatio
         member.template.manifest.kind === 'serverless' ? frontend !== undefined : undefined,
         frontendMembersOfPlan.length > 1,
         hasSdk,
+        frontendType(member.dir),
       ),
       serverDir: server?.dir ?? null,
       serverPort: server === undefined ? null : (ports.get(server.dir) ?? null),
@@ -653,6 +668,7 @@ export function resolveRequest(catalog: Catalog, input: RequestInput): Generatio
       undefined,
       frontendMembersOfPlan.length > 1,
       hasSdk,
+      frontendType(pkg.dir),
     )
   }
 

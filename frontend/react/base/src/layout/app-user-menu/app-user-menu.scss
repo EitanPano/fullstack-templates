@@ -1,6 +1,28 @@
+@use 'setup/variables';
+
 // The avatar trigger is a ghost icon button, so it takes the control sizes from _button.
 .user-menu__trigger {
   border-radius: 999px;
+}
+
+// A round placeholder the size of the avatar trigger, so the header does not shift when the
+// account arrives. The three control sizes come from the same variables as the button.
+.user-menu__skeleton {
+  inline-size: variables.$control-height;
+  block-size: variables.$control-height;
+  border-radius: 999px;
+
+  [data-density='compact'] & {
+    @media (pointer: fine) {
+      inline-size: variables.$control-height-compact;
+      block-size: variables.$control-height-compact;
+    }
+  }
+
+  @media (pointer: coarse) {
+    inline-size: variables.$touch-target;
+    block-size: variables.$touch-target;
+  }
 }
 
 // The email is the first line of the menu, never beside the trigger.
@@ -11,4 +33,10 @@
   font-weight: var(--weight-normal);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+// Login, Signup and Settings are links drawn as the menu's items.
+.user-menu__link {
+  color: inherit;
+  text-decoration: none;
 }

@@ -1,0 +1,16 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+
+// Hidden on a phone (display: none takes it out of the accessibility tree; the header's sheet
+// holds the menu there), a column at the inline start from md up.
+.side-nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+    flex: none;
+    inline-size: 16rem;
+    padding: functions.space(3);
+    border-inline-end: 1px solid var(--border);
+  }
+}

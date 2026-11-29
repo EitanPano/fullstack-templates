@@ -27,12 +27,9 @@ The layer map of this package. Commands are in `package.json`.
     `i18n/` (the translator binding in `translator.provider.ts`; with the `i18n`
     flag also Transloco's config, the HTTP loader, `language.service.ts` and `translations/he.json`),
     `errors/`.
-  - `layout/app-<name>/`: the app-wide components, one folder each with
-    `app-<name>.component.ts`, `.html`, `.scss` and `.spec.ts`: the two layouts (`app-main-layout`,
-    `app-auth-layout`) and the components the product places in its own chrome, such as
-    `app-theme-toggle` (see The shell). A component goes here when the product's shell
-    composes it or it reads the store, the theme or the session; a reusable control or pattern goes
-    to `shared/components/`.
+  - `layout/app-<name>/`: what stays on screen around `main`, and the connected controls it
+    composes, one folder each with `app-<name>.component.ts`, `.html`, `.scss` and `.spec.ts` (see
+    The shell). `shared/components/` stays presentational.
   - `pages/<name>/`: one entity or screen group, flat. `<name>.routes.ts`,
 <!-- @server-start -->
     `<name>.form.ts` (typed form builders over the generated zod schemas), one folder per routed
@@ -43,6 +40,11 @@ The layer map of this package. Commands are in `package.json`.
     page, `<page>/<page>.component.*` (reads the store; its `.scss` beside it), and
     `<page>/<component>/` (the page's own presentational pieces, a folder named for each). A page folder never imports
     another one. `home/` is the index route; `not-found/` is the `**` route.
+<!-- @server:auth-start -->
+    `auth/` is the auth group whole: `auth-layout/` (its frame), `auth-card/` (the card its screens
+    share), `login/`, `signup/`, `verify-otp/`, and `auth.routes.ts`, which returns the group; `app.routes.ts`
+    imports `auth.routes` alone.
+<!-- @server:auth-end -->
 <!-- @server-start -->
   - `store/`: `@ngrx/signals` stores, one per noun, `with-request-status.ts` (the call runner) and,
     with auth, `session.store.ts`.
@@ -91,7 +93,10 @@ copying the nearest sibling.
 | A routed screen                             | `app/pages/<name>/<page>/`                         |
 | A presentational piece of one page          | `app/pages/<name>/<page>/<component>/`             |
 | A form                                      | `app/pages/<name>/<name>.form.ts`                  |
-| An app-wide component (header, menu)        | `app/layout/app-<name>/`                           |
+| The header's brand, nav or controls         | `app/layout/app-header/`                           |
+| The side nav (`app`, `admin`)               | `app/layout/app-side-nav/`                         |
+| A footer (by need)                          | `app/layout/app-footer/`                           |
+| Another control around `main`               | `app/layout/app-<name>/`                           |
 | A reusable control, pattern or pipe         | `app/shared/`                                      |
 | A library facade                            | `app/services/<name>.ts`                           |
 | A guard, interceptor, initializer, provider | `app/core/`                                        |
@@ -113,7 +118,7 @@ directory stay relative.
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `app/` files                                                | layout, pages (lazy routes only), core, store, shared, models                                      |
 | `layout/`                                                   | core, store, shared, models                                                                            |
-| `pages/<name>/<page>/`                                      | store, shared, models, `core/config`, `core/providers`, its own components and its page folder's `*.form.ts`   |
+| `pages/<name>/<page>/`                                      | store, shared, models, `core/config`, `core/providers`, its own components, its page folder's siblings and `*.form.ts` |
 | `pages/<name>/<page>/<component>/`                          | shared, models                                                                                         |
 | `pages/<name>/*.routes.ts`                                  | `core/guards`, its own pages                                                                           |
 <!-- @server-start -->
@@ -269,7 +274,7 @@ A page injects the store and never `HttpClient`; `@angular/common/http` appears 
 
    **Account data.** A store that holds an account's data (`UserStore` is the example)
    exposes `reset()` (`_resetCalls()` and the initial state) and calls it from an `effect` on
-   `AuthStore.isLoggedIn()` (`withHooks` `onInit`), so sign-out and a refused refresh leave nothing
+   `AuthStore.isLoggedIn()` (`withHooks` `onInit`), so logout and a refused refresh leave nothing
    for the next account, not even an answer in flight; its `load()` drops the old value first.
 
    <!-- @server:auth-end -->
@@ -329,29 +334,31 @@ A page injects the store and never `HttpClient`; `@angular/common/http` appears 
 4. **Specs** beside each file (see Tests): store, page, component.
 
 <!-- @noserver-end -->
-**The shell.** The template renders no header, navigation or footer: `app-main-layout` is the skip
-link and the page's one `main`. A product's chrome is its own component in `layout/app-<name>/`
-that the layout renders between the skip link and `<main>`; `app-theme-toggle` is ready to place
-there, and `app/nav.ts` is the table a navigation reads (through the `NAV_ENTRIES` token, because
-`layout/` may not import `app/`).
+**The shell.** `app-main-layout` renders the skip link, `app-header`,
+<!-- @sidenav-start -->
+`app-side-nav` (holding the Main navigation)
+<!-- @sidenav-end -->
+and the one `main`; `app.component.html` mounts `app-toast-host`. The header holds the brand (the
+display name linking home, theme tokens only),
+<!-- @nosidenav-start -->
+the Main navigation,
+<!-- @nosidenav-end -->
+then `app-user-menu` with auth, else `app-theme-menu` and (with `i18n`) `app-language-menu`.
+`app-menu` renders `app/nav.ts` (the `NAV_ENTRIES` token). Below `md` the navigation moves into a
+sheet. No footer. The first frontend task's `shell` line restyles or replaces this frame, and
+`tests/e2e/shell.spec.ts` changes with it.
 
 <!-- @server:auth-start -->
 
-With the server's auth, `app-account-menu` is the sign-in link or the account menu to place beside
-it; the profile page carries Sign out.
+`app-user-menu` lists Login, Signup, Theme, Language signed out; signed in the email, Settings
+(given `settingsLink`), Theme, Language, Logout.
 
 <!-- @server:auth-end -->
 
-<!-- @i18n-start -->
-
-With `i18n`, `app-language-toggle` is the language switch to place beside it.
-
-<!-- @i18n-end -->
-
 <!-- @pwa-start -->
 
-With `pwa`, `app-install-button` is a toolbar control shown once the browser offers an install, and
-`app-install-hint` is the iOS share-sheet hint, a full-width dismissible row of its own.
+With `pwa`, `app-install-button` leads the header's controls; `app-install-hint` (iOS) sits above
+`main`.
 
 <!-- @pwa-end -->
 
@@ -360,9 +367,9 @@ With `pwa`, `app-install-button` is a toolbar control shown once the browser off
 `@ngrx/signals` stores, `viewChild`, `@if` and `@for`, `OnPush` everywhere, `toSignal`,
 `afterNextRender`, the CDK overlay and dialog. The app is zoneless (Angular 21+ default): there is
 no `zone.js` polyfill and no `provideZoneChangeDetection`; state that a template reads is a signal.
-`@defer` is for a non-landmark block whose first paint can wait; the template has none, because its
-one candidate, the toast, is a CDK overlay portal. `linkedSignal` is for local state that must reset when an input changes; the template
-has none (the controls keep no such state), so none is used. Not used, on purpose: `resource` and
+`@defer` is for a non-landmark block whose first paint can wait; the template has none.
+`linkedSignal` is for local state that must reset when an input changes; the template has none.
+Not used, on purpose: `resource` and
 <!-- @server-start -->
 `httpResource` (the data path is page, store, service, SDK, one path) and Signal Forms.
 <!-- @server-end -->
@@ -390,7 +397,7 @@ followed, anything else is `/`.
 `SessionStore` keeps a flag (`STORAGE_KEYS.session`, the value `'1'`, read once at start as
 `active()`): "this browser signed in"; `AuthStore.user()` shows the account only while it holds. With the flag, start-up reads `GET /api/user/me` (`session.initializer.ts`) and a
 401 may trigger a refresh; without it a visitor's page load calls neither. A login or signup sets
-it, a sign-out or a refused refresh clears it, and a network error or an outage keeps it. Never store
+it, a logout or a refused refresh clears it, and a network error or an outage keeps it. Never store
 anything else under it, and never branch on it outside the stores and the auth interceptor.
 
 **The form recipe, by example.** `pages/auth/auth.form.ts` is the pattern: one function per form
@@ -442,33 +449,27 @@ basics;`), then setup, themes, basics; the rules of those six global partials si
   `public/theme-init.js` sets it before first paint, `ThemeService` keeps it in step.
 - **Logical properties only** (`margin-inline`, `padding-block`, `inset-inline-start`,
   `text-align: start`): the layout mirrors under `dir="rtl"`, so no `left`, `right`,
-  `margin-left` and the like. Check a new component with `<html dir="rtl">` (the language toggle
+  `margin-left` and the like. Check a new component with `<html dir="rtl">` (the language menu
   sets it).
 - **44 px.** Every control spans at least 44 px under `(pointer: coarse)`, whatever
   `data-density` says: use `@include touch-target` on any new control.
 - **Icons.** One set: `shared/components/icon` (inline SVG paths, no package). One concept, one
   icon; a new concept adds an entry there, never a second set.
-- **Toasts.** One implementation: `NotificationService` renders `shared/components/toast` on the
-  CDK overlay. A toast may carry one action (`{ labelKey, run }`, a copy key and a callback; only
+- **Toasts.** One implementation: `NotificationService` holds the queue and `layout/app-toast-host`
+  renders `shared/components/toast` on the CDK overlay. A toast may carry one action (`{ labelKey, run }`, a copy key and a callback; only
   `showInfo` and `showWarning` take it): it never times out and is dismissed when the action runs.
-- **Theme toggle.** One toggle for everyone, `app-theme-toggle`: a ghost icon button that cycles
-<!-- @server-start -->
-  light, dark and system. The product places it once, in its header (The shell). An account menu
-  holds avatar, email, profile and sign out, and no theme control.
-<!-- @server-end -->
-<!-- @noserver-start -->
-  light, dark and system. The product places it once, in its header (The shell).
-<!-- @noserver-end -->
+- **Theme.** `app-theme-menu` renders Light, Dark and System as radio rows, standing alone or as
+  the user menu's Theme group (`injectThemeGroup()`).
 - **External libraries.** An npm package is imported only by its facade, a file directly in `services/` that lint names: zod by `services/validation.ts` (`text`, `number`, `object`, `field`, `pick`, `either`, `check`, `validate`, the `Schema` types). A facade imports `models/` types only; call no method on a schema elsewhere, the generated `zod.gen` schemas and specs included. Lint refuses the import elsewhere. The framework, rxjs, Transloco (`core/i18n/`) and NgRx Signals (`store/`) need no facade.
 - **Copy.** Every user-visible string in a template goes through the `t` pipe
   (`{{ 'notFound.title' | t }}`) with its key in `core/i18n/translations/en.json`, nested by area,
   `{{param}}` for values, and the same key in `he.json` when the `i18n` flag is on. Code asks
   `inject(Translator)`; nothing outside `core/i18n/` imports a translation library, and nothing
   branches on the flag (`core/i18n/translator.provider.ts` binds the translator for either mode).
-- **Flag off (`i18n`).** The language toggle, `he.json` and the Transloco dependency are gone; the
+- **Flag off (`i18n`).** The language menu, `he.json` and the Transloco dependency are gone; the
   English table is bundled into the build (`translator.provider.ts`, the `// @noi18n` lines) and every
   `t` and `Translator` call site is unchanged.
-- **Width.** A form lives in a card or a page no wider than `26rem` (`auth-card`) or `40rem`
+- **Width.** A form lives in a card or a page no wider than `26rem` or `40rem`
   (`home.component.scss`, `not-found.component.scss`); do not stretch a form field across the
   container. The container itself is `app-page` (`shared/components/page/`): the width limit, the
   centring, the gutters and the compact-density padding. `main` has none of them, so a page wraps
@@ -498,17 +499,12 @@ basics;`), then setup, themes, basics; the rules of those six global partials si
 | `page-header`                             | Page heading, description and an `actions` slot.                                                                                                                                                                 |
 | `data-table` (`app-data-table`)           | `columns`, `rows`, an optional `#cell` template, caption, empty state; scrolls inside its container.                                                                                                             |
 | `modal` (`app-modal`, `ModalService`)     | `ModalService.open(component or template, { titleKey, size, data })` is the dialog; `ModalService.confirm({ titleKey, messageKey, danger })` is the confirm pattern (`app-confirm-dialog`), over the CDK dialog. |
-| `toast`                                   | The list `NotificationService` renders.                                                                                                                                                                          |
+| `toast`                                   | The list `app-toast-host` renders from `NotificationService`.                                                                                                                                                    |
+| `dropdown-menu`                           | A trigger (`label`, the projected face) and a CDK menu of `groups` (`MenuGroup`: link, action and radio rows by copy key).                                                                                       |
+| `sheet`                                   | A CDK dialog from the inline-start edge: `label`, two-way `open`, the content as an `<ng-template>`.                                                                                                             |
 | `empty-state`, `error-state`              | What a list shows with nothing to show, and what a failed load shows (`heading`, `description`, `actions` slot).                                                                                                 |
 | `skeleton`, `spinner`                     | Loading placeholders; the spinner is a status region unless `decorative`.                                                                                                                                        |
 
-<!-- @server:auth-start -->
-
-With the server's `auth` flag, `shared/components/auth-card` (`app-auth-card`) is the sign-in and
-sign-up card, 26rem wide: inputs `heading` (required) and `description`, the default slot for the
-form and a `[footer]` slot for the alternate link. The files exist only with `auth`.
-
-<!-- @server:auth-end -->
 
 Beside them: `shared/directives/autofocus.directive.ts` (`appAutofocus`: focuses the element, or the
 first control inside it, once after render), `shared/pipes` (`t`; `relativeTime`: ISO or Date to
@@ -579,14 +575,14 @@ store method that awaited the call shows the outcome.
   credentials, a wrong code and a refused refresh do not, so no URL is listed (the refresh itself
   never refreshes). Concurrent 401s share the one in-flight `SessionStore.refresh()`; a replay that
   fails again reaches the caller, and so does the original 401 when the refresh fails (a 400, 401 or
-  403 also ends the session, which hides the account). Sign-out refreshes like any gated call: with
+  403 also ends the session, which hides the account). Logout refreshes like any gated call: with
   only the refresh cookie left it needs one to revoke the session. `unauthenticated` reads "Your session has expired.
-  Sign in again." everywhere except sign-in, where the store shows `auth.login.invalid` (the
+  Log in again." everywhere except login, where the store shows `auth.login.invalid` (the
   credentials are wrong, nothing expired); `forbidden` reads "You do not have access to this." and a
   role the account lacks goes to `/forbidden` instead.
 - **A refused refresh ends the session on screen.** When the refresh answers 400, 401 or 403 (the hint
   is gone), the interceptor navigates to `/auth/login?next=<current url>` through `toLogin` (the
-  helper `authGuard` uses), so a user on `/profile` whose session died lands on sign-in, not on an
+  helper `authGuard` uses), so a user on `/profile` whose session died lands on login, not on an
   error state. It does not navigate while `AuthStore.restoring()` is true (the start-up probe of
   `/api/user/me` on a public page must not bounce a visitor; the guards protect guarded routes), nor
   when already on a login URL, nor after a network error or 5xx (the session may be fine; the cause is
@@ -647,7 +643,7 @@ interceptor and `applyFieldErrors` arrive with one (see Adding a feature).
   page with the store replaced by plain signals and a `vi.fn()` for each method.
 - **A spec that renders text** provides `provideTestTranslator()` (`core/i18n/translator.testing`),
   never `provideTranslator()`: it loads `en.json` (and `he.json`) from memory, so English assertions
-  read the same with the `i18n` flag on or off. The language toggle's spec is gated with its
+  read the same with the `i18n` flag on or off. The language menu's spec is gated with its
   component, by the `i18n` flag's `onlyPaths` in `template.yaml`.
 - E2E tests live in `tests/e2e/` (Playwright with `@axe-core/playwright`) and run with
   `bun run test:e2e`. Install the browser once with `bunx playwright install chromium` (add
@@ -693,10 +689,11 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && node scripts/e2e-stat
   (`devices['Desktop Chrome']`) runs `shell.spec.ts` and `screens.spec.ts`. A check that belongs to
   one of them carries `@phone` or `@desktop` in its title (`{ tag: '@phone' }`) and the other
   project's `grepInvert` leaves it out, so nothing skips at run time; never a `test.skip`.
-- **Specs.** `shell.spec.ts` asserts the skip link (first in the tab order, focuses `main`), one
-  `main` with id `main`, no horizontal overflow, the 404 inside `main`, its control at 44 px (phone,
-  also with `data-density="compact"`) and the desktop densities and compact spacing; a product's
-  header and navigation add their own assertions there. `smoke.spec.ts` asserts that the index
+- **Specs.** `shell.spec.ts` asserts the frame by landmark, role and nav entry, never the brand's
+  words or styles: the skip link (first in the tab order, focuses `main`), one `main` with id
+  `main`, the banner's home link, the Main navigation in or beside the banner by type, the
+  controls, the phone sheet, no horizontal overflow, the 404 inside `main`, its and the banner's
+  controls at 44 px (phone, also compact) and the desktop densities. `smoke.spec.ts` asserts that the index
 <!-- @server-start -->
   route is one `h1` inside `main` and that `/api/health` answers through the page's origin. `screens.spec.ts` captures every screen
 <!-- @server-end -->
@@ -710,7 +707,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && node scripts/e2e-stat
 - **Screen routes.** `tests/e2e/screen-routes.ts` builds the list from `src/app/nav.ts`, so a nav
   entry is covered with no edit. A route that is not in the nav (an auth screen) is added to
   `AUTH_ROUTES`; a route that needs an account is added to `SIGNED_IN_ROUTES` instead, because
-  signed out it is the sign-in redirect and would write the same screenshot name. A nav entry with
+  signed out it is the login redirect and would write the same screenshot name. A nav entry with
   `roles` must be listed in `SIGNED_IN_ROUTES`; one that needs a role the test account lacks needs
   a setup the project writes in `tests/e2e/auth-support.ts`.
 
@@ -720,7 +717,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && node scripts/e2e-stat
   `signupThroughApi`, which signs up through the API (the cookies land in the browser context)
   and plants the session hint (`localStorage` key `session`, the JSON string `"1"`). Entries share
   one account per project because the signup route is rate limited. `auth.spec.ts` covers
-  sign-up, sign-in, the profile (`expectSignedIn` reads the account there), sign-out from the
+  signup, login, the profile (`expectSignedIn` reads the account there), Logout on the
   profile page, a wrong password and the guarded redirect with `next`. Two calls that expire
   together sharing one `/api/auth/refresh` is the interceptor's unit test.
 
@@ -838,7 +835,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && node scripts/e2e-stat
   400.
 <!-- @noserver-end -->
   Keep three rules when editing: no `add_header` at server level (a location with its own drops
-  the inherited ones), no dollar sign in a comment (`envsubst` rewrites it), and no environment
+  the inherited ones), no dollar character in a comment (`envsubst` rewrites it), and no environment
   variable named like an nginx variable (`host`, `uri`).
 - **Content Security Policy.** `security-headers.conf` holds the headers of helmet 8.3.0 and is
   included by each static location. `script-src 'self'` (no inline script: `theme-init.js` is a

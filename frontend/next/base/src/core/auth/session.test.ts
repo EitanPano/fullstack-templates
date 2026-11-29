@@ -111,17 +111,17 @@ describe('requireAccount', () => {
     await expect(requireAccount()).resolves.toMatchObject({ user: { email: 'a@b.co' } })
   })
 
-  it('redirects to sign-in when there is no session', async () => {
+  it('redirects to login when there is no session', async () => {
     accessCookie = undefined
 
-    await expect(requireAccount()).rejects.toMatchObject({ to: '/sign-in' })
+    await expect(requireAccount()).rejects.toMatchObject({ to: '/login' })
   })
 
   it('carries the page to come back to as a next parameter', async () => {
     accessCookie = undefined
 
     await expect(requireAccount('/profile?tab=a')).rejects.toMatchObject({
-      to: '/sign-in?next=%2Fprofile%3Ftab%3Da',
+      to: '/login?next=%2Fprofile%3Ftab%3Da',
     })
   })
 })
@@ -139,11 +139,11 @@ describe('requireRole', () => {
     await expect(requireRole('admin')).rejects.toMatchObject({ to: '/forbidden' })
   })
 
-  it('sends a visitor with no session to sign-in, remembering the page', async () => {
+  it('sends a visitor with no session to login, remembering the page', async () => {
     accessCookie = undefined
 
     await expect(requireRole('admin', '/staff/report')).rejects.toMatchObject({
-      to: '/sign-in?next=%2Fstaff%2Freport',
+      to: '/login?next=%2Fstaff%2Freport',
     })
   })
 })

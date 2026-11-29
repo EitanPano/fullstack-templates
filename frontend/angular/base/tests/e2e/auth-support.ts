@@ -25,31 +25,31 @@ export async function signupThroughApi(page: Page, run: string): Promise<string>
   return email
 }
 
-export async function fillSignUp(page: Page, email: string, password = PASSWORD) {
+export async function fillSignup(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
 }
 
-export async function fillSignIn(page: Page, email: string, password = PASSWORD) {
+export async function fillLogin(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Login' }).click()
 }
 
 // The signup form, then home, then the profile page names the account.
 export async function signupThroughUi(page: Page, run: string): Promise<string> {
   const email = uniqueEmail(run)
   await page.goto('/auth/signup')
-  await fillSignUp(page, email)
+  await fillSignup(page, email)
   await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
   await expectSignedIn(page, email)
   return email
 }
 
 // The profile page is where an account reads its own session: it names the email, and a visitor is
-// sent to sign in instead, so a visible email means signed in. Scoped to main: the email must be
+// sent to login instead, so a visible email means signed in. Scoped to main: the email must be
 // the profile's, not text from anywhere else on the page.
 export async function expectSignedIn(page: Page, email: string) {
   await page.goto('/profile')
@@ -57,11 +57,11 @@ export async function expectSignedIn(page: Page, email: string) {
   await expect(page.getByRole('main').locator('.profile__facts')).toContainText(email)
 }
 
-// Signs out with the profile page's button; the visitor lands on home and the profile is guarded
-// again.
-export async function signOutThroughUi(page: Page, email: string) {
+// Logs out with the profile page's Logout button; the visitor lands on home and the profile is
+// guarded again.
+export async function logoutThroughUi(page: Page, email: string) {
   await expectSignedIn(page, email)
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Logout' }).click()
   await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
   await page.goto('/profile')
   await expect(page).toHaveURL(/\/auth\/login\?next=%2Fprofile$/, { timeout: 15_000 })

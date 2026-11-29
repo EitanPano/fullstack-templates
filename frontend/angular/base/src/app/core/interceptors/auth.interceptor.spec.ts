@@ -171,7 +171,7 @@ describe('authInterceptor', () => {
       expect(hintSet()).toBe(true)
     })
 
-    it('refreshes for sign-out, which needs a live session to revoke', async () => {
+    it('refreshes for logout, which needs a live session to revoke', async () => {
       const result = TestBed.inject(AuthService).logout()
       ;(await take('/api/auth/logout'))[0].flush(UNAUTHENTICATED, CHALLENGED)
       ;(await take('/api/auth/refresh'))[0].flush({})
@@ -180,8 +180,8 @@ describe('authInterceptor', () => {
     })
 
     it.each([
-      ['sign-in', '/api/auth/login', (auth: AuthService) => auth.login(CREDENTIALS)],
-      ['sign-up', '/api/auth/signup', (auth: AuthService) => auth.signup(CREDENTIALS)],
+      ['login', '/api/auth/login', (auth: AuthService) => auth.login(CREDENTIALS)],
+      ['signup', '/api/auth/signup', (auth: AuthService) => auth.signup(CREDENTIALS)],
       [
         'an OTP request',
         '/api/auth/otp',

@@ -4,22 +4,23 @@
     "loading": "טוען"
   },
   "nav": {
-    "home": "דף הבית"
+    "home": "דף הבית",
+    "label": "ראשי",
+    "open": "פתיחת הניווט",
+    "sheet": "ניווט"
   },
   "home": {
     "description": "החליפו את הדף הזה במסך הראשון."
   },
   "language": {
-    "toggle": "החלפת שפה: {name}",
-    "current": "שפה: {name}",
+    "label": "שפה",
     "name": {
       "en": "English",
       "he": "עברית"
     }
   },
   "theme": {
-    "toggle": "מצב תצוגה: {current}. מעבר ל{next}.",
-    "current": "מצב תצוגה {current}",
+    "label": "מצב תצוגה",
     "light": "בהיר",
     "dark": "כהה",
     "system": "מערכת"
@@ -96,13 +97,13 @@
       "description": "ברוכים השבים. היכנסו כדי להמשיך.",
       "submit": "כניסה",
       "noAccount": "אין לכם חשבון עדיין?",
-      "signupLink": "יצירת חשבון",
+      "signupLink": "הרשמה",
       "invalid": "הדוא״ל או הסיסמה שגויים."
     },
     "signup": {
-      "title": "יצירת חשבון",
+      "title": "הרשמה",
       "description": "השתמשו בדוא״ל ובסיסמה של 8 תווים לפחות.",
-      "submit": "יצירת חשבון",
+      "submit": "הרשמה",
       "hasAccount": "כבר יש לכם חשבון?",
       "loginLink": "כניסה",
       "conflict": "כבר קיים חשבון עם הדוא״ל הזה."
@@ -121,9 +122,11 @@
     },
     "menu": {
       "label": "תפריט החשבון",
-      "profile": "פרופיל",
-      "signOut": "יציאה",
-      "signIn": "כניסה"
+      "labelSignedIn": "תפריט החשבון, {initials}",
+      "login": "כניסה",
+      "signup": "הרשמה",
+      "settings": "הגדרות",
+      "logout": "יציאה"
     }
   },
   "role": {

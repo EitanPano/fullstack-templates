@@ -181,10 +181,10 @@ template, or one the stack's `stack.yaml` lists under `frontends`, taken only as
 answers a page path its build has no file for with that file. The generator accepts any valid
 directory; the harness holds a new project's frontends to these four types:
 
-| Directory | What it is | Search | Sign-in |
+| Directory | What it is | Search | Login |
 | --- | --- | --- | --- |
 | `site` | Public pages: marketing, content, documentation | Indexed | None |
-| `platform` | A public-first product with optional sign-in | Indexed | Optional |
+| `platform` | A public-first product with optional login | Indexed | Optional |
 | `app`, or `app-<tool>` when there are several | The signed-in customer product | noindex | Required |
 | `admin` | The back-office for staff; calls `/api/admin/*` | noindex | Required, elevated |
 
@@ -209,18 +209,21 @@ that enforces them, and where an addition goes. The rationale is in
    server's text never reaches the user; a toast fires from the handler after the await, never
    from an effect or an interceptor. Every route has a loading and an error state; every data
    section has a skeleton that matches its layout.
-4. **Shell** (ADR 0010; amends ADR 0004 U1). A skip link to `#main`, first in the tab order, and
-   the page's one `<main id="main">`, filling the rest of a viewport-high column; nothing else.
-   Header, navigation, footer and the places of the theme toggle and the account menu are product
-   code. `app/nav.ts` is the one table of top-level routes.
+4. **Shell** (ADR 0022; supersedes ADR 0010 D1). A skip link to `#main`, first in the tab order,
+   a header, the side nav for `app` and `admin`, and the page's one `<main id="main">`, filling
+   the rest of a viewport-high column; no footer. The header holds the brand (the display name as
+   the home link, theme tokens only) and, for `site`, `platform` and any other directory, the
+   menu built from `app/nav.ts`, the one table of top-level routes; on a phone the menu opens in a
+   sheet. With `server:auth` the header holds the user menu, else the theme (and language)
+   controls. The first frontend task restyles or replaces the frame.
 5. **Mobile first.** No horizontal overflow at any viewport. Controls are at least 44 x 44 px on
    a coarse pointer, icon buttons included; one component is the one place for a button.
 6. **Brand and theme.** The generator's inputs (`--display-name`, `--brand-primary`,
    `--brand-neutral`, `--radius`, `--font`, `--theme`, `--density`), its contrast checks and its
    OKLCH token names are the one semantic set across frontends. Light values in `:root`, dark
    values under `[data-theme="dark"]`. Light, dark
-   and system, the default from the brand input, a theme control the template ships and the
-   product places (`AGENTS.md › Styling` names it). The no-flash theme script of a single-page
+   and system, the default from the brand input, a theme control in the frame (`AGENTS.md ›
+   Styling` names it). The no-flash theme script of a single-page
    template is a file, because its deployed pages carry `script-src 'self'`; the Next template
    uses `next-themes`' own script and ships no Content-Security-Policy. Spacing is a 4 px base and a
    template never adds a `--spacing-N` key (ADR 0004, U2). The inputs are recorded in
@@ -231,12 +234,13 @@ that enforces them, and where an addition goes. The rationale is in
    chroma kept) until it does and prints a `note:` line.
 7. **Auth glue**, only with `server:auth`. Guards for account and role; `/forbidden` for a wrong
    role; a 401 becomes one refresh and a retry, and concurrent refreshes collapse into one; the
-   session hint is a `localStorage` flag that is never a token, set after sign-in and cleared on
-   sign-out and on a refresh 400, 401 or 403; an account menu component the product places
-   (avatar, email and sign out), and Sign out on the profile page.
+   session hint is a `localStorage` flag that is never a token, set after login and cleared on
+   logout and on a refresh 400, 401 or 403; the auth group in one folder (`pages/auth/`, Next
+   `app/(auth)/`) with `login` and `signup`; the user menu in the header (Login and Signup signed
+   out; email, Logout signed in), and Logout on the profile page.
 8. **Gates.** typecheck, lint, format and unit tests, without Docker. E2E on `phone` (`Pixel 7`,
-   touch) and `desktop` (`Desktop Chrome`): `shell.spec` (skip link, one `main`, overflow,
-   targets), `screens.spec` (every nav route plus the auth screens, both themes, axe WCAG A and
+   touch) and `desktop` (`Desktop Chrome`): `shell.spec` (skip link, one `main`, the regions
+   per type, the phone sheet, overflow, targets), `screens.spec` (every nav route plus the auth screens, both themes, axe WCAG A and
    AA, no horizontal scroll, one `h1`, `SIGNED_IN_ROUTES`), the auth journeys, `E2E_BASE_URL`,
    the `e2eDb && start` chain, `RATE_LIMIT_SCALE=100`, `retries: 0`. Unit tests of the template's
    own glue. A boundaries test that lints one violation and one allowed case per import rule
@@ -271,10 +275,11 @@ value counts as unset) nothing is started (CONTRIBUTING). A check for one projec
 `@phone` or `@desktop`, and the other project's `grepInvert` leaves it out; never a runtime
 `test.skip`. The development database is never touched. The `phone` project runs every journey
 with its accessibility scan; the `desktop` project runs `shell.spec` and `screens.spec`.
-`tests/e2e/shell.spec.ts` asserts the skip link, the one `main` reaching the viewport's bottom, no horizontal overflow, the 44 px
+`tests/e2e/shell.spec.ts` asserts the skip link, the one `main` reaching the viewport's bottom, the
+header and side nav per type by landmark and nav entry (never the brand's words), the phone sheet, no horizontal overflow, the 44 px
 targets on the touch project, the density on the desktop project and that `data-density="compact"`
-does not shrink a touch target. `tests/e2e/screens.spec.ts` captures every nav route, plus sign-in
-and sign-up when auth is on, on phone and desktop in light and dark, to
+does not shrink a touch target. `tests/e2e/screens.spec.ts` captures every nav route, plus login
+and signup when auth is on, on phone and desktop in light and dark, to
 `test-results/screens/<route>-<viewport>-<theme>.png`, and checks each screen (no axe violation of
 the WCAG A and AA tags, no horizontal scroll, one `h1`); `SIGNED_IN_ROUTES` adds the screens only
 an account sees. A journey creates its data through the API with a name unique per run and removes
@@ -291,7 +296,7 @@ template's `AGENTS.md` holds its layer map). The rationale is in
   into one refresh and a retry; concurrent refreshes collapse into one.
 - The no-flash theme script is the file `public/theme-init.js`, not an inline script: the deployed
   pages carry `script-src 'self'`.
-- The session hint is a `localStorage` flag, never a token: set after sign-in, cleared on sign-out
+- The session hint is a `localStorage` flag, never a token: set after login, cleared on logout
   and on a refresh 400, 401 or 403 (a refresh without a cookie answers 400). The client refreshes
   only when it is set; without it the page shows the signed-out view.
 - A client-side `noindex` is a known limitation: a crawler without JavaScript does not see it.

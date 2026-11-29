@@ -9,9 +9,133 @@ import { // @server:serverless
   test, // @server:serverless
 } from './support' // @server:serverless
 
-// The template's whole shell is the skip link and the one main; the 404 is the screen these tests
-// measure, because it holds a real control and exists whatever the product adds.
+import { NAV } from '../../src/app/nav'
+
+// The frame: the skip link, the banner (brand, the Main navigation on a site or platform, the
+// controls), the side nav on an app or admin, and the one main. Asserted by landmark, role and nav
+// table entry, never by the brand's words or styles: the first frontend task restyles the frame
+// and changes this file with it. The 404 is the screen the size tests measure, because it holds a
+// real control and exists whatever the product adds.
 const UNKNOWN = '/no/such/page'
+const NAV_PATHS = NAV.map((entry) => entry.path)
+
+// The banner's own controls by accessible name: the user menu with auth, else the theme and (with
+// i18n) the language menus.
+const LANGUAGE = ['Language'] // @i18n
+const LANGUAGE: string[] = [] // @noi18n
+const CONTROLS = ['Account menu'] // @server:auth
+const CONTROLS = ['Theme', ...LANGUAGE] // @noserver:auth
+// What the phone shows on the 404: the brand, Open navigation, the controls and the home link.
+const PHONE_CONTROLS = 3 + CONTROLS.length
+
+test('the banner holds a link to the home page', async ({ page }) => {
+  await page.goto(UNKNOWN)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  await expect(page.getByRole('banner')).toHaveCount(1)
+  await expect(page.getByRole('banner').locator('a[href="/"]').first()).toBeVisible()
+})
+
+// @nosidenav-start
+test('the Main navigation sits inside the banner', { tag: '@desktop' }, async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' })
+  await expect(nav).toBeVisible()
+  const hrefs = await nav.getByRole('link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  )
+  expect(hrefs).toEqual(NAV_PATHS)
+  await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/')
+})
+// @nosidenav-end
+
+// @sidenav-start
+test('the Main navigation sits beside main, outside the banner', { tag: '@desktop' }, async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav).toBeVisible()
+  const hrefs = await nav.getByRole('link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  )
+  expect(hrefs).toEqual(NAV_PATHS)
+})
+// @sidenav-end
+
+test('the banner holds its controls', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  for (const name of CONTROLS) {
+    await expect(page.getByRole('banner').getByRole('button', { name, exact: true })).toBeVisible()
+  }
+})
+
+// @server:auth-start
+test('the account menu offers Login, Signup and the preference groups', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('banner').getByRole('button', { name: 'Account menu', exact: true }).click()
+
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: 'Login' })).toHaveAttribute('href', '/auth/login')
+  await expect(menu.getByRole('menuitem', { name: 'Signup' })).toHaveAttribute(
+    'href',
+    '/auth/signup',
+  )
+  for (const name of ['Theme', ...LANGUAGE]) {
+    await expect(menu.getByRole('group', { name })).toBeVisible()
+  }
+  await expectNoAxeViolations(page)
+
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+})
+// @server:auth-end
+
+// @noserver:auth-start
+test('the Theme menu switches the theme', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('banner').getByRole('button', { name: 'Theme', exact: true }).click()
+
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitemradio')).toHaveText(['Light', 'Dark', 'System'])
+  await expectNoAxeViolations(page)
+  await menu.getByRole('menuitemradio', { name: 'Dark' }).click()
+
+  await expect(menu).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+// @noserver:auth-end
+
+test(
+  'Open navigation opens the Navigation sheet, and choosing an entry closes it',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto(UNKNOWN)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // On a phone the navigation is off screen and out of the accessibility tree.
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+
+    await page.getByRole('banner').getByRole('button', { name: 'Open navigation' }).click()
+
+    const sheet = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(sheet).toBeVisible()
+    const links = sheet.getByRole('navigation', { name: 'Main' }).getByRole('link')
+    const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')))
+    expect(hrefs).toEqual(NAV_PATHS)
+    await expectNoAxeViolations(page)
+
+    await links.first().click()
+    await expect(sheet).toHaveCount(0)
+    await expect.poll(() => new URL(page.url()).pathname).toBe(NAV_PATHS[0])
+  },
+)
 
 test('the skip link is first in the tab order and moves focus to main', async ({ page }) => {
   await page.goto('/')
@@ -78,13 +202,13 @@ test('an unknown URL renders not-found inside main', async ({ page }) => {
   ).toBeVisible()
 })
 
-// The 404 has one control, its link home; the count is asserted so a screen that loses it does not
-// pass on nothing.
-test('the 404 control is a 44 px touch target', { tag: '@phone' }, async ({ page }) => {
+// The 404 holds its link home and the banner's controls; the count is asserted so a screen that
+// loses one does not pass on the rest.
+test('the 404 and banner controls are 44 px touch targets', { tag: '@phone' }, async ({ page }) => {
   await page.goto(UNKNOWN)
   await expect(page.getByRole('link', { name: 'Back to the home page' })).toBeVisible()
 
-  await expectTouchTargets(page, 44, 1)
+  await expectTouchTargets(page, 44, PHONE_CONTROLS)
   await expectNoAxeViolations(page)
 })
 
@@ -100,7 +224,7 @@ test(
       document.documentElement.setAttribute('data-density', 'compact')
     })
 
-    await expectTouchTargets(page, 44, 1)
+    await expectTouchTargets(page, 44, PHONE_CONTROLS)
   },
 )
 

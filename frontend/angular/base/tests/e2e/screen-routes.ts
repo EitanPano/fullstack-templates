@@ -9,7 +9,7 @@ export const AUTH_ROUTES: readonly string[] = [
   '/forbidden', // @server:auth
 ]
 
-// The screens only an account sees, captured after signing in. Signed out they are the sign-in
+// The screens only an account sees, captured after logging in. Signed out they are the login
 // redirect, which would write the same file name as the signed-in capture.
 export const SIGNED_IN_ROUTES: readonly string[] = [
   '/profile', // @server:auth

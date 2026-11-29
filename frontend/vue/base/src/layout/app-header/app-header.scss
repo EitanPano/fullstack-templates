@@ -1,0 +1,57 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// The banner: the brand at the start, the nav after it from md up, the controls at the end.
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: functions.space(3);
+  padding-block: functions.space(2);
+  padding-inline: functions.space(4);
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+}
+
+// The brand: the display name, theme tokens only.
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  @include mixins.touch-target;
+}
+
+// Hidden on a phone (display: none takes it out of the accessibility tree; the sheet holds the
+// menu there), a row from md up.
+.header__nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+
+    .menu {
+      flex-direction: row;
+    }
+  }
+}
+
+.header__controls {
+  display: flex;
+  align-items: center;
+  gap: functions.space(1);
+  margin-inline-start: auto;
+}
+
+// Two classes, so it beats .button's display whatever order the sheets load in.
+.header__controls .header__menu-button {
+  @include breakpoints.up(md) {
+    display: none;
+  }
+}

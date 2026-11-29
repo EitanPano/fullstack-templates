@@ -1,4 +1,9 @@
 <a class="skip-link" appSkipLink href="#main">{{ 'app.skipToContent' | t }}</a>
-<main id="main" class="main" tabindex="-1">
-  <router-outlet />
-</main>
+<app-header [entries]="nav" />
+<app-install-hint /> <!-- @pwa -->
+<div class="main-layout__body">
+  <app-side-nav [entries]="nav" /> <!-- @sidenav -->
+  <main id="main" class="main-layout__main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

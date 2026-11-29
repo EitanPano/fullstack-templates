@@ -4,22 +4,23 @@
     "loading": "טוען"
   },
   "nav": {
-    "home": "דף הבית"
+    "home": "דף הבית",
+    "main": "ראשי",
+    "open": "פתיחת הניווט",
+    "sheet": "ניווט"
   },
   "home": {
     "description": "החליפו את הדף הזה במסך הראשון."
   },
   "language": {
-    "toggle": "החלפת שפה ל{{name}}",
-    "current": "שפה: {{name}}",
+    "label": "שפה",
     "name": {
       "en": "English",
       "he": "עברית"
     }
   },
   "theme": {
-    "toggle": "מצב תצוגה: {{current}}. מעבר ל{{next}}.",
-    "current": "מצב תצוגה {{current}}",
+    "label": "ערכת נושא",
     "light": "בהיר",
     "dark": "כהה",
     "system": "מערכת"
@@ -119,9 +120,11 @@
     },
     "menu": {
       "label": "תפריט החשבון",
-      "profile": "פרופיל",
-      "signOut": "יציאה",
-      "signIn": "כניסה"
+      "labelSignedIn": "תפריט החשבון, {{initials}}",
+      "login": "כניסה",
+      "signup": "הרשמה",
+      "settings": "הגדרות",
+      "logout": "יציאה"
     }
   },
   "role": {

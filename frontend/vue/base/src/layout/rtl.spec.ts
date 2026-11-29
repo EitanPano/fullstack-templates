@@ -8,20 +8,26 @@ import HomePage from '@/pages/home/home-page/home-page.vue'
 import NotFoundPage from '@/pages/not-found/not-found-page/not-found-page.vue'
 import { renderWithApp } from '@/testing/render'
 
-import AppLanguageToggle from './app-language-toggle/app-language-toggle.vue'
+import AppHeader from './app-header/app-header.vue'
+import AppLanguageMenu from './app-language-menu/app-language-menu.vue'
 import AppMainLayout from './app-main-layout/app-main-layout.vue'
-import AppThemeToggle from './app-theme-toggle/app-theme-toggle.vue'
+import AppMenu from './app-menu/app-menu.vue'
+import AppThemeMenu from './app-theme-menu/app-theme-menu.vue'
 import AppToastHost from './app-toast-host/app-toast-host.vue'
 
 const root = document.documentElement
+const NAV = [{ path: '/', labelKey: 'nav.home' }]
 
-const PARTS: [string, Component][] = [
-  ['AppThemeToggle', AppThemeToggle],
-  ['AppLanguageToggle', AppLanguageToggle],
-  ['ToastHost', AppToastHost],
-  ['MainLayout', AppMainLayout],
-  ['HomePage', HomePage],
-  ['NotFoundPage', NotFoundPage],
+// Each part with the props it needs.
+const PARTS: [string, Component, Record<string, unknown>][] = [
+  ['AppThemeMenu', AppThemeMenu, {}],
+  ['AppLanguageMenu', AppLanguageMenu, {}],
+  ['AppMenu', AppMenu, { nav: NAV }],
+  ['AppHeader', AppHeader, { nav: NAV }],
+  ['ToastHost', AppToastHost, {}],
+  ['MainLayout', AppMainLayout, { nav: NAV }],
+  ['HomePage', HomePage, {}],
+  ['NotFoundPage', NotFoundPage, {}],
 ]
 
 function hebrew() {
@@ -33,7 +39,7 @@ function hebrew() {
 
 // Every layout, component and page, mounted the way the app is after the language switched to
 // Hebrew: <html dir="rtl">, the Hebrew table installed.
-describe('the layout and the components a product places under dir="rtl"', () => {
+describe('the frame and its parts under dir="rtl"', () => {
   beforeEach(() => {
     root.setAttribute('lang', 'he')
     root.setAttribute('dir', 'rtl')
@@ -47,10 +53,10 @@ describe('the layout and the components a product places under dir="rtl"', () =>
 
   it.each(PARTS)(
     'renders %s in Hebrew without a missing key or a Vue warning',
-    async (_, component) => {
+    async (_, component, props) => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
-      await renderWithApp(component, { i18n: hebrew() })
+      await renderWithApp(component, { i18n: hebrew(), props })
 
       expect(root.getAttribute('dir')).toBe('rtl')
       expect(warn).not.toHaveBeenCalled()
@@ -58,9 +64,10 @@ describe('the layout and the components a product places under dir="rtl"', () =>
   )
 
   it('puts the layout copy in Hebrew', async () => {
-    await renderWithApp(AppMainLayout, { i18n: hebrew() })
+    await renderWithApp(AppMainLayout, { i18n: hebrew(), props: { nav: NAV } })
 
     expect(screen.getAllByRole('link', { name: he.app.skipToContent }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: he.nav.open }).length).toBeGreaterThan(0)
   })
 
   it('puts a page in Hebrew', async () => {

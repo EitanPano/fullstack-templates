@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { NAV } from '../../src/app/nav'
 import { expectNoSeriousViolations } from './support'
+
+// The frame (ADR 0022) is asserted by landmark, role and nav-table entry, never by the brand's
+// words or styles: the first frontend task restyles or replaces it, and this spec changes with it.
+const ENTRIES = NAV.map((entry) => entry.label)
+// The header's control: the user menu with the server's auth, the Theme button without it.
+const CONTROL = 'Account menu' // @server:auth
+const CONTROL = 'Theme' // @noserver:auth
 
 test('the skip link is first in the tab order and moves focus to main', async ({ page }) => {
   await page.goto('/')
@@ -46,6 +54,64 @@ test('main reaches the bottom of the viewport on a short page', async ({ page })
   expect(bottom).toBeGreaterThanOrEqual(viewport - 1)
 })
 
+test('the banner opens with a link home and holds the header control', async ({ page }) => {
+  await page.goto('/no/such/page')
+
+  const banner = page.getByRole('banner')
+  await expect(banner).toHaveCount(1)
+  await expect(banner.getByRole('link').first()).toHaveAttribute('href', '/')
+  await expect(banner.getByRole('button', { name: CONTROL, exact: true })).toBeVisible()
+})
+
+// @nosidenav-start
+test(
+  'the Main navigation sits in the banner and lists the nav table',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+
+    const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' })
+    await expect(nav.getByRole('link')).toHaveText(ENTRIES)
+  },
+)
+// @nosidenav-end
+// @sidenav-start
+test(
+  'the Main navigation sits beside main, outside the banner, and lists the nav table',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    await page.goto('/')
+
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(
+      ENTRIES,
+    )
+    await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0)
+  },
+)
+// @sidenav-end
+
+test(
+  'on a phone the navigation opens in a sheet that closes when an entry is chosen',
+  { tag: '@phone' },
+  async ({ page }) => {
+    const first = NAV[0]
+    if (first === undefined) throw new Error('app/nav.ts has no entry')
+    await page.goto('/no/such/page')
+    await expect(page.getByRole('navigation', { name: 'Main', includeHidden: true })).toBeHidden()
+
+    await page.getByRole('banner').getByRole('button', { name: 'Open navigation' }).click()
+
+    const sheet = page.getByRole('dialog', { name: 'Navigation' })
+    await expect(sheet.getByRole('link')).toHaveText(ENTRIES)
+    await expectNoSeriousViolations(page)
+
+    await sheet.getByRole('link', { name: first.label }).click()
+
+    await expect(sheet).toBeHidden()
+    await expect(page).toHaveURL((url) => url.pathname === first.to)
+  },
+)
+
 test('an unknown URL renders not-found inside main', async ({ page }) => {
   await page.goto('/no/such/page')
 
@@ -53,10 +119,10 @@ test('an unknown URL renders not-found inside main', async ({ page }) => {
   await expect(page.getByRole('main').getByText('Page not found')).toBeVisible()
 })
 
-// A locator pierces open shadow roots; a hidden element has no box and is skipped. The skip link
-// is visually hidden until focused, so it is outside this set.
+// A locator pierces open shadow roots; a hidden element has no box and is skipped (the header's
+// nav on a phone). The skip link is visually hidden until focused, so it is outside this set.
 async function controlSizes(page: Page) {
-  return page.locator('button, main a').evaluateAll((elements) =>
+  return page.locator('button, header a, main a').evaluateAll((elements) =>
     elements.flatMap((element) => {
       const { width, height } = element.getBoundingClientRect()
       if (width === 0 && height === 0) return []
@@ -65,10 +131,14 @@ async function controlSizes(page: Page) {
   )
 }
 
-// The 404 has one control, the way back to the start.
+// The 404's way back to the start, and the header's brand and controls: every one at 44 px. The
+// brand is in the set by its box, never by its words.
 async function expectTouchTargets(page: Page) {
+  await expect(page.getByRole('banner').getByRole('button', { name: CONTROL })).toBeVisible()
   const sizes = await controlSizes(page)
-  expect(sizes.map((size) => size.text)).toEqual(['Back to the start'])
+  expect(sizes.map((size) => size.text)).toEqual(
+    expect.arrayContaining(['Back to the start', 'Open navigation', CONTROL]),
+  )
   for (const size of sizes) {
     expect(size.width, size.text).toBeGreaterThanOrEqual(44)
     expect(size.height, size.text).toBeGreaterThanOrEqual(44)

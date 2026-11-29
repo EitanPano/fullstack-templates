@@ -19,7 +19,7 @@ function clientAddress(from: Headers | undefined): string | undefined {
 
 // A client for one request, built on the server with `API_URL`. A read for the signed-in
 // account passes that account's access token, which goes as `Authorization: Bearer`. A call made
-// for a visitor (sign-in, sign-up, refresh) passes `clientHeaders` (the request's headers) so
+// for a visitor (login, signup, refresh) passes `clientHeaders` (the request's headers) so
 // the API's per-address limits see the visitor and not this server; with `CLIENT_IP_HEADER`
 // unset nothing is forwarded. A public cached loader passes neither.
 //

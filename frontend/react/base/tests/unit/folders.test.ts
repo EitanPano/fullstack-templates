@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +20,8 @@ import { afterAll, describe, expect, it } from 'vitest'
 //   2. A component of two or more files (checkbox.tsx, checkbox.scss, ...) is a folder named for it.
 //   3. There is one components folder, shared/components/: the chrome is layout/, and a page's own
 //      components sit in the page's folder.
+//   4. The auth group lives whole in pages/auth/ (layout, loading, error, auth.routes): layout/ holds
+//      no auth frame, loading or error, and app/routes.tsx reaches the group through auth.routes only.
 const REAL_SRC = fileURLToPath(new URL('../../src', import.meta.url))
 
 const posix = (path: string) => path.split(sep).join('/')
@@ -82,6 +92,34 @@ function strayComponents(root: string): string[] {
   return [...dirs].filter((dir) => dir !== 'shared/components').sort()
 }
 
+// Rule 4. Without the server's auth there is no pages/auth/ and nothing to check there.
+const AUTH_GROUP = [
+  'pages/auth/auth.routes.tsx',
+  'pages/auth/auth-layout/auth-layout.tsx',
+  'pages/auth/auth-loading.tsx',
+  'pages/auth/auth-error.tsx',
+]
+function authGroupProblems(root: string): string[] {
+  const problems = files(root, 'layout')
+    .filter((name) => /(^|\/)(app-)?auth-/.test(name.slice('layout/'.length)))
+    .map((name) => `${name}: the auth frame, loading and error live in pages/auth/`)
+  if (existsSync(join(root, 'pages/auth'))) {
+    for (const name of AUTH_GROUP) {
+      if (!existsSync(join(root, name))) problems.push(`${name}: missing from the auth group`)
+    }
+  }
+  const routes = join(root, 'app/routes.tsx')
+  if (existsSync(routes)) {
+    const text = readFileSync(routes, 'utf8')
+    for (const [, target = ''] of text.matchAll(/from '@\/(pages\/auth\/[^']+|layout\/[^']*auth[^']*)'/g)) {
+      if (target !== 'pages/auth/auth.routes') {
+        problems.push(`app/routes.tsx imports ${target}: reach the auth group through auth.routes`)
+      }
+    }
+  }
+  return problems.sort()
+}
+
 describe('the folder rules', () => {
   it('scans the real tree', () => {
     expect(files(REAL_SRC, 'models').length).toBeGreaterThan(0)
@@ -98,6 +136,10 @@ describe('the folder rules', () => {
 
   it('has one components folder, shared/components (the chrome is in layout/)', () => {
     expect(strayComponents(REAL_SRC)).toEqual([])
+  })
+
+  it('keeps the auth group in pages/auth/, reached through auth.routes alone', () => {
+    expect(authGroupProblems(REAL_SRC)).toEqual([])
   })
 })
 
@@ -127,7 +169,7 @@ describe('the scan itself', () => {
       'app/root-error/root-error.scss': '\n',
       'layout/app-menu/app-menu.tsx': 'export {}\n',
       'layout/app-menu/app-menu.scss': '\n',
-      'layout/app-sign-out-item.tsx': 'export {}\n',
+      'layout/app-logout-item.tsx': 'export {}\n',
       'shared/components/button/button.tsx': 'export {}\n',
       'shared/components/button/button.test.tsx': 'export {}\n',
       'shared/components/form/input.tsx': 'export {}\n',
@@ -139,7 +181,7 @@ describe('the scan itself', () => {
       'pages/post/post-page/post-page.scss': '\n',
       'pages/post/post-card/post-card.tsx': 'export {}\n',
       'pages/post/post-card/post-card.test.tsx': 'export {}\n',
-      'pages/post/sign-out-button.tsx': 'export {}\n',
+      'pages/post/logout-button.tsx': 'export {}\n',
     })
     expect(modelProblems(root)).toEqual([])
     expect(stemProblems(root)).toEqual([])
@@ -182,6 +224,42 @@ describe('the scan itself', () => {
       'layout/app-menu.scss: app-menu.scss, app-menu.tsx share a stem, put them in app-menu/',
       'pages/post/post-page.scss: post-page.scss, post-page.tsx share a stem, put them in post-page/',
       'shared/components/badge.test.tsx: badge.test.tsx, badge.tsx share a stem, put them in badge/',
+    ])
+  })
+
+  it('accepts the auth group in pages/auth/, imported through auth.routes', () => {
+    const root = seed({
+      'app/routes.tsx': "import { authRoutes } from '@/pages/auth/auth.routes'\n",
+      'layout/app-main-layout/app-main-layout.tsx': 'export {}\n',
+      'pages/auth/auth.routes.tsx': 'export {}\n',
+      'pages/auth/auth-layout/auth-layout.tsx': 'export {}\n',
+      'pages/auth/auth-loading.tsx': 'export {}\n',
+      'pages/auth/auth-error.tsx': 'export {}\n',
+      'pages/auth/login/login-page.tsx': 'export {}\n',
+    })
+    expect(authGroupProblems(root)).toEqual([])
+  })
+
+  it('refuses an auth frame in layout/, a partial group and a direct import from app/', () => {
+    const root = seed({
+      'app/routes.tsx': [
+        "import { authRoutes } from '@/pages/auth/auth.routes'",
+        "import { AuthLayout } from '@/pages/auth/auth-layout/auth-layout'",
+        "import { AuthError } from '@/layout/auth-error'",
+        '',
+      ].join('\n'),
+      'layout/auth-error.tsx': 'export {}\n',
+      'layout/auth-layout/auth-layout.tsx': 'export {}\n',
+      'pages/auth/auth.routes.tsx': 'export {}\n',
+      'pages/auth/auth-layout/auth-layout.tsx': 'export {}\n',
+    })
+    expect(authGroupProblems(root)).toEqual([
+      'app/routes.tsx imports layout/auth-error: reach the auth group through auth.routes',
+      'app/routes.tsx imports pages/auth/auth-layout/auth-layout: reach the auth group through auth.routes',
+      'layout/auth-error.tsx: the auth frame, loading and error live in pages/auth/',
+      'layout/auth-layout/auth-layout.tsx: the auth frame, loading and error live in pages/auth/',
+      'pages/auth/auth-error.tsx: missing from the auth group',
+      'pages/auth/auth-loading.tsx: missing from the auth group',
     ])
   })
 

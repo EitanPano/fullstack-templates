@@ -1,0 +1,41 @@
+@use 'setup/functions';
+@use 'setup/mixins';
+
+// The nav entries: a row in the header, a column in the side nav and the phone sheet.
+.menu {
+  display: flex;
+  gap: functions.space(1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu--vertical {
+  flex-direction: column;
+}
+
+.menu__link {
+  display: flex;
+  align-items: center;
+  padding-inline: functions.space(3);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+  }
+
+  &[aria-current='page'] {
+    color: var(--foreground);
+  }
+
+  @include mixins.control-height;
+}

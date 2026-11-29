@@ -68,6 +68,22 @@ export function defaultDir(manifest: Pick<TemplateManifest, 'kind' | 'id'>): str
 // Reserved like `single`: true in every package of a plan that holds an sdk package (ADR 0020 K3).
 export const SDK_SELECTION = 'sdk'
 
+// A frontend's type is its directory's name (ADR 0015 F3); it picks the frame (ADR 0022 S6).
+// `type:<t>` is on for the one type, `sidenav` for `app` and `admin`; a directory outside the four
+// has every one of them off.
+export const FRONTEND_TYPES = ['site', 'platform', 'app', 'admin'] as const
+export type FrontendType = (typeof FRONTEND_TYPES)[number]
+export const TYPE_PREFIX = 'type:'
+export const SIDENAV_SELECTION = 'sidenav'
+export const SIDENAV_TYPES: readonly FrontendType[] = ['app', 'admin']
+
+export function frontendType(dir: string): FrontendType | null {
+  const name = dir.split('/').at(-1) ?? ''
+  const found = FRONTEND_TYPES.find((type) => type === name)
+  if (found !== undefined) return found
+  return /^app-[a-z0-9][a-z0-9-]*$/.test(name) ? 'app' : null
+}
+
 // A frontend sees the API package's (server or serverless) flags and capability kinds as
 // `server:<name>`.
 export const SERVER_PREFIX = 'server:'
@@ -700,7 +716,8 @@ function checkCaseCoverage(template: LoadedTemplate, problems: string[]): void {
   }
 }
 
-// An onlyWhen key must be `server` or `server:<name>` for a flag or capability kind some server declares.
+// An onlyWhen key must be `server` or `server:<name>` for a flag or capability kind some server
+// declares; a frontend also takes its type selections.
 function checkOnlyWhenNames(
   template: LoadedTemplate,
   serverNames: readonly string[],
@@ -708,6 +725,9 @@ function checkOnlyWhenNames(
 ): void {
   for (const name of Object.keys(template.manifest.onlyWhen ?? {})) {
     if (name === 'server') continue
+    // A frontend keys its frame on its type (ADR 0022 S6); the schema limits the type names.
+    const frame = name === SIDENAV_SELECTION || name.startsWith(TYPE_PREFIX)
+    if (frame && template.manifest.kind === 'frontend') continue
     // An API package keys its files on the sdk; no other kind has the selection to key on.
     if (name === SDK_SELECTION && isApiKind(template.manifest.kind)) continue
     if (

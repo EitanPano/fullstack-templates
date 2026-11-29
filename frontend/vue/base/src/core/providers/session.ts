@@ -5,8 +5,8 @@ import { storage } from './storage'
 const HINT = '1'
 
 // The session hint: "this browser signed in", never a token (the session is two HttpOnly cookies).
-// It spares a visitor the refresh a 401 would cost. The auth store sets it after sign-in and
-// sign-up and clears it on sign-out; a refused refresh clears it too (auth.interceptor.ts).
+// It spares a visitor the refresh a 401 would cost. The auth store sets it after login and
+// signup and clears it on logout; a refused refresh clears it too (auth.interceptor.ts).
 // Nothing else reads it.
 export function hasSessionHint(): boolean {
   return storage.get(STORAGE_KEYS.sessionHint) === HINT

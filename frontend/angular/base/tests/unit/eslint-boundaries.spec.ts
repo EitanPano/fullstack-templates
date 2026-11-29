@@ -27,6 +27,7 @@ const FILES = [
   'src/app/pages/post/post.form.ts',
   'src/app/pages/post/post-list/post-list.component.ts',
   'src/app/pages/post/post-list/post-badge/post-badge.component.ts',
+  'src/app/pages/post/post-card/post-card.component.ts',
   'src/app/pages/other/other.routes.ts',
   'src/app/pages/other/other.form.ts',
   'src/app/pages/other/other-page/other-page.component.ts',
@@ -462,6 +463,12 @@ const allowed: [what: string, file: string, code: string, ruleId: string][] = [
   ['page → core/config', PAGE, "import '@app/core/config/constants'", BOUNDARY],
   ['page → core/providers', PAGE, "import '@app/core/providers/storage.service'", BOUNDARY],
   ['page → its own component folder', PAGE, "import './post-badge/post-badge.component'", BOUNDARY],
+  [
+    'page → a sibling folder of its page folder (pages/auth/auth-card/)',
+    PAGE,
+    "import '../post-card/post-card.component'",
+    BOUNDARY,
+  ],
   ['page → its own page folder form', PAGE, "import '@app/pages/post/post.form'", BOUNDARY],
   [
     'component → shared',

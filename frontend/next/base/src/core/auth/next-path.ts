@@ -1,4 +1,4 @@
-const AUTH_SCREENS = /^\/sign-(in|up)(\/|\?|#|$)/
+const AUTH_SCREENS = /^\/(login|signup)(\/|\?|#|$)/
 // Backslashes and control characters: browsers read `/\host` as `//host`, and a newline can
 // split a header.
 const UNSAFE = /[\\\u0000-\u001f\u007f]/

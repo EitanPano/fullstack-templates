@@ -4,13 +4,16 @@ Vite and React 19 single-page app: React Router 8 in data mode with lazy pages, 
 RTK Query over a typed client, SDK and zod schemas generated from the server's OpenAPI contract (Hey
 API), forms on React Hook Form, date helpers on `date-fns`, Radix primitives styled by co-located SCSS
 on a global token tree, Vitest and Playwright with axe and, when the stack's server has its `auth` flag on, the
-session glue (same-origin HttpOnly cookies, one refresh on a 401, route guards, sign-in and
-sign-up). Generated alone or as the `frontend` of the `react-python-fastapi` or `react-bun-express`
+session glue (same-origin HttpOnly cookies, one refresh on a 401, route guards, login and
+signup). Generated alone or as the `frontend` of the `react-python-fastapi` or `react-bun-express`
 stack. The shape it follows is ADR 0007 and `docs/conventions.md › Frontend, single-page app`.
 
-A generated app has no header, navigation, footer or example screen: `AppMainLayout` is a skip link
-and one `main`, and `pages/home/` is an index route of one `h1`; the product builds its own chrome
-(ADR 0010).
+A generated app opens with the frame of its directory's type (ADR 0022): a header with the display
+name as the home link and the Main navigation (`app` and `admin`: a side nav instead), the user menu
+with the server's auth or the Theme control without it, and the navigation in a sheet on a phone.
+`pages/auth/` holds the auth group whole (`/login`, `/signup`). There is no footer and no example
+screen: `pages/home/` is an index route of one `h1` (ADR 0010). The first frontend task restyles or
+replaces the frame.
 
 ## Layout
 
@@ -18,8 +21,8 @@ and one `main`, and `pages/home/` is an index route of one `h1`; the product bui
 - `base/`: the files copied into the generated package, including `AGENTS.md`, `bun.lock` and
   the committed `src/services/generated/`. `onlyWhen` in the manifest lists the files that exist
   only with a server (`server`: the generated client and the data layer), with its `auth` flag
-  (`server:auth`) or its `database` capability, and `// @server` and `// @server:auth` markers
-  cover the lines inside shared files.
+  (`server:auth`) or its `database` capability, or for the `app` and `admin` types (`sidenav`), and
+  `// @server`, `// @server:auth` and `// @sidenav` markers cover the lines inside shared files.
 - `base/Dockerfile`, `base/nginx/`: the `dist` and `serve` image targets and the nginx config
   template and headers snippet of the `split` mode.
 - `compose.yaml`: the Compose service body, keyed by the package directory at generation and

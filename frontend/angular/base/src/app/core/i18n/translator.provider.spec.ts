@@ -30,8 +30,10 @@ describe('StaticTranslator', () => {
   })
 
   it('fills {{param}} placeholders and leaves an unknown one in place', () => {
-    expect(translator.translate('theme.current', { current: 'Dark' })).toBe('Dark theme')
-    expect(translator.translate('theme.current')).toBe('{{current}} theme')
+    expect(translator.translate('auth.menu.labelSignedIn', { initials: 'AD' })).toBe(
+      'Account menu, AD',
+    )
+    expect(translator.translate('auth.menu.labelSignedIn')).toBe('Account menu, {{initials}}')
   })
 
   it('returns the key and warns for a missing key or a branch', () => {

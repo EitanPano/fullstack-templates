@@ -1,0 +1,4 @@
+// The host has no box: the toasts render on the overlay pane, styled by the toast component.
+:host {
+  display: none;
+}

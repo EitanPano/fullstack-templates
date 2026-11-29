@@ -2,7 +2,7 @@ schemaVersion: 1
 id: next
 kind: frontend
 name: Next.js 16 App Router
-version: 5.0.0
+version: 6.0.0
 summary: "Next.js 16 App Router with a typed client generated from the server's contract"
 runtime: { language: typescript, platform: node, minVersion: '24' }
 tools:
@@ -47,11 +47,10 @@ onlyWhen:
   server:auth:
     - src/proxy.ts
     - src/app/(auth)
-    - src/app/(site)/forbidden
-    - src/app/(site)/profile
+    - src/app/(main)/forbidden
+    - src/app/(main)/profile
     - src/core/auth
     - src/core/actions/account-action.test.ts
-    - src/shared/components/auth-card
     - src/models/user
     - src/models/auth
     - src/actions/auth
@@ -61,13 +60,14 @@ onlyWhen:
     - src/services/user.test.ts
     - src/shared/utils/initials.ts
     - src/shared/utils/initials.test.ts
-    - src/layout/app-account-menu
-    - src/layout/app-account-menu-skeleton
-    - src/layout/app-auth-loading
-    - src/layout/app-sign-out-item.tsx
+    - src/layout/app-user-menu
+    - src/layout/app-user-menu-skeleton
     - tests/e2e/auth-support.ts
     - tests/e2e/auth.spec.ts
     - tests/unit/proxy-config.test.ts
+  # The side nav exists for the types `app` and `admin` (ADR 0022); `@sidenav` markers place it.
+  sidenav:
+    - src/layout/app-side-nav
   server:database:
     - scripts/e2e-database-url.ts
     - tests/unit/e2e-database-url.test.ts

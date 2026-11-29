@@ -5,7 +5,6 @@ import { Router } from '@angular/router'
 import { injectFormSubmit } from '@app/core/providers/form-submit'
 import { NotificationService } from '@app/core/providers/notification.service'
 import { PROFILE_PATH } from '@app/models/user/constant'
-import { AuthCardComponent } from '@app/shared/components/auth-card/auth-card.component'
 import { ButtonComponent } from '@app/shared/components/button/button.component'
 import { FormActionsComponent } from '@app/shared/components/form/form-actions/form-actions.component'
 import { FormFieldComponent } from '@app/shared/components/form/form-field/form-field.component'
@@ -13,10 +12,11 @@ import { InputComponent } from '@app/shared/components/form/input/input.componen
 import { TranslatePipe } from '@app/shared/pipes/translate.pipe'
 import { AuthStore } from '@app/store/auth.store'
 
+import { AuthCardComponent } from '../auth-card/auth-card.component'
 import { otpForm } from '../auth.form'
 
 // Verifying the signed-in account's address: ask for a code, enter the six digits, done. The OTP
-// calls need a session, so the route sits behind authGuard; this is not a way to sign in.
+// calls need a session, so the route sits behind authGuard; this is not a way to log in.
 @Component({
   selector: 'app-verify-otp',
   imports: [

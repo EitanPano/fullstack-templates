@@ -172,7 +172,7 @@ describe('withRefresh', () => {
     expect(refresh).not.toHaveBeenCalled()
   })
 
-  it('does not exempt sign-out: with only the refresh cookie left it needs one refresh', async () => {
+  it('does not exempt logout: with only the refresh cookie left it needs one refresh', async () => {
     const refresh = stubRefresh(() => Response.json({ user: {} }))
     const send = withRefresh(
       inner({ '/api/auth/logout': [unauthenticated(), new Response(null, { status: 204 })] }),

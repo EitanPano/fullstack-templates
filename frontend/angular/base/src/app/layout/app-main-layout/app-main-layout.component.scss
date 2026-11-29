@@ -1,13 +1,20 @@
-// The frame: a column at least the viewport high, with `main` taking the rest, so a full-bleed
-// screen fills the viewport and a footer the product adds sits at the bottom of a short page.
-// `main` has no width and no padding: `app-page` owns the container.
+// The frame: a column at least the viewport high, the header on top and the body taking the rest,
+// so `main` reaches the bottom of a short page and a full-bleed screen fills the viewport. On an
+// app or admin the body is a row: the side nav, then `main`. `main` has no width and no padding:
+// `app-page` owns the container.
 :host {
   display: flex;
   flex-direction: column;
   min-block-size: 100dvh;
 }
 
-.main {
+.main-layout__body {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.main-layout__main {
   display: flex;
   flex: 1;
   flex-direction: column;

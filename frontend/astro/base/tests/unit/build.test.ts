@@ -1,8 +1,9 @@
 // What a build holds, read from a real `astro build` into a throwaway folder (so `bun run check`
-// needs no earlier build and never touches dist/): the index page and the 404 page reference no
-// script but the theme file and carry the hashed policy, the host files pass through, and nothing
-// of the server package reaches the browser.
+// needs no earlier build and never touches dist/): the index page and the 404 page run the theme
+// file and the frame's bundled modules only and carry the hashed policy, the host files pass
+// through, and nothing of the server package reaches the browser.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -42,12 +43,28 @@ describe('the built pages', () => {
     for (const page of PAGES) expect(pages).toContain(page)
   })
 
-  it.each(PAGES)('%s references no script but the theme file and has no inline script', (page) => {
-    const scripts = [...read(page).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    expect(
-      scripts.map((script) => /src="([^"]*)"/.exec(script[1] ?? '')?.[1] ?? '(inline)'),
-    ).toEqual(['/theme-init.js'])
-    expect(scripts.every((script) => (script[2] ?? '').trim() === '')).toBe(true)
+  // The theme file first; after it only the frame's own behaviour (the header's theme menu and
+  // navigation sheet), which Astro bundles as module scripts: a file under /_astro/, or inlined with
+  // its hash in the page's policy. A page's content adds none.
+  it.each(PAGES)('%s runs the theme file first and only Astro-bundled modules after it', (page) => {
+    const html = read(page)
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    const policy =
+      /<meta[^>]*http-equiv="content-security-policy"[^>]*content="([^"]*)"/i.exec(html)?.[1] ?? ''
+    const [theme, ...rest] = scripts
+    expect(/src="([^"]*)"/.exec(theme?.[1] ?? '')?.[1]).toBe('/theme-init.js')
+    expect((theme?.[2] ?? '').trim()).toBe('')
+    expect(rest.length).toBeGreaterThan(0)
+    for (const [, attrs = '', body = ''] of rest) {
+      expect(attrs).toContain('type="module"')
+      const src = /src="([^"]*)"/.exec(attrs)?.[1]
+      if (src !== undefined) {
+        expect(src).toMatch(/^\/_astro\/[^/]+\.js$/)
+      } else {
+        const hash = createHash('sha256').update(body).digest('base64')
+        expect(policy).toContain(`'sha256-${hash}'`)
+      }
+    }
   })
 
   it.each(PAGES)('%s carries a whole policy, hashed, with no unsafe-inline', (page) => {
