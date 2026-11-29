@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 
 import { expect, test, type Page } from '@playwright/test'
 
-import { fillSignIn, signupThroughUi, signOutThroughUi } from './auth-support' // @server:auth
+import { fillLogin, logoutThroughUi, signupThroughUi } from './auth-support' // @server:auth
 import { capturedRoutes } from './screen-routes'
 import { SIGNED_IN_ROUTES, type SetupAccount } from './screen-routes' // @server:auth
 import { screenProblems } from './support'
@@ -76,7 +76,7 @@ const groups = [
 ].filter((group) => group.length > 0)
 
 // The signed-in test is one test per project, so its timeout grows with the work: a registration
-// (HASHED, and a second sign-in after a setup), a fixed margin for the menu and navigation, and a
+// (HASHED, and a second login after a setup), a fixed margin for the menu and navigation, and a
 // budget per capture (goto, networkidle, screenshot, axe).
 const HASHED = { timeout: 15_000 } // the wait after a submit that hashes a password
 const REGISTRATION_MS = HASHED.timeout
@@ -93,9 +93,9 @@ for (const group of groups) {
     if (setup) {
       await setup(await setupAccount(email))
       // The role is a claim in the session's token, so the session the registration made still
-      // has the old one: sign in again to capture as the promoted account.
-      await signOutThroughUi(page, email)
-      await fillSignIn(page, email)
+      // has the old one: log in again to capture as the promoted account.
+      await logoutThroughUi(page, email)
+      await fillLogin(page, email)
       await expect(page).toHaveURL(/\/$/, HASHED)
     }
 

@@ -1,5 +1,61 @@
 # Changelog
 
+## 8.0.0 — 2026-11-29
+
+The shell by frontend type, the auth group in one folder and one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes ADR 0010 D1 and D2). A generated app opens with a frame: the skip link, a header (the display name as the home link, theme tokens only, no logo), the one `main`. At a directory of type `site`, `platform` or any other name (`frontend`) the header holds the Main navigation; at `app`, `app-<tool>` and `admin` a side nav beside `main` holds it (the `sidenav` selection). On a phone the navigation is hidden and the header's Open navigation button shows it in a sheet that closes when an entry is chosen. With the server's auth the header's control is the user menu; without it, a standalone Theme button. Still no footer and no example screen. A project generated from 7.x keeps its tree; there is no migration tool, the tables are the migration. Paths are under `src/`.
+
+### Breaking
+
+| Before | Now |
+| --- | --- |
+| `layout/app-auth-layout/app-auth-layout.{tsx,scss}` (`AppAuthLayout`) | `pages/auth/auth-layout/auth-layout.{tsx,scss}` (`AuthLayout`) |
+| `layout/app-auth-loading.tsx`, `layout/app-auth-error.tsx` (`AppAuthLoading`, `AppAuthError`) | `pages/auth/auth-loading.tsx`, `pages/auth/auth-error.tsx` (`AuthLoading`, `AuthError`) |
+| `shared/components/auth-card/` | `pages/auth/auth-card/` (a page's own component) |
+| `app/routes.tsx` wires the auth layout, loading and error | `authRoutes(store)` returns the whole group; `app/routes.tsx` spreads it |
+| `pages/auth/sign-in-page.tsx`, `sign-in-form/` (`SignInForm`) | `pages/auth/login/login-page.tsx`, `login/login-form/` (`LoginForm`) |
+| `pages/auth/sign-up-page.tsx`, `sign-up-form/` (`SignUpForm`) | `pages/auth/signup/signup-page.tsx`, `signup/signup-form/` (`SignupForm`) |
+| routes `/sign-in`, `/sign-up` | `/login`, `/signup` |
+| `SIGN_IN_PATH` | `LOGIN_PATH`, and `SIGNUP_PATH` beside it |
+| `SIGN_IN_COPY`, `SIGN_UP_COPY`, `signInSchema`, `signUpSchema`, `SignInInput`, `SignUpInput` | `LOGIN_COPY`, `SIGNUP_COPY`, `loginSchema`, `signupSchema`, `LoginInput`, `SignupInput` |
+| `store/use-sign-out.ts` (`useSignOut`) | `store/use-logout.ts` (`useLogout`) |
+| `pages/user/sign-out-button/` (`SignOutButton`, "Sign out") | `pages/user/logout-button/` (`LogoutButton`, "Logout") |
+| `layout/app-account-menu/` (`AppAccountMenu`) and `AppUserMenu`'s `children`, `initials`, `email` props | `layout/app-user-menu/` (`AppUserMenu`, one optional `settingsTo` prop; it reads the session itself), placed in the header |
+| `layout/app-main-loading/`, `layout/app-main-error.tsx` | `layout/app-main-layout/app-main-loading.tsx`, `app-main-error.tsx`; `.main-loading` is in `app-main-layout.scss` |
+| `AppMainLayout` (no props) | `AppMainLayout({ nav })`; `app/routes.tsx` passes `NAV` |
+| `ConnectedToaster` in `app/providers.tsx` | `layout/app-toast-host/` (`AppToastHost`), still mounted once by `AppProviders`; `shared/components/toaster/` is unchanged |
+| `AppThemeMenu` (menu items only) | `AppThemeMenu({ standalone })`: the items, or the header's Theme button with its own menu |
+
+New: `layout/app-header/`, `layout/app-side-nav/` (`onlyWhen: sidenav`), `layout/app-menu/`, `layout/app-toast-host/`; `MenuIcon` and `SunMoonIcon` in `shared/components/icons.ts`; `.shell__body` in `styles/basics/_layout.scss`.
+
+Copy: Login, Signup and Logout in titles, headings, buttons and menu items. The login button reads "Login" ("Logging in…"), its link "Signup"; the signup heading and button read "Signup", its link "Login". "Too many login attempts", "Too many signup attempts", "That email is already registered. Use Login instead.", and the 401 default "Your session has expired. Login again." The user menu lists Login, Signup and the theme group for a visitor; the email, Settings (only with `settingsTo`), the theme group and Logout for an account.
+
+### Changed
+
+- `template.yaml`: `server:auth` lists `src/layout/app-user-menu` and `src/store/use-logout.ts` and drops the moved paths; a new `sidenav` entry holds `src/layout/app-side-nav`. `// @sidenav` markers in `app-header.tsx`, `app-main-layout.tsx` and their tests.
+- `eslint.config.mjs`: the dead `app-account-slot.tsx` block is gone. The zones are unchanged: the auth group is a page folder, so it never imports `layout/`.
+- `AGENTS.md`: the `layout/` rule (what stays on screen around `main`, and the connected controls it composes; `shared/components/` stays presentational), the auth group, the frame per type, the header, side nav and footer rows, and `The shell`; the login, signup and logout words.
+- `nginx/default.conf`: one comment reworded.
+
+### Tests
+
+New: unit tests for `AppHeader` (brand link first, the Main navigation or none by type, the control by auth, the sheet opens and closes on navigation or Close), `AppMenu` (every entry, the current one, an empty table, `onNavigate`), `AppSideNav`, `AppToastHost`, the standalone `AppThemeMenu`, `AppUserMenu`'s Settings rule; `folders.test.ts` rule 4 (no auth frame, loading or error in `layout/`; the auth group whole in `pages/auth/`; `app/routes.tsx` reaches it through `auth.routes` only), with seeded trees. `shell.spec.ts`: the banner's home link and control, the Main navigation in or outside the banner by type (`@desktop`), the phone sheet (`@phone`). `auth.spec.ts`: the user menu leads a visitor to login and logs an account out.
+
+Removed, each with its successor:
+
+| Removed | Successor |
+| --- | --- |
+| `app-account-menu.test.tsx` "keeps the trigger size while the account loads" | `app-user-menu.test.tsx` "keeps the trigger size while the session loads" |
+| `app-account-menu.test.tsx` "shows a visitor a sign-in link and the theme menu" | `app-user-menu.test.tsx` "shows a visitor Login, Signup and the theme group, and no Logout" |
+| `app-account-menu.test.tsx` "shows an account its menu with the email inside it" | `app-user-menu.test.tsx` "shows an account its email, the theme group and Logout" and "keeps the email out of the trigger" |
+| `app-account-menu.test.tsx` the two Sign out cases | `app-user-menu.test.tsx` the two Logout cases |
+| `app-user-menu.test.tsx` "is named Account menu and opens to the three theme choices", "appends the initials" | the visitor case and the `Account menu, AD` trigger of the account cases |
+| `app-user-menu.test.tsx` "shows the email inside the menu, not in the header trigger" | "keeps the email out of the trigger" |
+| `app-user-menu.test.tsx` "renders the items slot above the theme choices", "has no separator without an email or items" (the slot is gone) | the entry-order assertions of the visitor, account and Settings cases |
+| `app-main-layout.test.tsx` "has exactly one main and no banner, navigation or contentinfo landmark" | "has exactly one main and one Main navigation, and no contentinfo landmark", the banner-order case and the navigation-placement case |
+| `sign-out-button.test.tsx`, `sign-in-form.test.tsx`, `sign-up-form.test.tsx` | `logout-button.test.tsx`, `login-form.test.tsx`, `signup-form.test.tsx`, the same cases renamed |
+| `shell.spec.ts` touch targets: the 404's one control | the 404's control and the header's brand, control and Open navigation button, each 44 px |
+| `routes.test.tsx` "no data call" (with auth) | the same case allowing exactly the user menu's `GET /api/user/me` |
+
 ## 7.0.0 — 2026-11-24
 
 The generated client follows the server's sample rename: `/api/module` is `/api/entity`, `getApiModule*`, `postApiModule`, `patchApiModuleById` and `deleteApiModuleById` are `getApiEntity*`, `postApiEntity`, `patchApiEntityById` and `deleteApiEntityById`, and `Module`, `ModulePage`, `CreateModuleBody`, `UpdateModuleBody` are `Entity`, `EntityPage`, `CreateEntityBody`, `UpdateEntityBody`. Re-run `bun run api:types` after the server moves. The agents file says "entity" for the server's noun (`services/<entity>.api.ts`) and "page folder" for a directory under `pages/` (`pages/<name>/`, `<name>.routes.tsx`, `<name>.form.ts`); the lint messages follow. No behaviour change.

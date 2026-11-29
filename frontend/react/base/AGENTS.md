@@ -15,7 +15,7 @@ The layer map of this package. Commands are in `package.json`. <!-- @noserver --
   (the only reader of `import.meta`, zod-parsed, `VITE_*` is public), `api-client.ts` (the <!-- @server -->
   generated client's runtime config, with auth the 401 refresh), `constants.ts` (`STORAGE_KEYS`, <!-- @server -->
   (the only reader of `import.meta`, zod-parsed, `VITE_*` is public), `constants.ts` (`STORAGE_KEYS`, <!-- @noserver -->
-  with auth `SIGN_IN_PATH`, `FORBIDDEN_PATH`). `theme/theme.ts`: `toTheme`, `readStoredTheme`,
+  with auth `LOGIN_PATH`, `SIGNUP_PATH`, `FORBIDDEN_PATH`). `theme/theme.ts`: `toTheme`, `readStoredTheme`,
   `resolveTheme`, `applyTheme` (writes `data-theme` and the stored choice), `watchSystemTheme`.
 
 <!-- @server:auth-start -->
@@ -25,19 +25,16 @@ The layer map of this package. Commands are in `package.json`. <!-- @noserver --
 
 <!-- @server:auth-end -->
 
-- `layout/`: the app-wide components, every one `app-*`, a folder named for it when it has a
-  `.scss` or a test beside it. The layout and its group screens: `app-main-layout` (`AppMainLayout`: the skip link and
-  the one `main`), `app-main-loading` (the group's `HydrateFallback`), `app-main-error` (its
-  `ErrorBoundary`). Components the product places in its own shell, rendered by no template file:
-  `app-user-menu` (the avatar menu, which carries the theme items) is the control a product
-  places; `app-theme-menu` is those items, for a menu the product writes. A component goes
-  here when a layout or the product's shell composes it or it reads the store, the theme or the
-  session; a reusable control or pattern goes to `shared/components/`.
+- `layout/`: what stays on screen around `main`, and the connected controls it composes; every
+  entry `app-*`, a folder. `app-main-layout` (the frame; `app-main-loading`, the group's
+  `HydrateFallback`, and `app-main-error`, its `ErrorBoundary`, beside it), `app-header`,
+  `app-side-nav` (types app and admin), `app-menu` (the nav table, a prop), `app-theme-menu`
+  (standalone or as menu items), `app-toast-host` (the one toaster, mounted by `AppProviders`).
+  `shared/components/` stays presentational.
 
 <!-- @server:auth-start -->
 
-`app-account-menu` (a component the product places) and `app-auth-layout` (a centred
-`<main id="main">`, no skip link) with `app-auth-loading` and `app-auth-error`.
+`app-user-menu` (the header's control).
 
 <!-- @server:auth-end -->
 
@@ -50,7 +47,9 @@ The layer map of this package. Commands are in `package.json`. <!-- @noserver --
 
 <!-- @server:auth-start -->
 
-`auth/` (sign-in, sign-up; `auth.form.ts`, `auth.copy.ts`), `user/` (profile with its Sign out
+`auth/`, the auth group whole: `auth.routes.tsx` returns `auth-layout` (a centred `main`, no
+header), `auth-loading`, `auth-error`, `login/`, `signup/`; `auth-card/`, `auth.form.ts`,
+`auth.copy.ts`; `app/routes.tsx` imports `auth.routes` alone. `user/` (profile with its Logout
 button, loader `requireAccount`: the guarded-page example), `forbidden/` (where `requireRole` sends
 a wrong role).
 
@@ -62,7 +61,7 @@ a wrong role).
 
 <!-- @server:auth-start -->
 
-`use-sign-out.ts` (`useSignOut`: the one sign-out action).
+`use-logout.ts` (`useLogout`: the one logout action).
 
 <!-- @server:auth-end -->
 
@@ -92,7 +91,7 @@ a wrong role).
 
 <!-- @server:auth-start -->
 
-`components/auth-card/`, `utils/next-path.ts` (`safeNextPath`), `utils/is-user.ts` (`isUser`),
+`utils/next-path.ts` (`safeNextPath`), `utils/is-user.ts` (`isUser`),
 `utils/initials.ts` (`initials`).
 
 <!-- @server:auth-end -->
@@ -130,7 +129,8 @@ a wrong role).
 | State shared across pages (client-only)       | `store/<name>.slice.ts`; its side effect in `store/listeners.ts`   |
 | A route                                       | `pages/<name>/<name>.routes.tsx`, composed in `app/routes.tsx`     |
 | A primitive (button, input, dialog)           | `shared/components/<name>/<name>.tsx` + `<name>.scss` beside it    |
-| An app-wide component (a menu, the header)    | `layout/app-<name>/app-<name>.tsx` + `app-<name>.scss` beside it   |
+| A header control, the header, the side nav    | `layout/app-<name>/`; `AppHeader`, `AppSideNav` compose it         |
+| A footer                                      | `layout/app-footer/` by need, after `main` in `AppMainLayout`      |
 | A pattern (`Page`, `EmptyState`, …)           | `shared/components/`                                               |
 | A form control or field binding               | `shared/components/form/`                                          |
 | A library facade                              | `services/<name>.ts`                                               |
@@ -332,19 +332,12 @@ and the `postApi` hooks are the example's own names, which exist once the endpoi
 5. **No scaffolder.** Never run a generator inside this package. A new primitive is a file in <!-- @noserver -->
     `shared/components/` with its sibling `.scss`.
 
-**The shell.** The template renders no header, navigation or footer: `AppMainLayout` is the skip
-link and the page's one `main`. A product's chrome is a component in `layout/` (this
-template's home for app-wide components) that `AppMainLayout` renders between the skip link and
-`main`. The nav table lives in `app/nav.ts` and `layout/` never imports `app/`, so
-`app/routes.tsx` passes it in: give `AppMainLayout` a prop, such as `nav`, for the chrome to read.
-`AppUserMenu` is ready to place there (it carries the theme items); `AppThemeMenu` is a fragment
-of menu items for a menu the product writes, and throws outside one.
-
-<!-- @server:auth-start -->
-
-With the server's auth, the account control is `AppAccountMenu`.
-
-<!-- @server:auth-end -->
+**The shell.** `AppMainLayout` renders the frame of the directory's type (ADR 0022): the skip
+link, `AppHeader` (the display name as the home link, theme tokens only; the Main navigation for
+types other than app and admin, which get `AppSideNav` beside `main`; on a phone a sheet), the one
+`main`. The header's control is `AppUserMenu` with the server's auth, the standalone
+`AppThemeMenu` without. `app/routes.tsx` passes `NAV` in. The first frontend task's `shell` line
+restyles or replaces this frame, and `tests/e2e/shell.spec.ts` changes with it.
 
 The features in use, so a new page does not reinvent them: `useId` for label and error ids,
 React 19's `<title>` in a page, lazy route modules, error boundaries, RTK Query's generated hooks, <!-- @server -->
@@ -392,7 +385,7 @@ and the three `shared/hooks/`. Not used, on purpose: `useTransition`, `useDeferr
 
 ### Forms
 
-React Hook Form (behind `useSchemaForm`) and the mutation hook; `SignInForm` is the pattern.
+React Hook Form (behind `useSchemaForm`) and the mutation hook; `LoginForm` is the pattern.
 
 - The schema is in `<noun>.form.ts` and extends the generated request schema
   (`extend(zPostApiAuthLoginBody, { … })`); limits are never copied. A field whose message is ours
@@ -437,44 +430,44 @@ the zone; `formatDate` and `formatDateTime` format in it. A form holds an instan
 The API sets its tokens as HttpOnly cookies on the page's own origin; the page never reads one.
 
 - **Refresh.** `core/config/api-client.ts` wraps `fetch`: a 401 from the page's own origin, on any
-  endpoint except sign-in, sign-up, the OTP calls and the refresh itself, becomes one
+  endpoint except login, signup, the OTP calls and the refresh itself, becomes one
   `POST /api/auth/refresh` and one retry. Concurrent 401s share the one refresh (the API rotates
   the refresh token, so a second would be a replay). When the refresh fails the original 401 is
-  returned and the guards send the visitor to sign-in.
+  returned and the guards send the visitor to login.
 - **The session hint.** The refresh only runs for a browser that signed in. The cookies are
   unreadable, so `core/auth/session-hint.ts` keeps a `localStorage` flag; without it every
   visitor's session probe would spend one of the API's per-address refresh attempts.
-  - It never holds a token or user data (the value is `1`); set after sign-in or sign-up,
-    cleared on sign-out.
-  - A missing hint with valid cookies (storage blocked) shows the signed-out view until sign-in.
+  - It never holds a token or user data (the value is `1`); set after login or signup, cleared
+    on logout.
+  - A missing hint with valid cookies (storage blocked) shows the signed-out view until login.
   - A stale hint costs one refresh: a 400, 401 or 403 from `POST /api/auth/refresh` clears it (the
     servers answer 400 `refresh token missing` once the browser dropped the expired cookie). A 429,
     a 5xx or a network error does not, because they say nothing about the cookie.
 - **The session is the `getMe` cache entry.** There is no auth slice (a second source of truth).
   `getMe` resolves a visitor's 401 to `null`; any other failure stays an `ApiError`. The root route
-  has no loader: the layout renders at once and a guard's `initiate()` or the account menu's
+  has no loader: the layout renders at once and a guard's `initiate()` or the user menu's
   `useGetMeQuery` is the session read. RTK Query deduplicates them for the same key, so a visitor
   costs one `/api/user/me`.
 - **Guards.** `core/auth/guards.ts`: `readSession(store)` returns the `User` or `null`, failing
   closed (logged, except the 401); `requireAccount(store, returnTo?)` throws a redirect to
-  `/sign-in?next=…`; `requireRole(store, 'admin', returnTo?)` also sends another role to `/forbidden`; `redirectIfSignedIn(store)` sends an account home. A loader calls
+  `/login?next=…`; `requireRole(store, 'admin', returnTo?)` also sends another role to `/forbidden`; `redirectIfSignedIn(store)` sends an account home. A loader calls
   them: `loader: ({ request }) => requireAccount(store, returnToOf(request))`. The role is the
   API's answer, never a claim in a token; a guard only keeps a visitor off a screen, the API checks
   every call. A guarded page's `noindex` tag is client-rendered; the loader's guard is the
   protection.
-- **Sign-in and sign-up.** `login` and `signup` resolve to the user only (the tokens never enter
+- **Login and signup.** `login` and `signup` resolve to the user only (the tokens never enter
   the store). Inside their `queryFn`, before returning, they set the hint and write the account
-  into the `getMe` cache, so the account menu flips without a request and the next loader finds the
+  into the `getMe` cache, so the user menu flips without a request and the next loader finds the
   account. The form (`next` is a prop, not a schema field) navigates to `safeNextPath(next)` after the await: a path on this site, else
   `/` (it compares the decoded, lowercased path with the auth screens).
-- **Sign-out.** `logout`'s `queryFn` calls the API, logs a failure, clears the hint whatever the
-  API said and resolves `{ revoked: boolean }`. `useSignOut` (`store/use-sign-out.ts`) is the one
-  action the profile page's `SignOutButton` and the account menu's item both run: it toasts a
-  warning after the await when the API could not revoke, then dispatches `api.util.resetApiState()`
-  and navigates to `/sign-in`.
-- **The account menu** is `AppAccountMenu`, placed by the product. It has three states: a skeleton
-  while `getMe` loads, a "Sign in" link and the theme menu for a visitor, the avatar menu (email,
-  theme, "Sign out") for an account. The email is in the menu, never header text.
+- **Logout.** `logout`'s `queryFn` calls the API, logs a failure, clears the hint whatever the
+  API said and resolves `{ revoked: boolean }`. `useLogout` (`store/use-logout.ts`) is the one
+  action the profile page's `LogoutButton` and the user menu's item both run: it toasts a warning
+  after the await when the API could not revoke, then dispatches `api.util.resetApiState()` and
+  navigates to `/login`.
+- **The user menu** (`AppUserMenu`): a skeleton while `getMe` loads; Login, Signup and the theme
+  group for a visitor; for an account the email (never header text), Settings only when given
+  `settingsTo` (the template passes none), the theme group and Logout.
 - **Staff pages.** Put them under a pathless route whose loader calls
   `requireRole(store, 'admin', returnToOf(request))`, and give every staff loader the same call.
   No staff page ships.
@@ -525,12 +518,10 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   from the theme slice by `AppProviders`). No scaffolder.
 - **Patterns** in `shared/components/`: `Page`, `PageHeader`, `Section`, `EmptyState`,
   `ErrorState` (with retry), `ListSkeleton`, `CardSkeleton`, `FormActions` (sticky on phones),
-  `ConfirmDialog`; `AuthCard` with auth. `Page` is the container: `main` has no width and no
+  `ConfirmDialog`. `Page` is the container: `main` has no width and no
   padding, so every route that renders in it (a page, the 404, the group's loading and error) is
   wrapped in `Page`, which carries the width, the gutters and the vertical padding (tighter under
-  compact density); a full-bleed screen is a route that renders without it. `AppUserMenu` in
-  `layout/` is the control the product places in its header; `AppThemeMenu` is its theme items.
-  Use a pattern before writing a layout by hand. A page never adds a landmark set; it sets its
+  compact density); a full-bleed screen is a route that renders without it. Use a pattern before writing a layout by hand. A page never adds a landmark set; it sets its
   title with a `<title>` element.
 - **Forms** use `shared/components/form/`. **Status** is a `Badge` by meaning
   (`success`, `warning`, `destructive`, `muted`, `info`) with words or an icon, never colour alone.
@@ -538,8 +529,8 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
 
 ## Errors
 
-- Every route has a loading and an error state, its own or its group's: `layout/app-main-loading` and
-  `layout/app-main-error` for the main group, `layout/app-auth-loading` and `layout/app-auth-error` for the auth screens,
+- Every route has a loading and an error state, its own or its group's: `app-main-loading` and
+  `app-main-error` in `layout/app-main-layout/`, `auth-loading` and `auth-error` in `pages/auth/`,
   `app/root-error/root-error.tsx` for what no group caught. A group is a pathless route inside the group's
   layout, so its boundary renders inside `main`, in a `Page`. Every data section has a skeleton that matches
   its layout. Messages are user-safe: no stack trace, query text, internal URL or secret. A
@@ -561,7 +552,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   | `code` (status)                  | Default copy                                                 |
   | -------------------------------- | ------------------------------------------------------------ |
   | `validation_failed` (400)        | Check the form and try again. (per field with details)       |
-  | `unauthenticated` (401)          | Your session has expired. Sign in again.                     |
+  | `unauthenticated` (401)          | Your session has expired. Login again.                       |
   | `forbidden` (403)                | You don't have access to this.                               |
   | `not_found` (404)                | We couldn't find that.                                       |
   | `conflict` (409)                 | That conflicts with something that already exists.           |
@@ -572,7 +563,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   | `upstream_unavailable` (502-504) | The service is unavailable right now. Try again in a moment. |
   | no response (`network`)          | Can't reach the server. Check your connection and try again. |
 
-  A page overrides entries with its own words (`SIGN_IN_COPY` maps 401 to "Email or password is
+  A page overrides entries with its own words (`LOGIN_COPY` maps 401 to "Email or password is
   wrong.": the API cannot tell the two apart).
 
 - A handler toasts `error.message` or calls `reportFailure`; a hook reader shows `ErrorState`.
@@ -582,7 +573,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
 
 - Unit tests run with `bun run test` (Vitest, jsdom, React Testing Library): co-located
   `src/**/*.test.ts(x)`. `tests/unit/` holds the tooling checks:
-  `eslint-boundaries` (import rules), `folders` (the `models/` file names, a component of several files in a folder, one `components` folder), `styles-tree` (the stylesheet owner, import-last, layer and `app-`
+  `eslint-boundaries` (import rules), `folders` (the `models/` file names, a component of several files in a folder, one `components` folder, the auth group in `pages/auth/`), `styles-tree` (the stylesheet owner, import-last, layer and `app-`
   prefix scans, no `style` attribute, with seeded temporary trees), `density` (compiled sizes), `main-imports` (the validation facade first); `validation.test.ts` pins no
   `new Function` under the CSP, `playwright-config` (blank `E2E_BASE_URL`), `screen-routes`
   (`capturedRoutes`), and with a database `e2e-database-url`. Co-located checks of the glue include
@@ -625,15 +616,16 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   one is tagged `{ tag: '@phone' }` or `{ tag: '@desktop' }` and the other project's `grepInvert`
   leaves it out, so nothing skips at run time. `retries: 0`, a trace is kept on failure: a test
   that passes only on a retry is a failure.
-- **Specs.** `shell.spec.ts`: skip link, one `main`, no overflow, the 404 inside `main`, 44 px
+- **Specs.** `shell.spec.ts`: skip link, one `main`, the banner's home link and control, the Main
+  navigation by type, the phone sheet, no overflow, the 404 inside `main`, 44 px
   targets (phone), 36 and 32 px densities and the page container's compact padding (desktop), the
   theme script's CSP; a `--density compact` build must pass its phone tests. `smoke.spec.ts`: the
   index route is one `h1` and passes axe, and `GET /api/health` answers 200 through the page's <!-- @server -->
-  origin. `auth.spec.ts` (with auth): sign-up, sign-out (the profile page's button), sign-in, a <!-- @server -->
-  index route is one `h1` and passes axe. `auth.spec.ts` (with auth): sign-up, sign-out (the profile page's button), sign-in, a <!-- @noserver -->
+  origin. `auth.spec.ts` (with auth): signup, logout (the profile page's button), login, the user menu, a <!-- @server -->
+  index route is one `h1` and passes axe. `auth.spec.ts` (with auth): signup, logout (the profile page's button), login, the user menu, a <!-- @noserver -->
   wrong password, a taken email on its field, the guarded redirect; `expectSignedIn` reads the
   email on `/profile`.
-  `screens.spec.ts` captures every `NAV` route (with auth also sign-in and sign-up) in phone and
+  `screens.spec.ts` captures every `NAV` route (with auth also login and signup) in phone and
   desktop, light and dark, to `test-results/screens/<route>-<viewport>-<theme>.png` (QA reads them),
   and checks each: no axe violation of WCAG A and AA (in dark this is the contrast measurement), no
   horizontal scroll, one `h1`; a failure names the route, theme and project (`screenProblems` in
@@ -649,7 +641,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   `account.databaseUrl`, the browser-test database (refused unless its name ends in `_e2e`), and
   never reads a connection string from the environment. With `E2E_BASE_URL` set the entries with a
   `setup` are left out, so a setup never reaches a development or production database. After a
-  `setup` the spec signs out and in again through the form (the role is a claim in the session's
+  `setup` the spec logs out and in again through the form (the role is a claim in the session's
   token). Each signed-in test sets its own timeout; no `storageState` setup project. Without a
   database a setup receives no `databaseUrl`.
 
@@ -721,7 +713,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   nginx's own 400, and `/api/` is proxied with `X-Forwarded-For` while the server's own headers <!-- @server -->
   pass through untouched. Keep three rules when editing: no `add_header` at server level (a <!-- @server -->
   nginx's own 400. Keep three rules when editing: no `add_header` at server level (a <!-- @noserver -->
-  location with its own drops the inherited ones), no dollar sign in a comment (`envsubst`
+  location with its own drops the inherited ones), no dollar character in a comment (`envsubst`
   rewrites it), and no environment variable named like an nginx variable (`host`, `uri`).
 <!-- @server-start -->
 - **Compose fragment** (`compose.yaml`), per mode. `single`: `build: { context, target: dist }`

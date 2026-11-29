@@ -160,8 +160,8 @@ describe('the 401 refresh', () => {
   })
 
   it.each([
-    ['sign-in', () => postApiAuthLogin({ body: { email: 'a@b.co', password: 'password1' } })],
-    ['sign-up', () => postApiAuthSignup({ body: { email: 'a@b.co', password: 'password1' } })],
+    ['login', () => postApiAuthLogin({ body: { email: 'a@b.co', password: 'password1' } })],
+    ['signup', () => postApiAuthSignup({ body: { email: 'a@b.co', password: 'password1' } })],
     ['the refresh itself', () => postApiAuthRefresh({ body: {} })],
     [
       'an OTP request',
@@ -181,7 +181,7 @@ describe('the 401 refresh', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('refreshes for sign-out, which needs a live session to revoke', async () => {
+  it('refreshes for logout, which needs a live session to revoke', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(unauthorized())

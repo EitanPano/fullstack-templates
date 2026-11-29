@@ -10,7 +10,7 @@ import type { FieldProps } from './text-field'
 import { useField } from './use-field'
 
 // A password box with a show/hide toggle. `autoComplete` is the caller's: `current-password` to
-// sign in, `new-password` to choose one, so password managers do the right thing.
+// log in, `new-password` to choose one, so password managers do the right thing.
 export function PasswordField({
   name,
   label,

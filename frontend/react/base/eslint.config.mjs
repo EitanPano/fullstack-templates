@@ -96,7 +96,7 @@ const policies = [
       'store/ imports core/theme and core/config only: the auth wiring (core/auth) sits above the store',
   },
   {
-    // Sign-out tells the person when the server session may live on: the toast facade is the one
+    // Logout tells the person when the server session may live on: the toast facade is the one
     // part of shared/ the store reaches.
     from: { element: { type: 'store' } },
     allow: {
@@ -456,12 +456,6 @@ export default defineConfig([
     // A loader redirects by throwing React Router's `redirect()` response, which is its contract.
     files: ['src/core/auth/guards.ts'],
     rules: { '@typescript-eslint/only-throw-error': 'off' },
-  },
-  {
-    // The generator keeps one of the two returns (the account menu or the theme menu alone), so in
-    // place the second is unreachable on purpose.
-    files: ['src/layout/app-account-slot.tsx'],
-    rules: { 'no-unreachable': 'off' },
   },
   {
     // This test drives the generated SDK itself: it asserts what the client's fetch wrapper does

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { describe, expect, it } from 'vitest'
@@ -12,6 +12,7 @@ import {
 import { createStore } from '@/store'
 import { selectTheme, themeRestored } from '@/store/theme.slice'
 
+// The items form, inside a menu another control owns (the user menu).
 function setup() {
   const store = createStore()
   store.dispatch(themeRestored('light'))
@@ -28,13 +29,25 @@ function setup() {
   return store
 }
 
+// The standalone form: the header's own Theme button.
+function setupStandalone() {
+  const store = createStore()
+  store.dispatch(themeRestored('system'))
+  render(
+    <Provider store={store}>
+      <AppThemeMenu standalone />
+    </Provider>,
+  )
+  return store
+}
+
 describe('ThemeMenu', () => {
-  it('lists Light, Dark and System with the stored choice checked', async () => {
+  it('lists Light, Dark and System in a group labelled Theme, the stored choice checked', async () => {
     setup()
     await userEvent.click(screen.getByRole('button', { name: 'Open' }))
 
-    expect(await screen.findByText('Theme')).toBeInTheDocument()
-    expect(screen.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
+    const group = await screen.findByRole('group', { name: 'Theme' })
+    expect(within(group).getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
       'Light',
       'Dark',
       'System',
@@ -50,5 +63,23 @@ describe('ThemeMenu', () => {
 
     expect(selectTheme(store.getState())).toBe('dark')
     expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('renders standalone as a button named Theme that opens the same group', async () => {
+    setupStandalone()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }))
+
+    expect(await screen.findByRole('group', { name: 'Theme' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'System' })).toBeChecked()
+  })
+
+  it('changes the theme from the standalone menu', async () => {
+    const store = setupStandalone()
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }))
+
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Light' }))
+
+    expect(selectTheme(store.getState())).toBe('light')
   })
 })

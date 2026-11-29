@@ -78,18 +78,18 @@ describe('returnToOf', () => {
 })
 
 describe('requireAccount', () => {
-  it('sends a visitor to sign-in with the way back', async () => {
+  it('sends a visitor to login with the way back', async () => {
     stubApi(visitor)
 
     expect(await redirectOf(requireAccount(createStore(), '/profile'))).toBe(
-      '/sign-in?next=%2Fprofile',
+      '/login?next=%2Fprofile',
     )
   })
 
-  it('sends a visitor to plain sign-in when there is no way back', async () => {
+  it('sends a visitor to plain login when there is no way back', async () => {
     stubApi(visitor)
 
-    expect(await redirectOf(requireAccount(createStore()))).toBe('/sign-in')
+    expect(await redirectOf(requireAccount(createStore()))).toBe('/login')
   })
 
   it('returns the account', async () => {
@@ -112,11 +112,11 @@ describe('requireRole', () => {
     expect(await requireRole(createStore(), 'admin')).toMatchObject({ role: 'admin' })
   })
 
-  it('sends a visitor to sign-in', async () => {
+  it('sends a visitor to login', async () => {
     stubApi(visitor)
 
     expect(await redirectOf(requireRole(createStore(), 'admin', '/admin'))).toBe(
-      '/sign-in?next=%2Fadmin',
+      '/login?next=%2Fadmin',
     )
   })
 })

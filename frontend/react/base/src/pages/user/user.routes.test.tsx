@@ -20,7 +20,7 @@ describe('the user routes', () => {
 
     renderRoutes({ initialEntries: ['/profile'] })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login' })).toBeVisible()
     await new Promise((resolve) => setTimeout(resolve, 100))
     const session = fetchMock.mock.calls.filter(
       ([request]) => new URL(request.url).pathname === '/api/user/me',
@@ -28,16 +28,16 @@ describe('the user routes', () => {
     expect(session).toHaveLength(1)
   })
 
-  it('sends a visitor from /profile to sign-in with the way back', async () => {
+  it('sends a visitor from /profile to login with the way back', async () => {
     stubApi({ 'GET /api/user/me': () => envelope('unauthenticated', 401) })
 
     const { router } = renderRoutes({ initialEntries: ['/profile'] })
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/sign-in')
+      expect(router.state.location.pathname).toBe('/login')
     })
     expect(router.state.location.search).toBe('?next=%2Fprofile')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login' })).toBeInTheDocument()
   })
 
   it('shows an account its profile, with the email and the role', async () => {
@@ -49,7 +49,7 @@ describe('the user routes', () => {
     expect(await within(main).findByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
     expect(await within(main).findByText(USER.email)).toBeVisible()
     expect(within(main).getByText('user')).toBeVisible()
-    // The loaders and the account menu share one cache entry.
+    // The loaders and the user menu share one cache entry.
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -61,7 +61,7 @@ describe('the user routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Access denied' })).toBeVisible()
     expect(within(screen.getByRole('main')).getByText('Access denied')).toBeVisible()
   })
-  it('signs out from /profile and lands on the sign-in screen, not the home page', async () => {
+  it('logs out from /profile and lands on the login screen, not the home page', async () => {
     setSessionHint()
     const user = userEvent.setup()
     // The API forgets the session when it is revoked, as the real one does.
@@ -75,13 +75,13 @@ describe('the user routes', () => {
     })
 
     const { router } = renderRoutes({ initialEntries: ['/profile'] })
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: 'Logout' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
-    expect(router.state.location.pathname).toBe('/sign-in')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/login')
     expect(hasSessionHint()).toBe(false)
   })
-  it('sends a visitor to sign-in and back to /profile after signing in', async () => {
+  it('sends a visitor to login and back to /profile after logging in', async () => {
     const user = userEvent.setup()
     let signedIn = false
     stubApi({
@@ -93,11 +93,11 @@ describe('the user routes', () => {
     })
 
     const { router } = renderRoutes({ initialEntries: ['/profile'] })
-    await screen.findByRole('heading', { level: 1, name: 'Sign in' })
+    await screen.findByRole('heading', { level: 1, name: 'Login' })
     expect(router.state.location.search).toBe('?next=%2Fprofile')
     await user.type(screen.getByLabelText('Email'), USER.email)
     await user.type(screen.getByLabelText('Password'), 'correct horse')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await user.click(screen.getByRole('button', { name: 'Login' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/profile')
