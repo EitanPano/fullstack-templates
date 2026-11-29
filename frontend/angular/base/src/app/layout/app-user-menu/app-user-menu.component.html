@@ -1,0 +1,13 @@
+@if (auth.user(); as user) {
+  <app-dropdown-menu
+    [label]="'auth.menu.labelSignedIn' | t: { initials: initials() }"
+    [heading]="user.email"
+    [groups]="groups()"
+  >
+    <span class="user-menu__initials">{{ initials() }}</span>
+  </app-dropdown-menu>
+} @else {
+  <app-dropdown-menu [label]="'auth.menu.label' | t" [groups]="groups()">
+    <app-icon name="user" />
+  </app-dropdown-menu>
+}

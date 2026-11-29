@@ -1,6 +1,21 @@
 @use '../setup/breakpoints';
 
 @layer basics {
+  // The sheet's pane and backdrop (`SheetComponent`), built by the CDK like the modal's: the full
+  // viewport height at the inline-start edge, the content's own surface inside.
+  .sheet__backdrop {
+    background: var(--backdrop);
+  }
+
+  .sheet__panel {
+    block-size: 100dvh;
+    inline-size: min(20rem, 85vw);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-2);
+    overflow-y: auto;
+  }
+
   // The modal's pane and backdrop. The CDK builds both outside every component view, so they have
   // no owning sheet; `ModalService` puts these classes on them.
   .modal__backdrop {

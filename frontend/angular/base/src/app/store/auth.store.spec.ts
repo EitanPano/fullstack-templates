@@ -381,7 +381,7 @@ describe('AuthStore', () => {
       http.verify()
     })
 
-    it('clears the account profile when the session ends (sign-out and refused refresh)', async () => {
+    it('clears the account profile when the session ends (logout and refused refresh)', async () => {
       TestBed.resetTestingModule()
       TestBed.configureTestingModule({
         providers: [

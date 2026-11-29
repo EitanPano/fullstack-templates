@@ -13,7 +13,7 @@ import { AuthStore } from '@app/store/auth.store'
 import { toLogin } from './auth.guard'
 
 // A route limited to some roles: `{ canMatch: [roleGuard], data: { roles: ['admin'] } }`. A visitor
-// goes to sign-in with `next`; an account with another role goes to /forbidden. A route with no
+// goes to login with `next`; an account with another role goes to /forbidden. A route with no
 // `data.roles` is open to any account. The API enforces the role again on its own routes.
 export const roleGuard: CanMatchFn = (route: Route, segments: UrlSegment[]) => {
   const auth = inject(AuthStore)

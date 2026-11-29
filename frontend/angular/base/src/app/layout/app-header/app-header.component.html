@@ -1,0 +1,37 @@
+<header class="header">
+  <span class="header__open">
+    <app-button
+      variant="ghost"
+      size="icon"
+      [ariaLabel]="'nav.open' | t"
+      [ariaExpanded]="navOpen()"
+      (click)="navOpen.set(true)"
+    >
+      <app-icon name="menu" />
+    </app-button>
+  </span>
+  <a class="header__brand" routerLink="/">{{ name }}</a>
+  <!-- @nosidenav-start -->
+  <nav class="header__nav" [attr.aria-label]="'nav.main' | t">
+    <app-menu [entries]="entries()" />
+  </nav>
+  <!-- @nosidenav-end -->
+  <div class="header__controls">
+    <app-install-button /> <!-- @pwa -->
+    <app-user-menu /> <!-- @server:auth -->
+    <app-theme-menu /> <!-- @noserver:auth -->
+    <!-- @i18n-start -->
+    @if (inlineLanguage) {
+      <app-language-menu />
+    }
+    <!-- @i18n-end -->
+  </div>
+</header>
+
+<app-sheet [label]="'nav.sheet' | t" [(open)]="navOpen">
+  <ng-template>
+    <nav class="header__sheet" [attr.aria-label]="'nav.main' | t">
+      <app-menu [entries]="entries()" [vertical]="true" (navigated)="navOpen.set(false)" />
+    </nav>
+  </ng-template>
+</app-sheet>

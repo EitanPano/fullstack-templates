@@ -3,7 +3,6 @@ import { ReactiveFormsModule } from '@angular/forms'
 import { Router, RouterLink } from '@angular/router'
 
 import { injectFormSubmit } from '@app/core/providers/form-submit'
-import { AuthCardComponent } from '@app/shared/components/auth-card/auth-card.component'
 import { FormActionsComponent } from '@app/shared/components/form/form-actions/form-actions.component'
 import { FormFieldComponent } from '@app/shared/components/form/form-field/form-field.component'
 import { InputComponent } from '@app/shared/components/form/input/input.component'
@@ -12,6 +11,7 @@ import { TranslatePipe } from '@app/shared/pipes/translate.pipe'
 import { safeNextPath } from '@app/shared/utils/next-path'
 import { AuthStore } from '@app/store/auth.store'
 
+import { AuthCardComponent } from '../auth-card/auth-card.component'
 import { signupForm } from '../auth.form'
 
 // The signup screen: creates the account, which signs it in, and sends it to `next` or home.

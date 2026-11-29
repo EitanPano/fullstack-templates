@@ -91,7 +91,7 @@ describe('UserStore', () => {
   })
 
   describe('account scope', () => {
-    it('clears the profile when nobody is signed in any more (sign-out, refused refresh)', async () => {
+    it('clears the profile when nobody is signed in any more (logout, refused refresh)', async () => {
       service.me.mockResolvedValue(USER)
       const store = TestBed.inject(UserStore)
       await store.load()
@@ -113,7 +113,7 @@ describe('UserStore', () => {
       expect(store.failed('load')).toBe(true)
     })
 
-    it('drops an answer that arrives after sign-out', async () => {
+    it('drops an answer that arrives after logout', async () => {
       let answer: (user: PublicUser) => void = () => undefined
       service.me.mockReturnValue(new Promise<PublicUser>((resolve) => (answer = resolve)))
       const store = TestBed.inject(UserStore)
@@ -125,7 +125,7 @@ describe('UserStore', () => {
       expect(store.profile()).toBeNull()
     })
 
-    it('drops a save that arrives after sign-out', async () => {
+    it('drops a save that arrives after logout', async () => {
       let answer: (user: PublicUser) => void = () => undefined
       service.update.mockReturnValue(new Promise<PublicUser>((resolve) => (answer = resolve)))
       const store = TestBed.inject(UserStore)

@@ -1,0 +1,65 @@
+@use 'setup/breakpoints';
+@use 'setup/functions';
+@use 'setup/mixins';
+
+:host {
+  display: block;
+}
+
+// One row: the phone's navigation button, the brand, the navigation (site, platform), and the
+// controls pushed to the end. Theme tokens only; the first frontend task restyles it.
+.header {
+  display: flex;
+  align-items: center;
+  gap: functions.space(2);
+  min-block-size: 3.5rem;
+  padding-inline: functions.space(4);
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+}
+
+// The button exists below md only: from md the navigation is on screen.
+.header__open {
+  display: contents;
+
+  @include breakpoints.up(md) {
+    display: none;
+  }
+}
+
+// A long display name is clipped rather than pushing the controls off a phone screen.
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-inline: functions.space(1);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+
+  @include mixins.touch-target;
+}
+
+// Hidden on a phone (display: none leaves the accessibility tree); the sheet holds the same menu.
+.header__nav {
+  display: none;
+
+  @include breakpoints.up(md) {
+    display: block;
+  }
+}
+
+.header__controls {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: functions.space(1);
+  margin-inline-start: auto;
+}
+
+.header__sheet {
+  padding: functions.space(3);
+}
