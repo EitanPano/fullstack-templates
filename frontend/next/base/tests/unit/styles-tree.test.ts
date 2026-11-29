@@ -210,6 +210,16 @@ describe('the styles tree', () => {
     expect(sheets(REAL_SRC).length).toBeGreaterThan(10)
   })
 
+  // WCAG 2.4.11: a header pinned over the page can cover the focused element; the frame's header
+  // scrolls with the page, as in the other templates.
+  it('pins no frame region over the page', () => {
+    const pinned = sheets(REAL_SRC)
+      .filter((sheet) => sheet.name.startsWith('layout/'))
+      .filter((sheet) => /position:\s*(sticky|fixed)/.test(sheet.text))
+      .map((sheet) => sheet.name)
+    expect(pinned).toEqual([])
+  })
+
   it('keeps only the global tree in src/styles/', () => {
     expect(stylesEntries(REAL_SRC)).toEqual(STYLES_ENTRIES)
   })

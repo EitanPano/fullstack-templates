@@ -132,7 +132,8 @@ test(
     await sheet.locator(`a[href="${FIRST_ENTRY}"]`).click()
 
     await expect(sheet).toBeHidden()
-    expect(new URL(page.url()).pathname).toBe(FIRST_ENTRY)
+    // The sheet closes on the choice; the router's navigation lands a moment later.
+    await expect.poll(() => new URL(page.url()).pathname).toBe(FIRST_ENTRY)
   },
 )
 

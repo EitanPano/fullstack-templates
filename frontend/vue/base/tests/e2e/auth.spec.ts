@@ -49,6 +49,22 @@ test('login, see the profile, logout', async ({ page }) => {
   await logoutThroughUi(page, email)
 })
 
+// The header's user menu once signed in: its name carries the initials, it lists the email, and its
+// Logout ends the session.
+test('the user menu names the account and logs it out', async ({ page }) => {
+  const email = await signupThroughUi(page, 'menu')
+  await page.goto('/')
+  const banner = page.getByRole('banner')
+  await banner.getByRole('button', { name: /^Account menu, / }).click()
+  await expect(page.getByRole('menu').getByText(email)).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Logout' }).click()
+
+  await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
+  await expect(banner.getByRole('button', { name: 'Account menu', exact: true })).toBeVisible()
+  await page.goto('/profile')
+  await expect(page).toHaveURL(/\/auth\/login\?next=(%2F|\/)profile$/, { timeout: 15_000 })
+})
+
 test('a wrong password shows our copy and signs nobody in', async ({ page }) => {
   // An unknown email and a wrong password are the same 401 by design, so no account is needed.
   await page.goto('/auth/login')

@@ -3,7 +3,7 @@
 // stored, applied and checked. The choice and its storage are services/theme.ts.
 // It does not belong: the markup (theme-menu.astro) or the logic (services/theme.ts).
 import type { ThemeChoice } from '../../../models/theme/type'
-import { applyTheme, readTheme, toTheme, writeTheme } from '../../../services/theme'
+import { applyTheme, pageStorage, readTheme, toTheme, writeTheme } from '../../../services/theme'
 
 // Wires every `[data-theme-menu]` under `root`; returns the menus it wired.
 export function initThemeMenu(root: ParentNode = document): HTMLElement[] {
@@ -12,7 +12,7 @@ export function initThemeMenu(root: ParentNode = document): HTMLElement[] {
   for (const menu of menus) wire(menu, dark)
   // A system choice follows the OS while the page is open.
   dark.addEventListener('change', () => {
-    if (readTheme(localStorage) === 'system') {
+    if (readTheme(pageStorage()) === 'system') {
       applyTheme(document.documentElement, 'system', dark.matches)
     }
   })
@@ -49,7 +49,7 @@ function wire(menu: HTMLElement, dark: MediaQueryList) {
       items.findIndex((item) => item.getAttribute('aria-checked') === 'true'),
     )
 
-  render(readTheme(localStorage))
+  render(readTheme(pageStorage()))
   button.addEventListener('click', () => {
     if (list.hidden) open(checked())
     else close(false)
@@ -63,7 +63,7 @@ function wire(menu: HTMLElement, dark: MediaQueryList) {
   items.forEach((item, index) => {
     item.addEventListener('click', () => {
       const choice = toTheme(item.dataset.themeChoice) ?? 'system'
-      writeTheme(localStorage, choice)
+      writeTheme(pageStorage(), choice)
       applyTheme(document.documentElement, choice, dark.matches)
       render(choice)
       close(true)

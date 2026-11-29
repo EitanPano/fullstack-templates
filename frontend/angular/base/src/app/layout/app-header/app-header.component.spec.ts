@@ -36,8 +36,10 @@ async function render() {
   const banner = element.querySelector('header')
   if (!banner) throw new Error('no header')
   const controls = () =>
-    Array.from(banner.querySelectorAll('.header__controls button')).map((button) =>
-      button.getAttribute('aria-label'),
+    // The phone's Open navigation sits with the controls but opens the nav, not a control's menu.
+    Array.from(banner.querySelectorAll('.header__controls button'))
+      .filter((button) => !button.closest('.header__open'))
+      .map((button) => button.getAttribute('aria-label'),
     )
   return { fixture, banner, controls }
 }
@@ -53,6 +55,8 @@ describe('AppHeaderComponent', () => {
     expect(brand?.getAttribute('href')).toBe('/')
     expect(brand?.textContent.trim()).toBe(DISPLAY_NAME)
     expect(banner.querySelector('a')).toBe(brand)
+    // The brand comes first in the tab order too: Open navigation sits with the controls.
+    expect(banner.querySelector('a, button')).toBe(brand)
   })
 
   // @nosidenav-start

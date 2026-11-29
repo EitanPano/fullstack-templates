@@ -42,6 +42,27 @@ afterEach(() => {
 })
 
 describe('initThemeMenu', () => {
+  // Chrome throws a SecurityError on the `localStorage` getter itself when site data is blocked.
+  it('still wires the menu when storage is blocked, and applies a choice', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('blocked', 'SecurityError')
+      },
+    })
+    try {
+      const { menu, button, list, item } = mount()
+      expect(menu.dataset.choice).toBe('system')
+      button.click()
+      expect(list.hidden).toBe(false)
+      item('Dark').click()
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    } finally {
+      if (descriptor) Object.defineProperty(window, 'localStorage', descriptor)
+    }
+  })
+
   it('checks the stored choice and keeps the menu closed', () => {
     localStorage.setItem('theme', 'dark')
     const { menu, list, item } = mount()

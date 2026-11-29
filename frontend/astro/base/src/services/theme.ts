@@ -9,6 +9,16 @@ export function toTheme(value: unknown): ThemeChoice | null {
 }
 
 // The stored choice, else the brand's default, else system. Blocked storage reads as unset.
+// The page's storage, or a stand-in when the browser blocks site data: Chrome then throws on the
+// `localStorage` getter itself, before readTheme or writeTheme can catch anything.
+export function pageStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return window.localStorage
+  } catch {
+    return { getItem: () => null, setItem: () => undefined }
+  }
+}
+
 export function readTheme(
   storage: Pick<Storage, 'getItem'>,
   fallback: string = DEFAULT_THEME,

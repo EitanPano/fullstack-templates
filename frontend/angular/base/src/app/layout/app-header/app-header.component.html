@@ -1,15 +1,4 @@
 <header class="header">
-  <span class="header__open">
-    <app-button
-      variant="ghost"
-      size="icon"
-      [ariaLabel]="'nav.open' | t"
-      [ariaExpanded]="navOpen()"
-      (click)="navOpen.set(true)"
-    >
-      <app-icon name="menu" />
-    </app-button>
-  </span>
   <a class="header__brand" routerLink="/">{{ name }}</a>
   <!-- @nosidenav-start -->
   <nav class="header__nav" [attr.aria-label]="'nav.main' | t">
@@ -25,6 +14,17 @@
       <app-language-menu />
     }
     <!-- @i18n-end -->
+    <span class="header__open">
+      <app-button
+        variant="ghost"
+        size="icon"
+        [ariaLabel]="'nav.open' | t"
+        [ariaExpanded]="navOpen()"
+        (click)="navOpen.set(true)"
+      >
+        <app-icon name="menu" />
+      </app-button>
+    </span>
   </div>
 </header>
 

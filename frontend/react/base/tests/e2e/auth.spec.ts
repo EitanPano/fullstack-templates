@@ -57,8 +57,13 @@ test('the user menu leads a visitor to login and logs an account out', async ({ 
   const email = await signupThroughUi(page)
   await banner.getByRole('button', { name: /^Account menu, / }).click()
   await expect(page.getByRole('menu').getByText(email)).toBeVisible()
+  // The scan runs with the menu closed: an open Radix menu hides the rest of the page from
+  // assistive technology, which axe reports as aria-hidden-focus.
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
   await expectNoSeriousViolations(page)
 
+  await banner.getByRole('button', { name: /^Account menu, / }).click()
   await page.getByRole('menuitem', { name: 'Logout' }).click()
 
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 })
