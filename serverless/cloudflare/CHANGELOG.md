@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+- The Cloudflare build variable is `NODE_VERSION=26`.
+
 ## 3.1.0 — 2026-11-25
 
 ### Added

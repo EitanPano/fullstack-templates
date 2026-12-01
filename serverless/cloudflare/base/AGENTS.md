@@ -458,7 +458,7 @@ deployed Worker (no account): the first deployment is the proof.
    | Build command | `(cd __FRONTEND_PATH__ && bun install --frozen-lockfile && bun run build) && bun install --frozen-lockfile && bun run assemble` | <!-- @nofrontends -->
    | Build command | the same `(cd <path> && ... bun run build)` for each frontend (`__FRONTEND_PATH__` and the others), then `bun install --frozen-lockfile && bun run assemble` | <!-- @frontends -->
    | Deploy command | `bunx wrangler deploy --env production` |
-   | Build variables | `NODE_VERSION=24`, `BUN_VERSION` of 1.4 or later |
+   | Build variables | `NODE_VERSION=26`, `BUN_VERSION` of 1.4 or later |
 <!-- @frontend-end -->
 <!-- @nofrontend-start -->
    | Setting | Without a frontend |
@@ -466,7 +466,7 @@ deployed Worker (no account): the first deployment is the proof.
    | Root directory | the path of this package from the repository root (`__PACKAGE_DIR__`) |
    | Build command | `bun install --frozen-lockfile && bun run assemble` |
    | Deploy command | `bunx wrangler deploy --env production` |
-   | Build variables | `NODE_VERSION=24`, `BUN_VERSION` of 1.4 or later |
+   | Build variables | `NODE_VERSION=26`, `BUN_VERSION` of 1.4 or later |
 <!-- @nofrontend-end -->
 
 <!-- @sdk-start -->

@@ -803,7 +803,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && node scripts/e2e-stat
 - **No deploy mode.** A lone frontend writes no `docker-compose.yml`; it ships as its own image (the
   `serve` target below) or as `dist/` on a static host.
 <!-- @noserver-end -->
-- **`Dockerfile` targets.** `build` is `node:24-alpine` with the Bun binary copied in (the Angular
+- **`Dockerfile` targets.** `build` is `node:26-alpine` with the Bun binary copied in (the Angular
   CLI runs on Node; Bun installs and drives it): a frozen install and `bun run build`. `dist` is
 <!-- @server-start -->
   `FROM scratch` and holds only the built files at `/dist`: the server's image copies it

@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+- The `Dockerfile` build stage is `node:26-alpine`.
+
 ## 6.0.0 — 2026-11-29
 
 The frame by frontend type, the auth group in one folder, one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes ADR 0010 D1 and D2). `app-main-layout` renders the skip link, `app-header` (the display name linking home, the Main navigation on a site, a platform or any other directory, the controls), `app-side-nav` on an `app` or `admin` directory (the `sidenav` selection) and the one `main`. The header holds `app-user-menu` with the server's auth, else `app-theme-menu` and, with `i18n`, `app-language-menu`. Below `md` the navigation opens in a sheet from Open navigation. A project generated before keeps its tree; there is no migration tool.
