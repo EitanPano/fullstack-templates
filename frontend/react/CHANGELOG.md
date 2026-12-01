@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+
 ## 8.0.0 — 2026-11-29
 
 The shell by frontend type, the auth group in one folder and one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes ADR 0010 D1 and D2). A generated app opens with a frame: the skip link, a header (the display name as the home link, theme tokens only, no logo), the one `main`. At a directory of type `site`, `platform` or any other name (`frontend`) the header holds the Main navigation; at `app`, `app-<tool>` and `admin` a side nav beside `main` holds it (the `sidenav` selection). On a phone the navigation is hidden and the header's Open navigation button shows it in a sheet that closes when an entry is chosen. With the server's auth the header's control is the user menu; without it, a standalone Theme button. Still no footer and no example screen. A project generated from 7.x keeps its tree; there is no migration tool, the tables are the migration. Paths are under `src/`.

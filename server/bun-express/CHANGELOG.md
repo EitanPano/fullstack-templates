@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- The generator checks `node` 26 or later (the runtime stays Bun 1.4).
+
 ## 4.1.0 — 2026-11-25
 
 ### Added

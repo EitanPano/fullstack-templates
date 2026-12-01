@@ -2,12 +2,12 @@ schemaVersion: 1
 id: react
 kind: frontend
 name: React 19 SPA (Vite)
-version: 8.0.0
+version: 9.0.0
 summary: "Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree"
-runtime: { language: typescript, platform: node, minVersion: "24" }
+runtime: { language: typescript, platform: node, minVersion: "26" }
 tools:
   - { name: bun, min: "1.4" }
-  - { name: node, min: "24" }
+  - { name: node, min: "26" }
 placeholders: [PROJECT_NAME]
 dependencies: { manifest: package.json, adapter: npm }
 commands:

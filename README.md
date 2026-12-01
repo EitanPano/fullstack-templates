@@ -30,15 +30,15 @@ template finds the same shape.
 <!-- matrix:start -->
 | Template | Kind | Version | Flags | Capabilities | Summary |
 | --- | --- | --- | --- | --- | --- |
-| `bun-express` | server | 4.1.0 | auth | database | Layered Express 5 API on Bun: zod schemas, OpenAPI from them, auth, jobs and a bus |
+| `bun-express` | server | 5.0.0 | auth | database | Layered Express 5 API on Bun: zod schemas, OpenAPI from them, auth, jobs and a bus |
 | `python-fastapi` | server | 3.1.0 | auth | database | Layered FastAPI API on Python 3.14 and uv: pydantic models, OpenAPI from them, one error envelope |
-| `cloudflare` | serverless | 3.1.0 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
-| `angular` | frontend | 6.0.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
-| `astro` | frontend | 2.0.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
-| `next` | frontend | 6.0.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
-| `react` | frontend | 8.0.0 | — | — | Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
-| `vue` | frontend | 6.0.0 | i18n, pwa | — | Vite and Vue 3 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
-| `browser` | sdk | 1.0.0 | — | — | Embeddable browser SDK: units a host page mounts in place, by a call or by markup, or opens as a modal, each drawn in a sandboxed iframe from the API's origin with a stylesheet of its own; a kernel with an error boundary, a kill switch and consent; three outputs (npm ESM and CJS, a CDN loader, the frame) and size, API-report, tarball and screens gates |
+| `cloudflare` | serverless | 4.0.0 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
+| `angular` | frontend | 7.0.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
+| `astro` | frontend | 3.0.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
+| `next` | frontend | 7.0.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
+| `react` | frontend | 9.0.0 | — | — | Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
+| `vue` | frontend | 7.0.0 | i18n, pwa | — | Vite and Vue 3 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
+| `browser` | sdk | 2.0.0 | — | — | Embeddable browser SDK: units a host page mounts in place, by a call or by markup, or opens as a modal, each drawn in a sandboxed iframe from the API's origin with a stylesheet of its own; a kernel with an error boundary, a kill switch and consent; three outputs (npm ESM and CJS, a CDN loader, the frame) and size, API-report, tarball and screens gates |
 
 | Stack | Packages | Summary |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ cd ../my-app/sdk-widget && bun run check
 The generator copies each package's base, applies the flags, assembles the root
 `docker-compose.yml`, installs dependencies, generates the contract and the client types,
 and writes `.fullstack/catalog.yaml` recording what was generated and which commands to run.
-Needs Bun 1.4+, Node 24+ and git, plus uv 0.12.23 or later, below 0.14 (which installs Python 3.14) for a Python
+Needs Bun 1.4+, Node 26+ and git, plus uv 0.12.23 or later, below 0.14 (which installs Python 3.14) for a Python
 package. The generator checks the tools a template declares before it starts.
 
 With a database (needs Docker):
