@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+- The Cloudflare Pages build variable is `NODE_VERSION=26`.
+
 ## 2.0.0 — 2026-11-29
 
 The site frame ([ADR 0022](../../docs/adr/0022-shell-by-type.md) S3, superseding

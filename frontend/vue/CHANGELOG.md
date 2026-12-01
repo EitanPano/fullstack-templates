@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+
 ## 6.0.0 — 2026-11-29
 
 The shell by frontend type, the auth group in one folder, one term set ([ADR 0022](../../docs/adr/0022-shell-by-type.md); supersedes [ADR 0010](../../docs/adr/0010-no-chrome-no-example-screen.md) D1 and D2). A generated app opens with a frame: the skip link, a header (the display name linking home, theme tokens only; the controls at the end), the `Main` navigation in the header or, for an `app` or `admin` directory, in a side nav, a phone sheet behind `Open navigation`, one `main` and the toast host; no footer. With the server's auth the header holds one user menu; without it the theme and language menus. A project generated from 5.x keeps its tree; there is no migration tool.

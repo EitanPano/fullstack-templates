@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+- Both `Dockerfile` stages are `node:26-alpine`.
+
 ## 6.0.0 — 2026-11-29
 
 The frame by the directory's type, the auth group in one folder, and one term set: login, signup, logout ([ADR 0022](../../docs/adr/0022-shell-by-type.md), which supersedes ADR 0010 D1 and D2). A generated app opens with a header (the display name as the home link, theme tokens only), the `Main` nav in the header (`site`, `platform`, any other directory) or in a side nav (`app`, `admin`), a phone sheet for the nav, and the controls: the user menu with the server's `auth`, the theme menu without. A project generated from 5.x keeps its tree; there is no migration tool.

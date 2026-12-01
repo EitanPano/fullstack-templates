@@ -387,7 +387,7 @@ sent twice. Alone, the policy is each page's meta (see Styling); a host that sen
 
 Alone on Cloudflare Pages (Git-connected): root directory this package's path
 (`__PACKAGE_DIR__`), build command `bun install --frozen-lockfile && bun run build`, output
-directory `dist`, and the environment variables `NODE_VERSION=24` and `BUN_VERSION` of 1.4 or later
+directory `dist`, and the environment variables `NODE_VERSION=26` and `BUN_VERSION` of 1.4 or later
 (the build image's default Node is older than `engines`; confirm on the first build). A person creates the project; an agent never deploys or logs in. Pages answers `/about` for
 `about.html` and redirects `/about/` to it.
 

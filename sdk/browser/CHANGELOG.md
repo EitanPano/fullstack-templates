@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 — 2026-12-01
+
+Node 26, the active LTS line, is the floor.
+
+### Breaking
+
+- `engines.node` is `>=26.0.0` and the generator checks `node` 26 or later; `@types/node` is 26.x.
+
 ## 1.0.0 — 2026-11-25
 
 First release ([ADR 0020](../../docs/adr/0020-sdk-kind.md), changed in place by
