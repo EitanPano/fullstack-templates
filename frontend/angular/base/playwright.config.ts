@@ -21,18 +21,38 @@ import { e2eDatabaseUrl } from './scripts/e2e-database-url' // @server:database
 // @noserver-end
 // A blank value (a CI variable exported empty) counts as unset.
 const external = process.env['E2E_BASE_URL']?.trim() || undefined
+// @server-start
+// E2E_API_PORT runs this suite beside others: the API starts on that port with a database or state
+// of its own. Blank counts as unset; a container stack (E2E_BASE_URL) ignores it.
+function e2eApiPort(raw: string | undefined): number | undefined {
+  const value = raw?.trim()
+  if (!value) return undefined
+  const port = Number(value)
+  if (!/^\d+$/.test(value) || port < 1 || port > 65535) {
+    throw new Error(`E2E_API_PORT must be a port from 1 to 65535, not "${value}"`)
+  }
+  return port
+}
+const apiPort = external ? undefined : e2eApiPort(process.env['E2E_API_PORT'])
+const apiOrigin = `http://127.0.0.1:${String(apiPort ?? __SERVER_PORT__)}`
+// @server-end
 // The Worker serves each frontend on its own host: Chromium resolves *.localhost itself, while a // @server:serverless
 // Node-side request (the `request` fixture of tests/e2e/support.ts) cannot and goes to 127.0.0.1 // @server:serverless
 // with the host header set. // @server:serverless
 const origin = external ?? 'http://127.0.0.1:__PORT__' // @noserver:serverless
-const origin = external ?? 'http://__PACKAGE_DIR__.localhost:__SERVER_PORT__' // @server:serverless
+const origin = external ?? `http://__PACKAGE_DIR__.localhost:${String(apiPort ?? __SERVER_PORT__)}` // @server:serverless
+// @server:serverless-start
+// The Worker's state and assembled site for a suite beside others (the ADR's P4).
+const state = apiPort ? `.e2e-state/p${String(apiPort)}` : ''
+const worker = (command: string, flags: string) => (command && state ? command + flags : command)
+// @server:serverless-end
 // @server:database-start
 // The browser-test database (app_e2e), never the development one. E2E_DATABASE_URL overrides it,
 // and anything that is not a *_e2e database is refused when the config loads. Container mode
 // starts no API, so it neither reads nor checks the variable.
 const databaseUrl = external
   ? ''
-  : e2eDatabaseUrl(process.env['E2E_DATABASE_URL'], '__SERVER_E2E_DATABASE_URL__')
+  : e2eDatabaseUrl(process.env['E2E_DATABASE_URL'], '__SERVER_E2E_DATABASE_URL__', apiPort)
 // @server:database-end
 
 export default defineConfig({
@@ -76,18 +96,22 @@ export default defineConfig({
           command: [ // @server:serverless
             'bun run build', // @server:serverless
             'cd ../__SERVER_DIR__', // @server:serverless
-            '__SERVER_E2E_DB_COMMAND__', // @server:serverless
-            '__SERVER_START_COMMAND__ --only __PACKAGE_DIR__', // @server:serverless
+            worker('__SERVER_E2E_DB_COMMAND__', ` --persist-to ${state}/state`), // @server:serverless
+            worker( // @server:serverless
+              '__SERVER_START_COMMAND__ --only __PACKAGE_DIR__', // @server:serverless
+              ` --port ${String(apiPort)} --persist-to ${state}/state --out ${state}/dist`, // @server:serverless
+            ), // @server:serverless
           ] // @server:serverless
             .filter(Boolean)
             .join(' && '),
           cwd: '../__SERVER_DIR__', // @noserver:serverless
-          url: 'http://127.0.0.1:__SERVER_PORT__/api/health',
+          url: `${apiOrigin}/api/health`,
           reuseExistingServer: false,
           timeout: 120_000, // @noserver:serverless
           timeout: 300_000, // @server:serverless
           env: {
             RATE_LIMIT_SCALE: '100',
+            ...(apiPort ? { PORT: String(apiPort) } : {}), // @noserver:serverless
             // @server-end
             // @server:database-start
             E2E_DATABASE_URL: databaseUrl,
@@ -107,6 +131,7 @@ export default defineConfig({
           url: origin,
           reuseExistingServer: false,
           timeout: 300_000,
+          ...(apiPort ? { env: { API_URL: apiOrigin } } : {}), // @server
         },
         // @noserver:serverless-end
       ],

@@ -69,4 +69,73 @@ describe('playwright.config.ts', () => {
     ) // @server:serverless
     expect(app?.timeout).toBe(300_000)
   })
+
+  // @server-start
+  const first = async (variables: Record<string, string>) => {
+    const config = await load({
+      E2E_BASE_URL: '',
+      E2E_DATABASE_URL: 'postgres://u:p@h/app_e2e',
+      ...variables,
+    })
+    const servers = [config.webServer ?? []].flat()
+    return { config, servers, api: servers.at(0) }
+  }
+
+  describe('E2E_API_PORT', () => {
+    it('keeps the template port and adds no PORT when unset or blank', async () => {
+      for (const value of ['', '   ']) {
+        const { api, config } = await first({ E2E_API_PORT: value })
+        expect(api?.url).toBe('http://127.0.0.1:__SERVER_PORT__/api/health')
+        expect(api?.env?.['PORT']).toBeUndefined() // @noserver:serverless
+        expect(config.use?.baseURL).toMatch(/^http:\/\/127\.0\.0\.1:\S+$/) // @noserver:serverless
+        expect(config.use?.baseURL).toBe('http://__PACKAGE_DIR__.localhost:__SERVER_PORT__') // @server:serverless
+      }
+    })
+
+    it('moves the health check to the port', async () => {
+      const { api } = await first({ E2E_API_PORT: '4010' })
+      expect(api?.url).toBe('http://127.0.0.1:4010/api/health')
+    })
+
+    it('refuses a value that is not a port', async () => {
+      for (const value of ['abc', '0', '65536', '40.5', '-1', '4010x']) {
+        await expect(first({ E2E_API_PORT: value })).rejects.toThrow(/E2E_API_PORT/)
+      }
+    })
+
+    it('ignores the variable, even a bad one, when E2E_BASE_URL points at a stack', async () => {
+      const config = await load({ E2E_BASE_URL: 'http://127.0.0.1:3000', E2E_API_PORT: 'abc' })
+      expect(config.webServer).toBeUndefined()
+      expect(config.use?.baseURL).toBe('http://127.0.0.1:3000')
+    })
+  })
+  // @server-end
+
+  // @server-start
+  // Beside a process server (not the Worker) the API reads PORT and the static server API_URL. // @noserver:serverless
+  it('hands the port to the API and to the static server', async () => { // @noserver:serverless
+    const { servers, api, config } = await first({ E2E_API_PORT: '4010' }) // @noserver:serverless
+    expect(api?.env?.['PORT']).toBe('4010') // @noserver:serverless
+    expect(servers.at(-1)?.env?.['API_URL']).toBe('http://127.0.0.1:4010') // @noserver:serverless
+    expect(config.use?.baseURL).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/) // @noserver:serverless
+  }) // @noserver:serverless
+
+  it('leaves the static server environment alone when unset', async () => { // @noserver:serverless
+    const { servers } = await first({ E2E_API_PORT: '' }) // @noserver:serverless
+    expect(servers.at(-1)?.env).toBeUndefined() // @noserver:serverless
+  }) // @noserver:serverless
+  // @server-end
+
+  // @server:serverless-start
+  describe('E2E_API_PORT beside the Worker', () => {
+    it('gives the Worker its own port, state and build folder', async () => {
+      const { api, config } = await first({ E2E_API_PORT: '8790' })
+      expect(api?.command).toBe(
+        'bun run build && cd ../__SERVER_DIR__ && __SERVER_E2E_DB_COMMAND__ --persist-to .e2e-state/p8790/state && __SERVER_START_COMMAND__ --only __PACKAGE_DIR__ --port 8790 --persist-to .e2e-state/p8790/state --out .e2e-state/p8790/dist',
+      )
+      expect(config.use?.baseURL).toBe('http://__PACKAGE_DIR__.localhost:8790')
+      expect(api?.env?.['PORT']).toBeUndefined()
+    })
+  })
+  // @server:serverless-end
 })

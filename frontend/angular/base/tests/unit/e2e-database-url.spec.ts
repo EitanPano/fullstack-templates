@@ -34,6 +34,34 @@ describe('e2eDatabaseUrl', () => {
   it('words a malformed URL as the same refusal, not a bare Invalid URL', () => {
     expect(() => e2eDatabaseUrl('not a url', DEFAULT)).toThrow(/ending in _e2e/)
   })
+
+  it('puts the API port in the default database name when isolated', () => {
+    expect(e2eDatabaseUrl(undefined, DEFAULT, 4010)).toBe(
+      'postgres://app:app@127.0.0.1:5432/app_4010_e2e',
+    )
+    expect(e2eDatabaseUrl('  ', DEFAULT, 4010)).toBe(
+      'postgres://app:app@127.0.0.1:5432/app_4010_e2e',
+    )
+  })
+
+  it('keeps user, host and query when it derives the name', () => {
+    expect(
+      e2eDatabaseUrl(undefined, 'postgres://u:p@db.example:5433/app_e2e?sslmode=disable', 4010),
+    ).toBe('postgres://u:p@db.example:5433/app_4010_e2e?sslmode=disable')
+  })
+
+  it('uses an explicit URL as given, whatever the port', () => {
+    const url = 'postgres://u:p@db:5432/other_e2e'
+    expect(e2eDatabaseUrl(url, DEFAULT, 4010)).toBe(url)
+  })
+
+  it('leaves the default untouched without a port', () => {
+    expect(e2eDatabaseUrl(undefined, DEFAULT, undefined)).toBe(DEFAULT)
+  })
+
+  it('still refuses a default that is not an e2e database when it derives', () => {
+    expect(() => e2eDatabaseUrl(undefined, 'postgres://u:p@h/app', 4010)).toThrow(/ending in _e2e/)
+  })
 })
 
 // The config is the one place that decides whether the guard runs: only when Playwright starts its
@@ -54,6 +82,28 @@ describe('playwright.config.ts', () => {
     await expect(
       load({ E2E_BASE_URL: '', E2E_DATABASE_URL: 'postgres://u:p@h/app' }),
     ).rejects.toThrow(/ending in _e2e/)
+  })
+
+  it('derives the database name from E2E_API_PORT for the API it starts', async () => {
+    const config = await load({
+      E2E_BASE_URL: '',
+      E2E_DATABASE_URL: '',
+      E2E_API_PORT: '4010',
+    })
+    const servers = [config.default.webServer ?? []].flat()
+    const env = servers.at(0)?.env
+    expect(env?.['E2E_DATABASE_URL']).toBe(env?.['DATABASE_URL'])
+    expect(env?.['E2E_DATABASE_URL']).toMatch(/\/app_4010_e2e$/)
+  })
+
+  it('uses an explicit E2E_DATABASE_URL as given beside E2E_API_PORT', async () => {
+    const config = await load({
+      E2E_BASE_URL: '',
+      E2E_DATABASE_URL: 'postgres://u:p@h/mine_e2e',
+      E2E_API_PORT: '4010',
+    })
+    const servers = [config.default.webServer ?? []].flat()
+    expect(servers.at(0)?.env?.['DATABASE_URL']).toBe('postgres://u:p@h/mine_e2e')
   })
 
   it('does not check the variable in container mode, which starts no API', async () => {
