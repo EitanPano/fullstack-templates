@@ -5,7 +5,7 @@
 .user-menu-skeleton {
   inline-size: variables.$control-height;
   block-size: variables.$control-height;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 
   [data-density='compact'] & {
     @media (pointer: fine) {

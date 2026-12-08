@@ -59,7 +59,7 @@
     transform-origin: var(--radix-select-content-transform-origin);
 
     &[data-state='open'] {
-      animation: select-in 120ms ease;
+      animation: select-in var(--duration-fast) var(--ease-out);
     }
   }
 
@@ -72,7 +72,7 @@
     display: flex;
     align-items: center;
     padding-inline: functions.space(2) functions.space(8);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--radius-sm);
     font-size: var(--text-sm);
     cursor: default;
     outline: none;

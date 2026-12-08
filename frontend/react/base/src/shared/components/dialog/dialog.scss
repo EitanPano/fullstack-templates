@@ -10,7 +10,7 @@
   background: var(--backdrop);
 
   &[data-state='open'] {
-    animation: dialog-fade-in 150ms ease;
+    animation: dialog-fade-in var(--duration-fast) var(--ease-out);
   }
 }
 
@@ -34,10 +34,10 @@
   border-radius: var(--radius);
   background: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-3);
 
   &[data-state='open'] {
-    animation: dialog-in 150ms ease;
+    animation: dialog-in var(--duration-fast) var(--ease-out);
   }
 }
 

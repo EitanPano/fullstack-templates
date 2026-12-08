@@ -10,7 +10,7 @@
   justify-content: center;
   inline-size: 2rem;
   block-size: 2rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--primary-foreground);
   font-size: var(--text-xs);
