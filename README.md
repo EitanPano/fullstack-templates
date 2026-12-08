@@ -268,6 +268,11 @@ stack; production does not refuse its credentials if you export them.
   and the provenance file marks each suite `e2eIsolated` and lists what it starts
   (`frontend/react` 9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0,
   `frontend/astro` 3.1.0, `sdk/browser` 2.1.0, `serverless/cloudflare` 4.1.0).
+- v1.22.0: a complete default set of design tokens
+  ([ADR 0024](docs/adr/0024-design-token-defaults.md)): heading sizes, a reading width, a radius
+  scale, a third shadow, motion durations and easing, and a section gap, used by the shipped
+  sheets in place of literals (`frontend/react` 9.2.0, `frontend/next` 7.2.0, `frontend/vue`
+  7.2.0, `frontend/angular` 7.2.0, `frontend/astro` 3.2.0).
 - Next: mongodb, redis, and a worker with rabbitmq.
 
 The design is in [ADR 0001](docs/adr/0001-catalog-architecture.md).
