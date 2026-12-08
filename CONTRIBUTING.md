@@ -871,7 +871,8 @@ the lockfiles is still to be configured.
 - This release is `v1.22.0`, a minor: a complete default set of design tokens
   ([ADR 0024](docs/adr/0024-design-token-defaults.md)). Five template minors (`frontend/react`
   9.2.0, `frontend/next` 7.2.0, `frontend/vue` 7.2.0, `frontend/angular` 7.2.0, `frontend/astro`
-  3.2.0); the servers, the Worker and the SDK unchanged; `schemaVersion` 1; no tool change.
+  3.2.0) and a template patch (`serverless/cloudflare` 4.1.1: no test skipped beside several
+  frontends); the servers and the SDK unchanged; `schemaVersion` 1; no tool change.
   Before it, `v1.21.0`, a minor, was e2e suites side by side
   ([ADR 0023](docs/adr/0023-e2e-suites-side-by-side.md)). Seven template minors (`frontend/react`
   9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0, `frontend/astro`
