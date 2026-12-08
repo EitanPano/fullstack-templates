@@ -77,6 +77,9 @@ bun tools/test-generated.ts [--list] [--case <id>] [--e2e [--install-browsers]] 
   templates' cases (every case when `tools/`, `shared/`, `stacks/`, `schemas/` or `index.yaml`
   changes) with `--with-services` and no e2e (`.github/select-cases.ts`). Run Postgres cases one
   at a time on one machine: they publish the database on host port 5432.
+  A case with more than one e2e suite runs the first as is and every later one with its own
+  `E2E_API_PORT` (the API package's port + 10 + the suite's index from 0, so the second gets +11),
+  logged per suite (ADR 0023 P8).
 
 ## Adding a template
 
@@ -781,6 +784,17 @@ everything below is a dev dependency, every one pinned exactly.
    `bun tools/test-generated.ts --case sdk/browser/default --e2e`, then each API template's `sdk`
    case (`server/bun-express/sdk`, `server/python-fastapi/sdk`, `serverless/cloudflare/sdk`). The
    e2e starts the API; check that nothing is left listening on 4000, 5190 and 5191 afterwards.
+
+## Isolated e2e suites
+
+Every template's Playwright config honours `E2E_API_PORT` (ADR 0023): set, the suite starts its
+API on that port with its own database or state; unset, nothing changes. `E2E_BASE_URL` ignores it.
+For each package with a `testE2e` command, `.fullstack/catalog.yaml` records `e2eIsolated: true` and
+`e2eDependsOn`, the package directories the suite builds or starts besides itself: the plan's API
+package, plus every frontend for an sdk beside a `serverless` API; `[]` when the plan has no API.
+Both are optional (`schemaVersion` stays 1). The harness reads the file line by line, so they are
+written at 4 spaces of indent, `[]` inline when empty. A project may edit its list by hand; a rerun
+that regenerates the package rewrites it.
 
 ## The e2e database
 
