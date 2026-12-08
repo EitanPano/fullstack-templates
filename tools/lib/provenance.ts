@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { CommandName, DeployMode } from './catalog'
 import { commandOutput } from './commands'
 import type { Brand } from './brand'
+import { isApiKind } from './package-dir'
 import type { GenerationPlan } from './plan'
 
 export const PROVENANCE_PATH = '.fullstack/catalog.yaml'
@@ -29,10 +30,26 @@ export interface Provenance {
       capabilities: Record<string, string>
       commands: Partial<Record<CommandName, string>>
       http?: { port: number; health: string; ready?: string }
+      // Only a package with a testE2e command (ADR 0023 P7): its suite runs on its own API, and
+      // builds or starts these other package directories.
+      e2eIsolated?: true
+      e2eDependsOn?: string[]
     }
   >
   providers: Record<string, string>
   answers: { projectName: string; brand?: Brand }
+}
+
+// What a package's e2e suite builds or starts besides itself: the API package, and beside the
+// Worker the sdk suite also every frontend, since its Worker is started without `--only`.
+function e2eDependsOn(plan: GenerationPlan, pkg: GenerationPlan['packages'][number]): string[] {
+  const api = plan.packages.find((p) => isApiKind(p.template.manifest.kind))
+  if (api === undefined) return []
+  const frontends =
+    pkg.template.manifest.kind === 'sdk' && api.template.manifest.kind === 'serverless'
+      ? plan.frontends.map((f) => f.dir)
+      : []
+  return [api.dir, ...frontends]
 }
 
 export function buildProvenance(
@@ -53,6 +70,9 @@ export function buildProvenance(
       ...(manifest.http === undefined
         ? {}
         : { http: { ...manifest.http, port: pkg.port ?? manifest.http.port } }),
+      ...(pkg.commands.testE2e === undefined
+        ? {}
+        : { e2eIsolated: true as const, e2eDependsOn: e2eDependsOn(plan, pkg) }),
     }
   }
   return {
