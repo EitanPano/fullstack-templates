@@ -17,7 +17,7 @@
   box-shadow: var(--shadow-2);
 
   &[data-state='open'] {
-    animation: dropdown-menu-in 120ms ease;
+    animation: dropdown-menu-in var(--duration-fast) var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.1.1 — 2026-12-08
+
+### Fixed
+
+- No test is skipped at run time beside several frontends. With no single-page frontend the
+  deep-link tests of `tests/api/frontends.test.ts` (eight) were skipped, and with no frontend
+  named `admin` one more: a project's `testDb` then reported skipped tests. Each plan now runs the
+  tests of its own shape: without a single-page frontend, a page path the build lacks is what the
+  assets say and no shell is asked for; without an `admin` frontend, `/api/admin` answers 403 on
+  every host and never reaches a handler. `tests/unit/start.test.ts` skips nothing either.
+- `AGENTS.md › Tests` names `.runIf` among the forms that skip a test.
+
 ## 4.1.0 — 2026-12-08
 
 Several e2e suites can use the Worker at the same time ([ADR 0023](../../docs/adr/0023-e2e-suites-side-by-side.md)).

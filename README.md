@@ -32,12 +32,12 @@ template finds the same shape.
 | --- | --- | --- | --- | --- | --- |
 | `bun-express` | server | 5.0.0 | auth | database | Layered Express 5 API on Bun: zod schemas, OpenAPI from them, auth, jobs and a bus |
 | `python-fastapi` | server | 3.1.0 | auth | database | Layered FastAPI API on Python 3.14 and uv: pydantic models, OpenAPI from them, one error envelope |
-| `cloudflare` | serverless | 4.1.0 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
-| `angular` | frontend | 7.1.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
-| `astro` | frontend | 3.1.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
-| `next` | frontend | 7.1.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
-| `react` | frontend | 9.1.0 | — | — | Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
-| `vue` | frontend | 7.1.0 | i18n, pwa | — | Vite and Vue 3 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
+| `cloudflare` | serverless | 4.1.1 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
+| `angular` | frontend | 7.2.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
+| `astro` | frontend | 3.2.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
+| `next` | frontend | 7.2.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
+| `react` | frontend | 9.2.0 | — | — | Vite and React 19 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), React Router data mode, Redux Toolkit with RTK Query over a client generated from the server's contract, Radix primitives styled by co-located SCSS on a global token tree |
+| `vue` | frontend | 7.2.0 | i18n, pwa | — | Vite and Vue 3 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), Vue Router 5, Pinia 4 setup stores over a client generated from the server's contract, Reka UI primitives styled by co-located SCSS on a global token tree, vue-i18n and the service worker behind flags |
 | `browser` | sdk | 2.1.0 | — | — | Embeddable browser SDK: units a host page mounts in place, by a call or by markup, or opens as a modal, each drawn in a sandboxed iframe from the API's origin with a stylesheet of its own; a kernel with an error boundary, a kill switch and consent; three outputs (npm ESM and CJS, a CDN loader, the frame) and size, API-report, tarball and screens gates |
 
 | Stack | Packages | Summary |
@@ -268,6 +268,11 @@ stack; production does not refuse its credentials if you export them.
   and the provenance file marks each suite `e2eIsolated` and lists what it starts
   (`frontend/react` 9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0,
   `frontend/astro` 3.1.0, `sdk/browser` 2.1.0, `serverless/cloudflare` 4.1.0).
+- v1.22.0: a complete default set of design tokens
+  ([ADR 0024](docs/adr/0024-design-token-defaults.md)): heading sizes, a reading width, a radius
+  scale, a third shadow, motion durations and easing, and a section gap, used by the shipped
+  sheets in place of literals (`frontend/react` 9.2.0, `frontend/next` 7.2.0, `frontend/vue`
+  7.2.0, `frontend/angular` 7.2.0, `frontend/astro` 3.2.0).
 - Next: mongodb, redis, and a worker with rabbitmq.
 
 The design is in [ADR 0001](docs/adr/0001-catalog-architecture.md).

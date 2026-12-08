@@ -2,7 +2,7 @@ schemaVersion: 1
 id: astro
 kind: frontend
 name: Astro static site
-version: 3.1.0
+version: 3.2.0
 summary: "Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image"
 runtime: { language: typescript, platform: node, minVersion: "26" }
 tools:

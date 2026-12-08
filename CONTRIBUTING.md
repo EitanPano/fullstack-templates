@@ -868,7 +868,11 @@ the lockfiles is still to be configured.
   `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional;
   v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump; v1.21.0 adds the
   provenance keys `e2eIsolated` and `e2eDependsOn`, both optional.
-- This release is `v1.21.0`, a minor: e2e suites side by side
+- This release is `v1.22.0`, a minor: a complete default set of design tokens
+  ([ADR 0024](docs/adr/0024-design-token-defaults.md)). Five template minors (`frontend/react`
+  9.2.0, `frontend/next` 7.2.0, `frontend/vue` 7.2.0, `frontend/angular` 7.2.0, `frontend/astro`
+  3.2.0); the servers, the Worker and the SDK unchanged; `schemaVersion` 1; no tool change.
+  Before it, `v1.21.0`, a minor, was e2e suites side by side
   ([ADR 0023](docs/adr/0023-e2e-suites-side-by-side.md)). Seven template minors (`frontend/react`
   9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0, `frontend/astro`
   3.1.0, `sdk/browser` 2.1.0, `serverless/cloudflare` 4.1.0); both servers unchanged;

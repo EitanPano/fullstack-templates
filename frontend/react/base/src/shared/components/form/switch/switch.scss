@@ -11,10 +11,10 @@
   block-size: 1.25rem;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--input);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-fast) var(--ease-out);
 
   &:dir(rtl) {
     --switch-shift: -1rem;
@@ -54,7 +54,7 @@
   border-radius: 50%;
   background: var(--background);
   pointer-events: none;
-  transition: translate 120ms ease;
+  transition: translate var(--duration-fast) var(--ease-out);
 
   &[data-state='checked'] {
     translate: var(--switch-shift) 0;

@@ -79,7 +79,7 @@
   min-block-size: 2.25rem;
   padding-inline: functions.space(3);
   border: 0;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;

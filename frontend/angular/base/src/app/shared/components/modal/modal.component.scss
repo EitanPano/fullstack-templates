@@ -10,7 +10,7 @@
   border: 1px solid var(--border-strong);
   background: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-3);
   overflow: hidden;
 
   @include breakpoints.up(md) {

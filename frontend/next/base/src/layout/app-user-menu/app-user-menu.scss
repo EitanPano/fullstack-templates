@@ -1,6 +1,6 @@
 // The avatar trigger is a ghost icon button, so it takes the control sizes from the button.
 .user-menu__trigger {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 // The email is the first line of the menu, never beside the trigger.

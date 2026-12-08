@@ -418,7 +418,7 @@ layers; emits no CSS but the typography and layer order), `themes/` (the generat
 the product's additions) and `basics/` (`helpers`, `base`, `layout`). Every component and page
 owns a sibling `<stem>.component.scss` named by its `styleUrl`. Breakpoints `sm` 576, `md` 768,
 `lg` 1024, `xl` 1280, `xxl` 1536, mobile first (`@include up(md)`); spacing on a 4 px base. The
-brand tokens come from `src/styles/themes/brand.css`, which the generator fills.
+brand tokens come from `src/styles/themes/brand.css`, which the generator fills. `setup/_typography.scss` also holds the type scale to `--text-5xl`, `--leading-heading`, `--tracking-tight`, `--measure`, the radius steps (`--radius-sm` to `-lg`, `-pill`), motion (`--duration-fast`, `-base`, `-slow`; `--ease-out`, `-in`, `-in-out`) and `--section-gap`; `--shadow-3` is the overlay shadow. Use a token, not a literal duration, easing, radius or shadow.
 
 - **Order and layers.** `styles.scss` `@use`s `setup/layers` first (`@layer setup, themes,
 basics;`), then setup, themes, basics; the rules of those six global partials sit inside their

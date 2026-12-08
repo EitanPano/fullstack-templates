@@ -10,11 +10,11 @@
   background: var(--backdrop);
 
   &[data-state='open'] {
-    animation: modal-fade-in 150ms ease;
+    animation: modal-fade-in var(--duration-fast) var(--ease-out);
   }
 
   &[data-state='closed'] {
-    animation: modal-fade-out 100ms ease;
+    animation: modal-fade-out var(--duration-fast) var(--ease-in);
   }
 }
 
@@ -31,15 +31,15 @@
   border: 1px solid var(--border-strong);
   background: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-3);
   overflow: hidden;
 
   &[data-state='open'] {
-    animation: modal-fade-in 150ms ease;
+    animation: modal-fade-in var(--duration-fast) var(--ease-out);
   }
 
   &[data-state='closed'] {
-    animation: modal-fade-out 100ms ease;
+    animation: modal-fade-out var(--duration-fast) var(--ease-in);
   }
 
   @include breakpoints.up(md) {

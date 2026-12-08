@@ -15,11 +15,11 @@
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
 
   &[data-state='open'] {
-    animation: dropdown-menu-in 120ms ease;
+    animation: dropdown-menu-in var(--duration-fast) var(--ease-out);
   }
 
   &[data-state='closed'] {
-    animation: dropdown-menu-out 100ms ease;
+    animation: dropdown-menu-out var(--duration-fast) var(--ease-in);
   }
 }
 
@@ -29,7 +29,7 @@
   align-items: center;
   gap: functions.space(2);
   padding-inline: functions.space(2);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   cursor: default;
   outline: none;
