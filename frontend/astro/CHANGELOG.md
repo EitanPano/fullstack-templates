@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.0 — 2026-12-08
+
+The e2e suite can run beside another package's suite ([ADR 0023](../../docs/adr/0023-e2e-suites-side-by-side.md)).
+
+### Added
+
+- `E2E_API_PORT`: set to a port, the suite starts the Worker there with `--port`,
+  `--persist-to` and `--out`, so its state and assembled site live under
+  `.e2e-state/p<port>/`, and every address that names the API follows. Unset, nothing
+  changes; `E2E_BASE_URL` ignores it.
+- The provenance file marks the package `e2eIsolated: true` and lists what its suite starts
+  under `e2eDependsOn`.
+
 ## 3.0.0 — 2026-12-01
 
 Node 26, the active LTS line, is the floor.

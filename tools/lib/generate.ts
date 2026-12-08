@@ -45,7 +45,13 @@ import {
 } from './placeholders'
 import type { GenerationPlan, PackagePlan } from './plan'
 import { findToolProblem, runVersion, type VersionRunner } from './preflight'
-import { PROVENANCE_PATH, buildProvenance, catalogIdentity, type Provenance } from './provenance'
+import {
+  PROVENANCE_PATH,
+  buildProvenance,
+  catalogIdentity,
+  mergeEarlierPackages,
+  type Provenance,
+} from './provenance'
 import { validateAgainst } from './schema'
 import { UNPROCESSED_HINT, findUnprocessed } from './unprocessed'
 
@@ -676,7 +682,7 @@ function writeProvenance(
   const earlier = path.join(plan.out, PROVENANCE_PATH)
   if (existsSync(earlier)) {
     const previous = parse(readFileSync(earlier, 'utf8')) as Partial<Provenance> | null
-    provenance.packages = { ...previous?.packages, ...provenance.packages }
+    provenance.packages = mergeEarlierPackages(previous?.packages, provenance.packages)
     provenance.providers = { ...previous?.providers, ...provenance.providers }
     // A rerun that adds one package has no mode of its own; the earlier record stands.
     if (provenance.deploy === undefined && previous?.deploy !== undefined) {

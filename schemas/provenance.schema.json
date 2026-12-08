@@ -41,6 +41,8 @@
           "flags": { "type": "object", "additionalProperties": { "type": "boolean" } },
           "capabilities": { "type": "object", "additionalProperties": { "type": "string" } },
           "commands": { "type": "object", "additionalProperties": { "type": "string" } },
+          "e2eIsolated": { "const": true },
+          "e2eDependsOn": { "type": "array", "items": { "type": "string" } },
           "http": {
             "type": "object",
             "additionalProperties": false,

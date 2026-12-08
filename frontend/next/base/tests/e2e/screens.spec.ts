@@ -92,9 +92,11 @@ function setupAccount(email: string): Promise<SetupAccount> { // @noserver:datab
   if (EXTERNAL) {
     throw new Error('A role setup needs the suite to start its own API; E2E_BASE_URL is set')
   }
+  const { e2eApiPort } = await import('../../scripts/e2e-api-port') // @server:database
   const { e2eDatabaseUrl } = await import('../../scripts/e2e-database-url') // @server:database
   const fallback = '__SERVER_E2E_DATABASE_URL__' // @server:database
-  const databaseUrl = e2eDatabaseUrl(process.env.E2E_DATABASE_URL, fallback) // @server:database
+  const apiPort = e2eApiPort(process.env.E2E_API_PORT) // @server:database
+  const databaseUrl = e2eDatabaseUrl(process.env.E2E_DATABASE_URL, fallback, apiPort) // @server:database
   return { email, databaseUrl } // @server:database
   throw new Error(`No database, so nothing to promote for ${email}`) // @noserver:database
 }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 7.1.0 — 2026-12-08
+
+The e2e suite can run beside another package's suite ([ADR 0023](../../docs/adr/0023-e2e-suites-side-by-side.md)).
+
+### Added
+
+- `E2E_API_PORT`: set to a port, the suite starts its API there (`PORT`), on a database of its
+  own named after the port (`app_e2e` becomes `app_<port>_e2e`; an explicit `E2E_DATABASE_URL`
+  still wins), and every address that names the API follows. Unset, nothing changes;
+  `E2E_BASE_URL` ignores it.
+- `vite preview` proxies `/api` to `API_URL` when it is set.
+- The provenance file marks the package `e2eIsolated: true` and lists what its suite starts
+  under `e2eDependsOn`.
+
 ## 7.0.0 — 2026-12-01
 
 Node 26, the active LTS line, is the floor.

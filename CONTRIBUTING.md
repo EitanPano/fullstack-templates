@@ -77,6 +77,9 @@ bun tools/test-generated.ts [--list] [--case <id>] [--e2e [--install-browsers]] 
   templates' cases (every case when `tools/`, `shared/`, `stacks/`, `schemas/` or `index.yaml`
   changes) with `--with-services` and no e2e (`.github/select-cases.ts`). Run Postgres cases one
   at a time on one machine: they publish the database on host port 5432.
+  A case with more than one e2e suite runs each with its own `E2E_API_PORT` (the API package's
+  port + 10 + the suite's index from 0), logged per suite; a case with one runs it unset
+  (ADR 0023 P8).
 
 ## Adding a template
 
@@ -782,6 +785,17 @@ everything below is a dev dependency, every one pinned exactly.
    case (`server/bun-express/sdk`, `server/python-fastapi/sdk`, `serverless/cloudflare/sdk`). The
    e2e starts the API; check that nothing is left listening on 4000, 5190 and 5191 afterwards.
 
+## Isolated e2e suites
+
+Every template's Playwright config honours `E2E_API_PORT` (ADR 0023): set, the suite starts its
+API on that port with its own database or state; unset, nothing changes. `E2E_BASE_URL` ignores it.
+For each package with a `testE2e` command, `.fullstack/catalog.yaml` records `e2eIsolated: true` and
+`e2eDependsOn`, the package directories the suite builds or starts besides itself: the plan's API
+package, plus every frontend for an sdk beside a `serverless` API; `[]` when the plan has no API.
+Both are optional (`schemaVersion` stays 1). The harness reads the file line by line, so they are
+written at 4 spaces of indent, `[]` inline when empty. A project may edit its list by hand; a rerun
+that regenerates the package rewrites it.
+
 ## The e2e database
 
 A frontend's e2e suite never uses the development database. With a database provider (the
@@ -852,8 +866,15 @@ the lockfiles is still to be configured.
   field `brand`; v1.5.0 and v1.5.1 add none; v1.11.0 widens `onlyWhen` (a bare `server` key, an
   object form) without a bump; v1.18.0 adds the manifest key `cdn`, the case field `sdk`, the
   `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional;
-  v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump.
-- This release is `v1.19.0`, a minor: the shell by frontend type
+  v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump; v1.21.0 adds the
+  provenance keys `e2eIsolated` and `e2eDependsOn`, both optional.
+- This release is `v1.21.0`, a minor: e2e suites side by side
+  ([ADR 0023](docs/adr/0023-e2e-suites-side-by-side.md)). Seven template minors (`frontend/react`
+  9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0, `frontend/astro`
+  3.1.0, `sdk/browser` 2.1.0, `serverless/cloudflare` 4.1.0); both servers unchanged;
+  `schemaVersion` 1; a tool change (the provenance keys, the case runner's `E2E_API_PORT`).
+  Before it, `v1.20.0`, a minor, made Node 26 the floor of every Node template (eight template
+  majors). Before it, `v1.19.0`, a minor, was the shell by frontend type
   ([ADR 0022](docs/adr/0022-shell-by-type.md)). Each frontend template ships a frame per type (a
   header, a side nav for `app` and `admin`, the user menu with `server:auth`, the menu in a sheet on a
   phone), the auth group in one folder, and login, signup and logout as the one term set:

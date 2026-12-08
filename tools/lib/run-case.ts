@@ -6,6 +6,7 @@ import { requestFor, type GenerationCase } from './cases'
 import { browserInstallCommand } from './browsers'
 import { commandOutput, runCommand } from './commands'
 import { generate } from './generate'
+import { isApiKind } from './package-dir'
 import { resolveRequest } from './plan'
 
 export interface Options {
@@ -64,12 +65,46 @@ function runServerless(
   if (commands.testDb) run(commands.testDb, cwd)
 }
 
+// ADR 0023 P8: a case with one e2e suite runs it as it always did; a case with several gives each
+// its own API port (the API package's port + 10 + its index), the way `verify` runs them. A plan
+// with no API package has no port to offset from, so its suites stay as they were.
+type E2eEnv = (dir: string) => NodeJS.ProcessEnv | undefined
+
+// The packages whose e2e suite this case runs: an sdk's only in its own cases, a Worker's never.
+function suiteCount(plan: ReturnType<typeof resolveRequest>, caseTemplate: string): number {
+  return plan.packages.filter((pkg) => {
+    const { kind } = pkg.template.manifest
+    if (kind === 'serverless') return false
+    if (kind === 'sdk' && pkg.template.path !== caseTemplate) return false
+    return pkg.commands.testE2e !== undefined
+  }).length
+}
+
+function suiteEnvironment(
+  plan: ReturnType<typeof resolveRequest>,
+  caseTemplate: string,
+  log: (message: string) => void,
+): E2eEnv {
+  const api = plan.packages.find((p) => isApiKind(p.template.manifest.kind))
+  const serverPort = api?.port ?? null
+  const several = suiteCount(plan, caseTemplate) > 1
+  let index = 0
+  return (dir) => {
+    const at = index++
+    if (!several || serverPort === null) return undefined
+    const port = serverPort + 10 + at
+    log(`e2e ${dir}: E2E_API_PORT=${String(port)}`)
+    return { E2E_API_PORT: String(port) }
+  }
+}
+
 // The sdk package's gates: `check`, and with --e2e its browser tests against the API it started.
 function runSdk(
   pkg: ReturnType<typeof resolveRequest>['packages'][number],
   out: string,
   options: Options,
   run: Runner,
+  e2eEnv: E2eEnv,
 ): void {
   const { commands } = pkg
   const cwd = path.join(out, pkg.dir)
@@ -79,7 +114,7 @@ function runSdk(
     if (options.installBrowsers) {
       run(browserInstallCommand(process.platform, ['chromium', 'firefox', 'webkit']), cwd)
     }
-    run(commands.testE2e, cwd)
+    run(commands.testE2e, cwd, e2eEnv(pkg.dir))
   }
 }
 
@@ -92,6 +127,7 @@ function runPackages(
   log: (message: string) => void,
   caseTemplate: string,
 ): void {
+  const e2eEnv = suiteEnvironment(plan, caseTemplate, log)
   for (const pkg of plan.packages) {
     if (pkg.template.manifest.kind === 'serverless') {
       // Beside a frontend case it is the frontend's e2e that starts it; its own gates are its own cases.
@@ -101,7 +137,7 @@ function runPackages(
     }
     if (pkg.template.manifest.kind === 'sdk') {
       // Its build and browser tests are its own cases'; beside a server case it is only present.
-      if (pkg.template.path === caseTemplate) runSdk(pkg, out, options, run)
+      if (pkg.template.path === caseTemplate) runSdk(pkg, out, options, run, e2eEnv)
       else log(`SKIP ${pkg.dir}: its own cases run its gates`)
       continue
     }
@@ -118,7 +154,7 @@ function runPackages(
     }
     if (options.e2e && commands.testE2e) {
       if (options.installBrowsers) run(browserInstallCommand(process.platform), cwd)
-      run(commands.testE2e, cwd)
+      run(commands.testE2e, cwd, e2eEnv(pkg.dir))
     }
   }
 }
