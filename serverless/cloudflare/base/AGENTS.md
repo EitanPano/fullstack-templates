@@ -434,9 +434,9 @@ migrations applied. Bindings for the run (`ENVIRONMENT: test`) are in `vitest.co
 - `RATE_LIMIT_SCALE` (1 to 1000, default 1) multiplies every limit in `RATE_LIMITS`; an e2e run
   raises it. No switch turns limiting off.
 - Tests first: write the failing test, see it red, then the code; each behaviour has a happy path
-  and a failure or empty one. No `.skip`, `.only`, `.todo`, `.skipIf` or test-name filter in a gate
-  command; a removed test is named and justified in the stage report. `bun run check` never needs
-  Docker or an account.
+  and a failure or empty one. No `.skip`, `.only`, `.todo`, `.skipIf`, `.runIf` or test-name filter
+  in a gate command; a removed test is named and justified in the stage report. `bun run check`
+  never needs Docker or an account.
 
 ## Deployment
 

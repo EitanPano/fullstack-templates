@@ -184,100 +184,120 @@ describe('pages, one host per frontend', () => {
   })
 })
 
-// A single-page frontend (a `fallback` in its template) answers a deep link with its shell. Only a
-// plan that holds one runs these; the other frontend's host must never get the shell.
+// A single-page frontend (a `fallback` in its template) answers a deep link with its shell, and the
+// other frontend's host must never get it. A plan without one answers what the assets say.
 const spa = listed.find((frontend) => frontend.fallback !== undefined)
 const spaDir = spa?.dir ?? ''
 const shell = spa?.fallback ?? ''
 const otherDir = dirs.find((dir) => dir !== spaDir) ?? ''
 
-describe.runIf(spa !== undefined)('a single-page frontend’s deep links', () => {
-  const files = () => ({ ...pages, [`/${spaDir}/${shell}`]: `shell of ${spaDir}`, [`/${spaDir}/app.js`]: 'script' })
+if (spa !== undefined) {
+  describe('a single-page frontend’s deep links', () => {
+    const files = () => ({ ...pages, [`/${spaDir}/${shell}`]: `shell of ${spaDir}`, [`/${spaDir}/app.js`]: 'script' })
 
-  it('answers a page path the build has no file for with the shell, 200 and no-cache', async () => {
-    const a = assets(files())
+    it('answers a page path the build has no file for with the shell, 200 and no-cache', async () => {
+      const a = assets(files())
 
-    for (const path of ['/some/route', '/some/route/', '/deep/er/still/1']) {
-      const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
-      expect(res.status, path).toBe(200)
-      expect(await res.text(), path).toBe(`shell of ${spaDir}`)
-      expect(res.headers.get('cache-control'), path).toBe('no-cache')
-    }
-    const head = await served('/some/route', { host: hostOf(spaDir), method: 'HEAD', bindings: a.bindings })
-    expect(head.status).toBe(200)
-    expect(await head.text()).toBe('')
+      for (const path of ['/some/route', '/some/route/', '/deep/er/still/1']) {
+        const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
+        expect(res.status, path).toBe(200)
+        expect(await res.text(), path).toBe(`shell of ${spaDir}`)
+        expect(res.headers.get('cache-control'), path).toBe('no-cache')
+      }
+      const head = await served('/some/route', { host: hostOf(spaDir), method: 'HEAD', bindings: a.bindings })
+      expect(head.status).toBe(200)
+      expect(await head.text()).toBe('')
+    })
+
+    it('follows the assets’ redirect of the shell file to its folder and shows no Location', async () => {
+      const a = assets(
+        { ...pages, [`/${spaDir}/`]: `shell of ${spaDir}` },
+        { [`/${spaDir}/${shell}`]: `/${spaDir}/` },
+      )
+      const res = await served('/some/route', { host: hostOf(spaDir), bindings: a.bindings })
+
+      expect(res.status).toBe(200)
+      expect(await res.text()).toBe(`shell of ${spaDir}`)
+      expect(res.headers.get('location')).toBeNull()
+    })
+
+    it('keeps a real page and a file the build has as they are', async () => {
+      const a = assets(files())
+      const home = await served('/', { host: hostOf(spaDir), bindings: a.bindings })
+      expect(await home.text()).toBe(`page of ${spaDir}`)
+      const script = await served('/app.js', { host: hostOf(spaDir), bindings: a.bindings })
+      expect(await script.text()).toBe('script')
+      expect(script.headers.get('cache-control')).not.toBe('no-cache')
+    })
+
+    it('keeps a missing file a 404, never the shell', async () => {
+      const a = assets(files())
+
+      for (const path of ['/missing.js', '/assets/x.css', '/some/route.html', '/.well-known/x.json']) {
+        const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
+        expect(res.status, path).toBe(404)
+        expect(await res.text(), path).toBe('missing page')
+      }
+    })
+
+    it('answers a method other than GET and HEAD with what the assets say, not the shell', async () => {
+      const a = assets(files())
+
+      for (const method of ['POST', 'PUT', 'DELETE']) {
+        const res = await served('/some/route', { host: hostOf(spaDir), method, bindings: a.bindings })
+        expect(await res.text(), method).not.toContain('shell of')
+        expect(res.status, method).toBe(404)
+      }
+    })
+
+    it('is a 404 when the build holds no shell', async () => {
+      const a = assets(pages)
+      const res = await served('/some/route', { host: hostOf(spaDir), bindings: a.bindings })
+
+      expect(res.status).toBe(404)
+    })
+
+    it('never gives the shell to another frontend’s host', async () => {
+      const a = assets(files())
+      if (otherDir === '') return
+      const res = await served('/some/route', { host: hostOf(otherDir), bindings: a.bindings })
+
+      expect(res.status).toBe(404)
+      expect(await res.text()).toBe('missing page')
+      expect(paths(a.seen).every((path) => path.startsWith(`/${otherDir}/`))).toBe(true)
+    })
+
+    // A whole `%2e%2e` segment is no case here: `new URL` resolves it as `..` (`/%2e%2e/x` is `/x`).
+    it('still refuses an encoded separator before the assets are asked', async () => {
+      const a = assets(files())
+
+      for (const path of ['/..%2fx', `/..%2f${otherDir}/`, '/some%2froute', '/a%5cb', '/%2e%2e%2fx']) {
+        const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
+        expect(res.status, path).toBe(404)
+        expect((await json<Envelope>(res)).error.code, path).toBe('not_found')
+      }
+      expect(a.seen).toEqual([])
+    })
   })
+} else {
+  describe('page paths with no single-page frontend', () => {
+    it('answers a page path the build has no file for with what the assets say, and never asks for a shell', async () => {
+      const shells = Object.fromEntries(dirs.map((dir) => [`/${dir}/index.html`, `shell of ${dir}`]))
+      const a = assets({ ...pages, ...shells })
 
-  it('follows the assets’ redirect of the shell file to its folder and shows no Location', async () => {
-    const a = assets(
-      { ...pages, [`/${spaDir}/`]: `shell of ${spaDir}` },
-      { [`/${spaDir}/${shell}`]: `/${spaDir}/` },
-    )
-    const res = await served('/some/route', { host: hostOf(spaDir), bindings: a.bindings })
-
-    expect(res.status).toBe(200)
-    expect(await res.text()).toBe(`shell of ${spaDir}`)
-    expect(res.headers.get('location')).toBeNull()
+      for (const dir of dirs) {
+        for (const path of ['/some/route', '/some/route/', '/deep/er/still/1']) {
+          const res = await served(path, { host: hostOf(dir), bindings: a.bindings })
+          expect(res.status, `${dir}${path}`).toBe(404)
+          expect(await res.text(), `${dir}${path}`).toBe('missing page')
+        }
+      }
+      expect(paths(a.seen)).toEqual(
+        dirs.flatMap((dir) => ['/some/route', '/some/route/', '/deep/er/still/1'].map((path) => `/${dir}${path}`)),
+      )
+    })
   })
-
-  it('keeps a real page and a file the build has as they are', async () => {
-    const a = assets(files())
-    const home = await served('/', { host: hostOf(spaDir), bindings: a.bindings })
-    expect(await home.text()).toBe(`page of ${spaDir}`)
-    const script = await served('/app.js', { host: hostOf(spaDir), bindings: a.bindings })
-    expect(await script.text()).toBe('script')
-    expect(script.headers.get('cache-control')).not.toBe('no-cache')
-  })
-
-  it('keeps a missing file a 404, never the shell', async () => {
-    const a = assets(files())
-
-    for (const path of ['/missing.js', '/assets/x.css', '/some/route.html', '/.well-known/x.json']) {
-      const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
-      expect(res.status, path).toBe(404)
-      expect(await res.text(), path).toBe('missing page')
-    }
-  })
-
-  it('answers a method other than GET and HEAD with what the assets say, not the shell', async () => {
-    const a = assets(files())
-
-    for (const method of ['POST', 'PUT', 'DELETE']) {
-      const res = await served('/some/route', { host: hostOf(spaDir), method, bindings: a.bindings })
-      expect(await res.text(), method).not.toContain('shell of')
-      expect(res.status, method).toBe(404)
-    }
-  })
-
-  it('is a 404 when the build holds no shell', async () => {
-    const a = assets(pages)
-    const res = await served('/some/route', { host: hostOf(spaDir), bindings: a.bindings })
-
-    expect(res.status).toBe(404)
-  })
-
-  it('never gives the shell to another frontend’s host', async () => {
-    const a = assets(files())
-    if (otherDir === '') return
-    const res = await served('/some/route', { host: hostOf(otherDir), bindings: a.bindings })
-
-    expect(res.status).toBe(404)
-    expect(await res.text()).toBe('missing page')
-    expect(paths(a.seen).every((path) => path.startsWith(`/${otherDir}/`))).toBe(true)
-  })
-
-  // A whole `%2e%2e` segment is no case here: `new URL` resolves it as `..` (`/%2e%2e/x` is `/x`).
-  it('still refuses an encoded separator before the assets are asked', async () => {
-    const a = assets(files())
-
-    for (const path of ['/..%2fx', `/..%2f${otherDir}/`, '/some%2froute', '/a%5cb', '/%2e%2e%2fx']) {
-      const res = await served(path, { host: hostOf(spaDir), bindings: a.bindings })
-      expect(res.status, path).toBe(404)
-      expect((await json<Envelope>(res)).error.code, path).toBe('not_found')
-    }
-    expect(a.seen).toEqual([])
-  })
-})
+}
 
 describe('/api outside the admin namespace, on every host', () => {
   it('answers /api/health on a frontend host, on 127.0.0.1 and on a host the map does not name', async () => {
@@ -432,16 +452,29 @@ describe('the admin namespace, by spelling', () => {
   })
 
   // @frontends-start
-  it.runIf(hasAdmin)('answers 404 and never calls an admin handler on a host that is not the admin frontend’s', async () => {
-    adminHandlerCalls = 0
-    for (const host of [...otherHosts, ...unmapped]) {
-      for (const path of ['/api/admin/leak-probe', '/api/admin/leak-probe/', '/api/%61dmin/leak-probe']) {
-        const res = await served(path, { host })
-        expect(res.status, `${host}${path}`).toBe(404)
+  if (hasAdmin) {
+    it('answers 404 and never calls an admin handler on a host that is not the admin frontend’s', async () => {
+      adminHandlerCalls = 0
+      for (const host of [...otherHosts, ...unmapped]) {
+        for (const path of ['/api/admin/leak-probe', '/api/admin/leak-probe/', '/api/%61dmin/leak-probe']) {
+          const res = await served(path, { host })
+          expect(res.status, `${host}${path}`).toBe(404)
+        }
       }
-    }
-    expect(adminHandlerCalls).toBe(0)
-  })
+      expect(adminHandlerCalls).toBe(0)
+    })
+  } else {
+    it('answers 403 and never calls an admin handler on any host, with no frontend named admin', async () => {
+      adminHandlerCalls = 0
+      for (const host of [...otherHosts, ...unmapped]) {
+        for (const path of ['/api/admin/leak-probe', '/api/admin/leak-probe/', '/api/%61dmin/leak-probe']) {
+          const res = await served(path, { host })
+          expect(res.status, `${host}${path}`).toBe(403)
+        }
+      }
+      expect(adminHandlerCalls).toBe(0)
+    })
+  }
   // @frontends-end
 })
 

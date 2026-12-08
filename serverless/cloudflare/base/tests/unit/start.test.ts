@@ -323,15 +323,18 @@ describe('start with several frontends', () => {
     }
   })
 
-  it.runIf(shellOf.size > 0)('answers a single-page frontend’s unknown page with its shell', async () => {
-    for (const dir of shellOf.keys()) {
-      const res = await get(pair, '/no-such-page', hostOf(dir))
+  // Without a single-page frontend the test above has covered every frontend's unknown page.
+  if (shellOf.size > 0) {
+    it('answers a single-page frontend’s unknown page with its shell', async () => {
+      for (const dir of shellOf.keys()) {
+        const res = await get(pair, '/no-such-page', hostOf(dir))
 
-      expect(res.status).toBe(200)
-      expect(res.text).toContain(shellOf.get(dir) === 'index.html' ? `Home of ${dir}` : `Shell of ${dir}`)
-      expect(res.headers['cache-control']).toBe('no-cache')
-    }
-  })
+        expect(res.status).toBe(200)
+        expect(res.text).toContain(shellOf.get(dir) === 'index.html' ? `Home of ${dir}` : `Shell of ${dir}`)
+        expect(res.headers['cache-control']).toBe('no-cache')
+      }
+    })
+  }
 
   it('applies a frontend’s _headers to its folder only, with the template’s own beside it', async () => {
     const named = await get(pair, '/plain', hostOf(first))
