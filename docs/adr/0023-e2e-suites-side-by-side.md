@@ -29,7 +29,7 @@ parallel e2e"). The rows marked ▲ are the session's, made from that ruling. Bu
 | P5 | The SDK suite beside the Worker prepares its own state when isolated (`e2e:db --persist-to`), because nothing else has. Unset, its command does not change. ▲ |
 | P6 | `E2E_BASE_URL` (a stack somebody else started) ignores `E2E_API_PORT`: nothing is started. ▲ |
 | P7 | The provenance file says so, per package with a `testE2e` command: `e2eIsolated: true`, and `e2eDependsOn`, the packages the suite builds or starts: the API package; beside the Worker the SDK also names every frontend, because its Worker serves them all. A project that changes what a suite builds edits its line; a rerun that adds a package leaves the earlier lines alone, except that an SDK beside the Worker gains the frontend it adds. This reverses harness plan 036's "the generator never emits it": at generation the project is the template, so the list is known, not guessed. ▲ |
-| P8 | The case runner gives every e2e suite of a case after the first its own `E2E_API_PORT`, so both paths run in CI: the first suite unset, the others isolated. Running them at the same time is the harness's `verify`, proved there. ▲ |
+| P8 | The case runner gives every e2e suite of a case that runs more than one its own `E2E_API_PORT`, so both paths run in CI: a case with one suite runs it unset, a case with several runs each isolated, as `verify` does. Running them at the same time is the harness's `verify`, proved there. ▲ |
 
 ## Consequences
 

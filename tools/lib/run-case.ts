@@ -65,21 +65,33 @@ function runServerless(
   if (commands.testDb) run(commands.testDb, cwd)
 }
 
-// ADR 0023 P8: the first e2e suite of a case runs as it always did; every later one gets its own
-// API port (the API package's port + 10 + its index) so both the plain and the isolated path run.
-// A plan with no API package has no port to offset from, so its suites stay as they were.
+// ADR 0023 P8: a case with one e2e suite runs it as it always did; a case with several gives each
+// its own API port (the API package's port + 10 + its index), the way `verify` runs them. A plan
+// with no API package has no port to offset from, so its suites stay as they were.
 type E2eEnv = (dir: string) => NodeJS.ProcessEnv | undefined
+
+// The packages whose e2e suite this case runs: an sdk's only in its own cases, a Worker's never.
+function suiteCount(plan: ReturnType<typeof resolveRequest>, caseTemplate: string): number {
+  return plan.packages.filter((pkg) => {
+    const { kind } = pkg.template.manifest
+    if (kind === 'serverless') return false
+    if (kind === 'sdk' && pkg.template.path !== caseTemplate) return false
+    return pkg.commands.testE2e !== undefined
+  }).length
+}
 
 function suiteEnvironment(
   plan: ReturnType<typeof resolveRequest>,
+  caseTemplate: string,
   log: (message: string) => void,
 ): E2eEnv {
   const api = plan.packages.find((p) => isApiKind(p.template.manifest.kind))
   const serverPort = api?.port ?? null
+  const several = suiteCount(plan, caseTemplate) > 1
   let index = 0
   return (dir) => {
     const at = index++
-    if (at === 0 || serverPort === null) return undefined
+    if (!several || serverPort === null) return undefined
     const port = serverPort + 10 + at
     log(`e2e ${dir}: E2E_API_PORT=${String(port)}`)
     return { E2E_API_PORT: String(port) }
@@ -115,7 +127,7 @@ function runPackages(
   log: (message: string) => void,
   caseTemplate: string,
 ): void {
-  const e2eEnv = suiteEnvironment(plan, log)
+  const e2eEnv = suiteEnvironment(plan, caseTemplate, log)
   for (const pkg of plan.packages) {
     if (pkg.template.manifest.kind === 'serverless') {
       // Beside a frontend case it is the frontend's e2e that starts it; its own gates are its own cases.
