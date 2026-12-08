@@ -1,8 +1,8 @@
 # ADR 0024: A complete default set of design tokens
 
 Status: accepted (the owner, 2026-12-08: "Both repos in this round", then "do the release
-round"). Built by harness plan 039. Catalog release `v1.22.0`: minors of `frontend/react`, `frontend/next`, `frontend/vue`,
-`frontend/angular` and `frontend/astro`. Extends [ADR 0004](0004-ui-baseline.md)'s token scales;
+round"). Built by harness plan 039. Catalog release `v1.22.0`: minors of `frontend/react`,
+`frontend/next`, `frontend/vue`, `frontend/angular` and `frontend/astro`. Extends [ADR 0004](0004-ui-baseline.md)'s token scales;
 no existing token changes.
 
 ## Context
