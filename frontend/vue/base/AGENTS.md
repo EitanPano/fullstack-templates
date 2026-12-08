@@ -458,7 +458,7 @@ basics, and the three groups sit in cascade layers (`@layer setup, themes, basic
   write a whole-line `// @word` comment in SCSS: the generator reads it as a marker.
 - **Tokens.** Colour, radius and font come from the custom properties (`var(--primary)`,
   `var(--surface-2)`, `var(--focus-ring)`); never a literal colour. `_light.scss` and `_dark.scss`
-  hold the same keys. `<html data-theme>` selects the dark values; `public/theme-init.js` (a file,
+  hold the same keys. `setup/_typography.scss` also holds the type scale to `--text-5xl`, `--leading-heading`, `--tracking-tight`, `--measure`, the radius steps (`--radius-sm` to `-lg`, `-pill`), motion (`--duration-fast`, `-base`, `-slow`; `--ease-out`, `-in`, `-in-out`) and `--section-gap`; `--shadow-3` is the overlay shadow. Use a token, not a literal duration, easing, radius or shadow. `<html data-theme>` selects the dark values; `public/theme-init.js` (a file,
   never inline, because of the CSP) sets it before first paint and `store/theme.store.ts` keeps it
   in step. `THEME_COLORS` in `core/config/constants.ts` mirrors the two `theme-color` metas of
   `index.html` (`tests/unit/theme-color.spec.ts` guards the drift).

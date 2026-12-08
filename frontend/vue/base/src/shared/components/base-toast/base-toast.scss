@@ -15,11 +15,11 @@
   box-shadow: var(--shadow-2);
 
   &[data-state='open'] {
-    animation: toast-in 150ms ease-out;
+    animation: toast-in var(--duration-fast) var(--ease-out);
   }
 
   &[data-state='closed'] {
-    animation: toast-out 100ms ease-in;
+    animation: toast-out var(--duration-fast) var(--ease-in);
   }
 
   &[data-swipe='move'] {
@@ -28,11 +28,11 @@
 
   &[data-swipe='cancel'] {
     translate: 0;
-    transition: translate 150ms ease-out;
+    transition: translate var(--duration-fast) var(--ease-out);
   }
 
   &[data-swipe='end'] {
-    animation: toast-swipe-out 100ms ease-out;
+    animation: toast-swipe-out var(--duration-fast) var(--ease-out);
   }
 }
 

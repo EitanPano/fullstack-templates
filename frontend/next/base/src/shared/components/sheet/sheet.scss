@@ -9,11 +9,11 @@
     background: var(--backdrop);
 
     &[data-state='open'] {
-      animation: sheet-fade-in 200ms ease;
+      animation: sheet-fade-in var(--duration-base) var(--ease-out);
     }
 
     &[data-state='closed'] {
-      animation: sheet-fade-out 150ms ease;
+      animation: sheet-fade-out var(--duration-fast) var(--ease-in);
     }
   }
 
@@ -40,11 +40,11 @@
     }
 
     &[data-state='open'] {
-      animation: sheet-slide-in 250ms ease;
+      animation: sheet-slide-in var(--duration-slow) var(--ease-out);
     }
 
     &[data-state='closed'] {
-      animation: sheet-slide-out 200ms ease;
+      animation: sheet-slide-out var(--duration-base) var(--ease-in);
     }
   }
 

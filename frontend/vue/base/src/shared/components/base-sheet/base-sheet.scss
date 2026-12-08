@@ -24,7 +24,7 @@
   overflow-y: auto;
 
   &[data-state='open'] {
-    animation: sheet-in 150ms ease;
+    animation: sheet-in var(--duration-fast) var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {

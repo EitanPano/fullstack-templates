@@ -430,7 +430,7 @@ expiry fields). The browser never talks to the API and never holds a token in Ja
   its placeholders are not valid Sass (`.prettierignore` lists it). `themes/_light.scss` and
   `_dark.scss` hold the tokens beyond that set (surfaces, `--border-strong`, `--focus-ring`,
   skeleton, `--backdrop`, shadows), the same keys in both; `setup/_typography.scss` takes the
-  brand's font stack. Never a literal colour. Spacing is `space()` on a 4 px base (`space(4)` is
+  brand's font stack. `setup/_typography.scss` also holds the type scale to `--text-5xl`, `--leading-heading`, `--tracking-tight`, `--measure`, the radius steps (`--radius-sm` to `-lg`, `-pill`), motion (`--duration-fast`, `-base`, `-slow`; `--ease-out`, `-in`, `-in-out`) and `--section-gap`; `--shadow-3` is the overlay shadow. Use a token, not a literal duration, easing, radius or shadow. Never a literal colour. Spacing is `space()` on a 4 px base (`space(4)` is
   16 px); breakpoints `sm` 576 to `xxl` 1536 through `breakpoints.up()`; mobile first.
 - **Theming.** The theme provider (`ThemeProvider` in `app/layout.tsx`, `data-theme`,
   default from the brief) sets `data-theme` on `<html>` to `light` or `dark` with its own blocking

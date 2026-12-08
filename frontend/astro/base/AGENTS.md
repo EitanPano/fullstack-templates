@@ -270,7 +270,7 @@ basics;` first; a component's sheet sits beside it, is imported by its file, is 
 wins over the global tree whatever the bundler's order (`tests/unit/styles.test.ts`).
 
 - **Tokens.** Colour, radius and font come from the custom properties (`var(--primary)`,
-  `var(--surface-2)`, `var(--focus-ring)`); never a literal colour. Light values sit in `:root`, dark
+  `var(--surface-2)`, `var(--focus-ring)`); never a literal colour. `setup/_typography.scss` also holds the type scale to `--text-5xl`, `--leading-heading`, `--tracking-tight`, `--measure`, the radius steps (`--radius-sm` to `-lg`, `-pill`), motion (`--duration-fast`, `-base`, `-slow`; `--ease-out`, `-in`, `-in-out`) and `--section-gap`; `--shadow-3` is the overlay shadow. Use a token, not a literal duration, easing, radius or shadow. Light values sit in `:root`, dark
   values under `[data-theme='dark']`. `public/theme-init.js` is a file, never inline, and sets
   `data-theme` on `<html>` before first paint; `services/theme.ts` and the `theme-menu` keep it in
   step. The brand inputs are the generator's.

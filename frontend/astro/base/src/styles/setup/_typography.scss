@@ -1,5 +1,8 @@
+@use 'breakpoints';
+@use 'functions';
+
 @layer setup {
-  // The font stack comes from the brand; the scale and line heights are the template's.
+  // The font stack comes from the brand; the scale, line heights and the tokens below are the template's.
   :root {
     --font-sans: __THEME_FONT_STACK__;
     --text-xs: 0.75rem;
@@ -9,11 +12,40 @@
     --text-xl: 1.25rem;
     --text-2xl: 1.5rem;
     --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+    --text-5xl: 3rem;
     --leading-tight: 1.25;
     --leading-normal: 1.5;
     --leading-relaxed: 1.7;
+    --leading-heading: 1.15;
+    --tracking-tight: -0.02em;
     --weight-normal: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
+    --weight-bold: 700;
+    // The reading width of running prose.
+    --measure: 65ch;
+
+    // Radius steps derived from the brand's `--radius`; the small step never reaches zero.
+    --radius-sm: max(0.125rem, calc(var(--radius) - 0.25rem));
+    --radius-md: var(--radius);
+    --radius-lg: calc(var(--radius) + 0.25rem);
+    --radius-pill: 999px;
+
+    // Motion: fast for hover and press, base for a state change or an entrance, slow for a panel or drawer.
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 320ms;
+    // Ease out when entering, ease in when leaving, ease in-out when moving on screen.
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    // Vertical rhythm between page sections: 48 px on a phone, 64 px from `lg`.
+    --section-gap: #{functions.space(12)};
+
+    @include breakpoints.up(lg) {
+      --section-gap: #{functions.space(16)};
+    }
   }
 }

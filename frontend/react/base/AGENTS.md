@@ -499,7 +499,7 @@ The API sets its tokens as HttpOnly cookies on the page's own origin; the page n
   its placeholders are not valid Sass (`.prettierignore` lists it; it builds only after
   generation). `themes/_light.scss` and `_dark.scss` hold the product's tokens beyond that set
   (surfaces, `--border-strong`, `--focus-ring`, skeleton, `--backdrop`, shadows), the same keys in
-  both; `setup/_typography.scss` takes the brand's font stack. Never a literal colour; spacing from `space()`; a hairline border or a 2 px detail is the exception.
+  both; `setup/_typography.scss` takes the brand's font stack. `setup/_typography.scss` also holds the type scale to `--text-5xl`, `--leading-heading`, `--tracking-tight`, `--measure`, the radius steps (`--radius-sm` to `-lg`, `-pill`), motion (`--duration-fast`, `-base`, `-slow`; `--ease-out`, `-in`, `-in-out`) and `--section-gap`; `--shadow-3` is the overlay shadow. Use a token, not a literal duration, easing, radius or shadow. Never a literal colour; spacing from `space()`; a hairline border or a 2 px detail is the exception.
   Spacing is the 4 px scale through `space()` (`space(4)` is 16 px); breakpoints `sm` 576, `md` 768,
   `lg` 1024, `xl` 1280, `xxl` 1536 through `breakpoints.up()`; mobile first; logical properties.
 - **Theming.** `data-theme` on `<html>` holds the resolved value (`light` or `dark`, never

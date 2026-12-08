@@ -6,7 +6,7 @@
     max-inline-size: 20rem;
     padding-block: functions.space(1);
     padding-inline: functions.space(3);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--radius-sm);
     background: var(--foreground);
     color: var(--background);
     font-size: var(--text-xs);
@@ -15,7 +15,7 @@
 
     &[data-state='delayed-open'],
     &[data-state='instant-open'] {
-      animation: tooltip-in 120ms ease;
+      animation: tooltip-in var(--duration-fast) var(--ease-out);
     }
   }
 
