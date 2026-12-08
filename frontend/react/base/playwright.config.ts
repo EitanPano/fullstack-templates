@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
+import { e2eApiPort } from './scripts/e2e-api-port' // @server
 import { e2eDatabaseUrl } from './scripts/e2e-database-url' // @server:database
 
 // Two modes. By default Playwright starts the API and the production build of this app // @server
@@ -15,13 +16,20 @@ import { e2eDatabaseUrl } from './scripts/e2e-database-url' // @server:database
 // A blank value (a CI variable exported empty) counts as unset.
 const external = process.env.E2E_BASE_URL?.trim() || undefined
 const origin = external ?? 'http://127.0.0.1:__PORT__'
+// @server-start
+// E2E_API_PORT runs this suite beside another package's: its API starts on that port, on a
+// database of its own, and everything that names the API follows. This app's own port never
+// moves. Unset or blank changes nothing; E2E_BASE_URL (a running stack) ignores it.
+const apiPort = external ? undefined : e2eApiPort(process.env.E2E_API_PORT)
+const apiOrigin = apiPort ? `http://127.0.0.1:${apiPort}` : 'http://127.0.0.1:__SERVER_PORT__'
+// @server-end
 // @server:database-start
 // The browser-test database (app_e2e), never the development one. E2E_DATABASE_URL overrides it,
 // and anything that is not a *_e2e database is refused when the config loads. Container mode
 // starts no API, so it neither reads nor checks the variable.
 const databaseUrl = external
   ? ''
-  : e2eDatabaseUrl(process.env.E2E_DATABASE_URL, '__SERVER_E2E_DATABASE_URL__')
+  : e2eDatabaseUrl(process.env.E2E_DATABASE_URL, '__SERVER_E2E_DATABASE_URL__', apiPort)
 // @server:database-end
 
 export default defineConfig({
@@ -59,11 +67,12 @@ export default defineConfig({
           command: '__SERVER_E2E_DB_COMMAND__ && __SERVER_START_COMMAND__', // @server:database
           command: '__SERVER_START_COMMAND__', // @noserver:database
           cwd: '../__SERVER_DIR__',
-          url: 'http://127.0.0.1:__SERVER_PORT__/api/health',
+          url: `${apiOrigin}/api/health`,
           reuseExistingServer: false,
           timeout: 120_000,
           env: {
             RATE_LIMIT_SCALE: '100',
+            ...(apiPort ? { PORT: String(apiPort) } : {}),
             E2E_DATABASE_URL: databaseUrl, // @server:database
             DATABASE_URL: databaseUrl, // @server:database
           },
@@ -78,6 +87,7 @@ export default defineConfig({
           url: origin,
           reuseExistingServer: false,
           timeout: 300_000,
+          ...(apiPort ? { env: { API_URL: apiOrigin } } : {}), // @server
         },
       ],
 })
