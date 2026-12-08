@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.1.0 — 2026-12-08
+
+Several e2e suites can use the Worker at the same time ([ADR 0023](../../docs/adr/0023-e2e-suites-side-by-side.md)).
+
+### Added
+
+- `e2e:db --persist-to <dir>` rebuilds that folder alone; a suite beside another gives its own,
+  with the same `--persist-to` for `start`.
+
+### Changed
+
+- `e2e:db` without the flag still rebuilds `.e2e-state`, and now leaves its `p<port>/` folders:
+  an isolated suite may be using one.
+
 ## 4.0.0 — 2026-12-01
 
 Node 26, the active LTS line, is the floor.

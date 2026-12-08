@@ -77,9 +77,9 @@ bun tools/test-generated.ts [--list] [--case <id>] [--e2e [--install-browsers]] 
   templates' cases (every case when `tools/`, `shared/`, `stacks/`, `schemas/` or `index.yaml`
   changes) with `--with-services` and no e2e (`.github/select-cases.ts`). Run Postgres cases one
   at a time on one machine: they publish the database on host port 5432.
-  A case with more than one e2e suite runs the first as is and every later one with its own
-  `E2E_API_PORT` (the API package's port + 10 + the suite's index from 0, so the second gets +11),
-  logged per suite (ADR 0023 P8).
+  A case with more than one e2e suite runs each with its own `E2E_API_PORT` (the API package's
+  port + 10 + the suite's index from 0), logged per suite; a case with one runs it unset
+  (ADR 0023 P8).
 
 ## Adding a template
 
@@ -866,8 +866,15 @@ the lockfiles is still to be configured.
   field `brand`; v1.5.0 and v1.5.1 add none; v1.11.0 widens `onlyWhen` (a bare `server` key, an
   object form) without a bump; v1.18.0 adds the manifest key `cdn`, the case field `sdk`, the
   `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional;
-  v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump.
-- This release is `v1.19.0`, a minor: the shell by frontend type
+  v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump; v1.21.0 adds the
+  provenance keys `e2eIsolated` and `e2eDependsOn`, both optional.
+- This release is `v1.21.0`, a minor: e2e suites side by side
+  ([ADR 0023](docs/adr/0023-e2e-suites-side-by-side.md)). Seven template minors (`frontend/react`
+  9.1.0, `frontend/next` 7.1.0, `frontend/vue` 7.1.0, `frontend/angular` 7.1.0, `frontend/astro`
+  3.1.0, `sdk/browser` 2.1.0, `serverless/cloudflare` 4.1.0); both servers unchanged;
+  `schemaVersion` 1; a tool change (the provenance keys, the case runner's `E2E_API_PORT`).
+  Before it, `v1.20.0`, a minor, made Node 26 the floor of every Node template (eight template
+  majors). Before it, `v1.19.0`, a minor, was the shell by frontend type
   ([ADR 0022](docs/adr/0022-shell-by-type.md)). Each frontend template ships a frame per type (a
   header, a side nav for `app` and `admin`, the user menu with `server:auth`, the menu in a sheet on a
   phone), the auth group in one folder, and login, signup and logout as the one term set:
