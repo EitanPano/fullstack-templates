@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+import { e2eApiPort } from './isolation'
+
 // Where the e2e listens. The API is on `localhost` and both hosts on `127.0.0.1`: another site,
 // so the page is cross-origin to the frame and every call to the API is cross-site.
-export const API_PORT = __SERVER_PORT__
+// E2E_API_PORT moves the API when this suite runs beside others (ADR 0023); the host ports never move.
+export const E2E_API_PORT = e2eApiPort(process.env.E2E_API_PORT)
+export const API_PORT = E2E_API_PORT ?? __SERVER_PORT__
 export const LISTED_PORT = __PORT__
 export const UNLISTED_PORT = LISTED_PORT + 1
 

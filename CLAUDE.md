@@ -40,7 +40,8 @@ counts as a breaking change here:
   `--answers`, `--catalog`, `--catalog-version`, `--frontend <dir>=<template>`, repeatable; `--sdk <dir>=<template>`, once, with `--stack`).
 - `.fullstack/catalog.yaml` (schema `schemas/provenance.schema.json`): the harness's agents take
   every command and port from it and never read the catalog again. Its top-level `deploy`
-  (`single` or `split`) is written only when the plan has a server and a frontend.
+  (`single` or `split`) is written only when the plan has a server and a frontend. Per package with a `testE2e`
+  command it also writes `e2eIsolated: true` and `e2eDependsOn` (ADR 0023 P7).
 - The fixed command vocabulary and the `AGENTS.md` headings ("Adding an entity", "Adding the data
   layer", "Errors", "Tests" for a server; "Adding a feature", "Styling", "Errors", "Tests" for a
   frontend; "Adding a feature", "Public API", "Errors", "Tests" for an `sdk` package;

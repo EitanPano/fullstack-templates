@@ -1154,3 +1154,72 @@ describe('app smoke, a plan with an SDK', () => {
     expect(docker(calls)).toEqual([])
   })
 })
+
+// ADR 0023 P8: a case with more than one e2e suite runs each on its own API port.
+describe('runCase gives each e2e suite of a case with several its own E2E_API_PORT', () => {
+  const E2E_ONLY: Options = { ...OFF, e2e: true }
+  const suites = (calls: Call[]) =>
+    calls.filter((c) => c.line.endsWith('testE2e') || c.line.endsWith(' e2e'))
+  const twoFrontends = () => {
+    const root = copyFixture('catalog')
+    const file = path.join(root, 'frontend/mini-site/tests/cases.yaml')
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8') +
+        [
+          '  - name: two',
+          '    stack: mini-site-fn',
+          '    frontends: ["site=frontend/mini-site", "admin=frontend/mini-site"]',
+          '',
+        ].join('\n'),
+    )
+    const own = loadCatalog(root)
+    return { own, c: listCases(own).find((x) => x.id === 'frontend/mini-site/two')! }
+  }
+
+  test('two frontends: the first suite gets the API port plus 10, the second plus 11', async () => {
+    const { own, c } = twoFrontends()
+    const { calls, runner } = recordWithVars()
+    const { out, log } = lines()
+    await runCase(own, c, tempDir(), E2E_ONLY, runner, log)
+    const run = suites(calls)
+    expect(run).toHaveLength(2)
+    // serverless/mini-fn serves on 8788.
+    expect(run[0]?.vars?.E2E_API_PORT).toBe('8798')
+    expect(run[1]?.vars?.E2E_API_PORT).toBe('8799')
+    expect(out.some((m) => m.includes('8798') && m.includes('site'))).toBe(true)
+    expect(out.some((m) => m.includes('8799') && m.includes('admin'))).toBe(true)
+  })
+
+  test('a frontend and the sdk suite beside the Worker: each gets a port, the sdk suite the second', async () => {
+    const { calls, runner } = recordWithVars()
+    await runCase(catalog, find('sdk/mini-sdk/fn'), tempDir(), E2E_ONLY, runner, lines().log)
+    const run = suites(calls)
+    expect(run.map((c) => c.line)).toEqual(['bun ./ok.ts testE2e', 'bun ./ok.ts e2e'])
+    expect(run[0]?.vars?.E2E_API_PORT).toBe('8798')
+    expect(run[1]?.vars?.E2E_API_PORT).toBe('8799')
+  })
+
+  test('a single suite runs with the variable unset', async () => {
+    const { calls, runner } = recordWithVars()
+    await runCase(
+      catalog,
+      find('frontend/mini-site/default'),
+      tempDir(),
+      E2E_ONLY,
+      runner,
+      lines().log,
+    )
+    const run = suites(calls)
+    expect(run).toHaveLength(1)
+    expect(run[0]?.vars?.E2E_API_PORT).toBeUndefined()
+  })
+
+  test('without --e2e no suite runs and none gets a port', async () => {
+    const { own, c } = twoFrontends()
+    const { calls, runner } = recordWithVars()
+    await runCase(own, c, tempDir(), OFF, runner, lines().log)
+    expect(suites(calls)).toEqual([])
+    expect(calls.every((x) => x.vars?.E2E_API_PORT === undefined)).toBe(true)
+  })
+})

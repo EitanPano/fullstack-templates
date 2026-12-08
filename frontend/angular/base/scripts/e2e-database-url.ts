@@ -4,8 +4,20 @@
 // anything whose database is not `*_e2e` is refused before a server starts. A `dbname` query
 // parameter is refused too: a driver lets it override the path, so a URL could name an e2e
 // database in its path and connect to another.
-export function e2eDatabaseUrl(configured: string | undefined, fallback: string): string {
-  const url = configured?.trim() || fallback
+//
+// With `apiPort` (E2E_API_PORT: the suite runs beside others) the default takes the port into its
+// database name, `app_e2e` -> `app_<port>_e2e`, so each suite has a database of its own; an
+// explicit URL is used as given.
+export function e2eDatabaseUrl(
+  configured: string | undefined,
+  fallback: string,
+  apiPort?: number,
+): string {
+  const url =
+    configured?.trim() ||
+    (apiPort === undefined
+      ? fallback
+      : fallback.replace(/^([^?#]*\/[^/?#]*)_e2e(?=[?#]|$)/, `$1_${String(apiPort)}_e2e`))
   let name: string
   let override = false
   try {
