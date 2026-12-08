@@ -64,7 +64,9 @@ describe('generation from the real catalog', () => {
       expect(playwright(out)).toContain("command: 'uv run poe e2e-db && uv run python -m app.main'")
       const recorded = parse(readFileSync(path.join(out, '.fullstack', 'catalog.yaml'), 'utf8'))
       expect(recorded.packages.backend.http.port).toBe(8000)
-      expect(playwright(out)).toContain('http://127.0.0.1:8000/api/health')
+      // The API origin is one constant since ADR 0023: the health URL is built from it.
+      expect(playwright(out)).toContain(": 'http://127.0.0.1:8000'")
+      expect(playwright(out)).toContain('url: `${apiOrigin}/api/health`')
       const { services } = composeOf(out)
       expect(services.backend.ports).toEqual(['127.0.0.1:8000:8000'])
       expect(services['backend-migrate'].command).toBe('python -m app.infra.scripts.migrate')
