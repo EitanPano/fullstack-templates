@@ -73,6 +73,8 @@ onlyWhen:
   server:
     onlyPaths:
       - openapi-ts.config.ts
+      - scripts/e2e-api-port.ts
+      - tests/unit/e2e-api-port.spec.ts
       - src/core/config/api-client.spec.ts
       - src/core/config/api-client.ts
       - src/core/config/error-copy.spec.ts

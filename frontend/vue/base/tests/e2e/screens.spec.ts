@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 // @server:auth-start
+import { e2eApiPort } from '../../scripts/e2e-api-port' // @server:database
 import { e2eDatabaseUrl } from '../../scripts/e2e-database-url' // @server:database
 import { fillLogin, signupThroughUi, logoutThroughUi } from './auth-support'
 // @server:auth-end
@@ -62,7 +63,9 @@ function setupAccount(email: string): SetupAccount {
     throw new Error('A role setup needs the suite to start its own API; E2E_BASE_URL is set')
   }
   const account: Partial<SetupAccount> = { email }
-  account.databaseUrl = e2eDatabaseUrl(process.env.E2E_DATABASE_URL, '__SERVER_E2E_DATABASE_URL__') // @server:database
+  const apiPort = e2eApiPort(process.env.E2E_API_PORT) // @server:database
+  const fallback = '__SERVER_E2E_DATABASE_URL__' // @server:database
+  account.databaseUrl = e2eDatabaseUrl(process.env.E2E_DATABASE_URL, fallback, apiPort) // @server:database
   return account as SetupAccount
 }
 
