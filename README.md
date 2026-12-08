@@ -32,7 +32,7 @@ template finds the same shape.
 | --- | --- | --- | --- | --- | --- |
 | `bun-express` | server | 5.0.0 | auth | database | Layered Express 5 API on Bun: zod schemas, OpenAPI from them, auth, jobs and a bus |
 | `python-fastapi` | server | 3.1.0 | auth | database | Layered FastAPI API on Python 3.14 and uv: pydantic models, OpenAPI from them, one error envelope |
-| `cloudflare` | serverless | 4.1.0 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
+| `cloudflare` | serverless | 4.1.1 | jobs | — | One Cloudflare Worker with static assets, routed by Hono: D1 through Drizzle, zod schemas and the OpenAPI contract from them, one error envelope, tests in workerd; serves a frontend's build on one origin |
 | `angular` | frontend | 7.1.0 | i18n, pwa | — | Angular 22 single-page app: a frame by frontend type (a header, or a side nav for app and admin; the navigation in a sheet on a phone), standalone components and signals, @ngrx/signals stores, co-located SCSS on a global token tree and Hey API's Angular client, with Transloco and the service worker behind flags |
 | `astro` | frontend | 3.1.0 | islands | — | Astro 7 static site: a site header (the main navigation, a theme menu, a phone sheet), pages and an Astro kit on co-located SCSS over a global token tree, a hashed Content-Security-Policy with no unsafe-inline, a typed client generated from the server's contract, React islands behind a flag; ships no image |
 | `next` | frontend | 7.1.0 | — | — | Next.js 16 App Router with a typed client generated from the server's contract |
