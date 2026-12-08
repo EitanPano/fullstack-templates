@@ -32,6 +32,8 @@ onlyWhen:
   server:
     onlyPaths:
       - openapi-ts.config.ts
+      - scripts/e2e-api-port.ts
+      - tests/unit/e2e-api-port.test.ts
       - src/services/generated
       - src/services/client.ts
       - src/services/client.test.ts
