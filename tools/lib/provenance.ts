@@ -52,6 +52,27 @@ function e2eDependsOn(plan: GenerationPlan, pkg: GenerationPlan['packages'][numb
   return [api.dir, ...frontends]
 }
 
+// A rerun adds packages to a project: the ones generated earlier stay recorded as they were.
+// One exception: an earlier sdk beside a serverless API gains the frontends this run adds. Its
+// Worker serves them too (ADR 0023 P7), and a list that misses one would let its suite run
+// beside the suite that builds that frontend.
+export function mergeEarlierPackages(
+  earlier: Provenance['packages'] | undefined,
+  current: Provenance['packages'],
+): Provenance['packages'] {
+  const merged = { ...earlier, ...current }
+  const kindOf = (dir: string) => merged[dir]?.template.split('/')[0]
+  if (!Object.keys(merged).some((dir) => kindOf(dir) === 'serverless')) return merged
+  const added = Object.keys(current).filter((dir) => kindOf(dir) === 'frontend')
+  for (const [dir, pkg] of Object.entries(earlier ?? {})) {
+    const listed = pkg.e2eDependsOn
+    if (dir in current || kindOf(dir) !== 'sdk' || listed === undefined) continue
+    const missing = added.filter((frontend) => !listed.includes(frontend))
+    if (missing.length > 0) merged[dir] = { ...pkg, e2eDependsOn: [...listed, ...missing] }
+  }
+  return merged
+}
+
 export function buildProvenance(
   plan: GenerationPlan,
   catalog: CatalogIdentity,

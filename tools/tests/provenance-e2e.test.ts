@@ -7,6 +7,7 @@ import { parse } from 'yaml'
 import { loadCatalog } from '../lib/catalog'
 import { generate } from '../lib/generate'
 import { resolveRequest, type RequestInput } from '../lib/plan'
+import { mergeEarlierPackages, type Provenance } from '../lib/provenance'
 import { validateAgainst } from '../lib/schema'
 import { FIXTURE, tempDir } from './helpers'
 
@@ -125,5 +126,58 @@ describe('provenance e2e fields (ADR 0023 P7)', () => {
     record.packages.site.e2eIsolated = true
     record.packages.site.e2eDependsOn = 'backend'
     expect(validateAgainst('provenance', record)).not.toEqual([])
+  })
+})
+
+// A rerun that adds a package leaves the earlier ones recorded as they were, with one exception.
+describe('mergeEarlierPackages (ADR 0023 P7)', () => {
+  const record = (template: string, e2eDependsOn?: string[]): Provenance['packages'][string] => ({
+    template,
+    version: '1.0.0',
+    flags: {},
+    capabilities: {},
+    commands: {},
+    ...(e2eDependsOn === undefined ? {} : { e2eIsolated: true as const, e2eDependsOn }),
+  })
+  const worker = record('serverless/mini-fn')
+
+  test('an earlier sdk beside a serverless API gains the frontend a rerun adds', () => {
+    const earlier = {
+      'serverless/mini-fn': worker,
+      site: record(SITE, ['serverless/mini-fn']),
+      'sdk-chat': record('sdk/mini-sdk', ['serverless/mini-fn', 'site']),
+    }
+    const merged = mergeEarlierPackages(earlier, {
+      admin: record(SITE, ['serverless/mini-fn']),
+    })
+    expect(merged['sdk-chat']?.e2eDependsOn).toEqual(['serverless/mini-fn', 'site', 'admin'])
+    expect(merged.site).toBe(earlier.site)
+    expect(Object.keys(merged)).toEqual(['serverless/mini-fn', 'site', 'sdk-chat', 'admin'])
+    // The earlier record itself is not rewritten.
+    expect(earlier['sdk-chat'].e2eDependsOn).toEqual(['serverless/mini-fn', 'site'])
+  })
+
+  test('a hand-edited list is kept, a package generated again is replaced, a server changes nothing', () => {
+    const edited = record('sdk/mini-sdk', ['serverless/mini-fn', 'site', 'admin'])
+    const again = mergeEarlierPackages(
+      { 'serverless/mini-fn': worker, 'sdk-chat': edited, site: record(SITE, ['site-old']) },
+      { site: record(SITE, ['serverless/mini-fn']), admin: record(SITE, ['serverless/mini-fn']) },
+    )
+    expect(again['sdk-chat']?.e2eDependsOn).toEqual(['serverless/mini-fn', 'site', 'admin'])
+    expect(again.site?.e2eDependsOn).toEqual(['serverless/mini-fn'])
+    const server = mergeEarlierPackages(
+      { backend: record('server/mini-api'), 'sdk-chat': record('sdk/mini-sdk', ['backend']) },
+      { app: record(SITE, ['backend']) },
+    )
+    expect(server['sdk-chat']?.e2eDependsOn).toEqual(['backend'])
+    // An sdk recorded before the two fields existed stays without them.
+    const old = mergeEarlierPackages(
+      { 'serverless/mini-fn': worker, 'sdk-chat': record('sdk/mini-sdk') },
+      { admin: record(SITE, ['serverless/mini-fn']) },
+    )
+    expect(old['sdk-chat']?.e2eDependsOn).toBeUndefined()
+    expect(mergeEarlierPackages(undefined, { site: record(SITE, []) })).toEqual({
+      site: record(SITE, []),
+    })
   })
 })
