@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.x
+          bun-version: 1.5.x
       # The version is exact so CI is reproducible; the template supports uv 0.12.23 or later, below
       # 0.14 (ADR 0002 M4-1), and the lock was written by 0.12 and is checked here by 0.13.
       # The action itself is pinned to a commit SHA: a tag can move, and setup-uv publishes no
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.x
+          bun-version: 1.5.x
       - name: Install generator dependencies
         working-directory: tools
         run: bun install --frozen-lockfile
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.x
+          bun-version: 1.5.x
       # The version is exact so CI is reproducible; the template supports uv 0.12.23 or later, below
       # 0.14 (ADR 0002 M4-1), and the lock was written by 0.12 and is checked here by 0.13.
       # The action itself is pinned to a commit SHA: a tag can move, and setup-uv publishes no

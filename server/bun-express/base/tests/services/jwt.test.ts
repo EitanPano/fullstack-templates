@@ -21,7 +21,9 @@ function signRaw(claims: Record<string, unknown>, secret: string) {
     .sign(new TextEncoder().encode(secret))
 }
 
-afterEach(() => setSystemTime())
+afterEach(() => {
+  setSystemTime()
+})
 
 describe('access tokens', () => {
   test('round trip with the exact claims', async () => {

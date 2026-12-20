@@ -16,7 +16,9 @@ import {
 
 type Body = { error: { code: string } }
 
-afterEach(() => setSystemTime())
+afterEach(() => {
+  setSystemTime()
+})
 
 function probe(options: Parameters<typeof rateLimit>[0]) {
   const app = express()

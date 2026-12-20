@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Bun 1.4 or newer.
+- Bun 1.5 or newer.
 - Node 26 or newer.
 - git.
 - uv 0.12.23 or newer, below 0.14, for the Python templates (`server/python-fastapi` declares

@@ -1,5 +1,21 @@
 # Changelog
 
+## 6.0.0 — 2026-12-20
+
+Bun 1.5 is the floor.
+
+### Breaking
+
+- `engines.bun` is `>=1.5.0`, the runtime and the generator check `bun` 1.5 or later, and `@types/bun` is 1.5.x.
+- Both `Dockerfile` stages are `oven/bun:1.5-alpine`.
+- Bun 1.5's own changes reach the server: `bun test` needs `await` on `.resolves`, `.rejects` and an async `toThrow()`; with `database/postgres`, `Bun.SQL` binds dates as ISO text and `sql.begin()` rejects when the server rolled back.
+
+### Changed
+
+- `@types/bun` 1.5 types `setSystemTime()` as `void`, so the tests that reset the clock use a block-bodied arrow (`no-confusing-void-expression`).
+- With `database/postgres`, `migrate` awaits the reserved connection's `release()`, which returns a promise in Bun 1.5 (`no-floating-promises`).
+- The SDK test that sends a keyless body over the server-wide limit keeps the connection alive, as a browser does. On `Connection: close`, Bun 1.5 (like Node) may reset a connection it closes with the body unread.
+
 ## 5.0.0 — 2026-12-01
 
 Node 26, the active LTS line, is the floor.

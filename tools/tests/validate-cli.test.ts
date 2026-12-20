@@ -57,7 +57,8 @@ describe('validate CLI', () => {
     const result = run(root, '--lockfiles')
     expect(result.status).toBe(1)
     expect(result.stdout).toContain('validate: server/mini: bun.lock is out of date')
-  })
+    // Three CLI runs, two of them real installs: about 5 s on Windows with Bun 1.5.
+  }, 30_000)
   test('--lockfiles reports a missing lock', () => {
     const root = fixtureWithReadme()
     rmSync(path.join(root, 'frontend/mini-ui/base/bun.lock'))

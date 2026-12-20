@@ -15,7 +15,9 @@ type Body = {
   error: { code: string }
 }
 
-afterEach(() => setSystemTime())
+afterEach(() => {
+  setSystemTime()
+})
 
 function probe() {
   const app = express()

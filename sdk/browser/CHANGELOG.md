@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 — 2026-12-20
+
+Bun 1.5 is the floor.
+
+### Breaking
+
+- `engines.bun` is `>=1.5.0`, `packageManager` is `bun@1.5.0` and the generator checks `bun` 1.5 or later.
+- The `build` stage is `oven/bun:1.5-alpine`.
+
 ## 2.1.0 — 2026-12-08
 
 The e2e suite can run beside another package's suite ([ADR 0023](../../docs/adr/0023-e2e-suites-side-by-side.md)).

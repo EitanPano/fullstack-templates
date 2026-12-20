@@ -26,7 +26,9 @@ async function failureOf(promise: Promise<unknown>): Promise<unknown> {
   }
   return undefined
 }
-const at = (ms: number) => setSystemTime(new Date(T0.getTime() + ms))
+const at = (ms: number) => {
+  setSystemTime(new Date(T0.getTime() + ms))
+}
 
 // Reusing a rotated token is logged on purpose.
 let logs: ReturnType<typeof captureLogs>

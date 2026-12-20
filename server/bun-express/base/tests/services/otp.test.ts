@@ -10,7 +10,9 @@ const other = { type: 'email', value: 'b@example.com' } as const
 beforeEach(async () => {
   await memory.close()
 })
-afterEach(() => setSystemTime())
+afterEach(() => {
+  setSystemTime()
+})
 
 function wrong(code: string): string {
   return code === '0'.repeat(OTP_LENGTH) ? '1'.repeat(OTP_LENGTH) : '0'.repeat(OTP_LENGTH)
