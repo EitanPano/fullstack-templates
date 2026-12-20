@@ -794,7 +794,7 @@ false`, `RATE_LIMIT_SCALE=100`) and then `bun run build && bun run preview`: the
 - Deployed alone, the image's `serve` target is nginx on the template's port; there is no Compose file
   and no deploy mode.
 <!-- @noserver-end -->
-- **`Dockerfile` targets.** `build` is `oven/bun:1.4-alpine`: a frozen install and
+- **`Dockerfile` targets.** `build` is `oven/bun:1.5-alpine`: a frozen install and
   `bun run build`. `dist` is `FROM scratch` and holds only the built files at `/dist`: the
   server's image copies it. `serve`, the last and so the default target, is
   `nginxinc/nginx-unprivileged:1.31.7-alpine` with the files at `/usr/share/nginx/html`; it runs as

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "bun": ">=1.4.0"
+    "bun": ">=1.5.0"
   },
   "scripts": {
     "dev": "bun run --watch src/index.ts",
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
-    "@types/bun": "^1.4.3",
+    "@types/bun": "^1.5.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

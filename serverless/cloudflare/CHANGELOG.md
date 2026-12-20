@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0 — 2026-12-20
+
+Bun 1.5 is the floor.
+
+### Breaking
+
+- `engines.bun` is `>=1.5.0`, `packageManager` is `bun@1.5.0` and the generator checks `bun` 1.5 or later.
+- The Cloudflare build variable is `BUN_VERSION` 1.5 or later.
+
 ## 4.1.1 — 2026-12-08
 
 ### Fixed

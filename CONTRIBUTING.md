@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Bun 1.4 or newer.
+- Bun 1.5 or newer.
 - Node 26 or newer.
 - git.
 - uv 0.12.23 or newer, below 0.14, for the Python templates (`server/python-fastapi` declares
@@ -868,7 +868,12 @@ the lockfiles is still to be configured.
   `onlyWhen` key `sdk` of a server or serverless manifest and the kind `sdk`, all optional;
   v1.19.0 widens `onlyWhen` with `type:<t>` and `sidenav` without a bump; v1.21.0 adds the
   provenance keys `e2eIsolated` and `e2eDependsOn`, both optional.
-- This release is `v1.22.0`, a minor: a complete default set of design tokens
+- This release is `v1.23.0`, a minor: Bun 1.5 is the floor of every Bun template. Eight template
+  majors (`frontend/react` 10.0.0, `frontend/next` 8.0.0, `frontend/vue` 8.0.0, `frontend/angular`
+  8.0.0, `frontend/astro` 4.0.0, `sdk/browser` 3.0.0, `serverless/cloudflare` 5.0.0,
+  `server/bun-express` 6.0.0); `server/python-fastapi` unchanged; `schemaVersion` 1; a tool change
+  (the generator needs Bun 1.5).
+  Before it, `v1.22.0`, a minor, was a complete default set of design tokens
   ([ADR 0024](docs/adr/0024-design-token-defaults.md)). Five template minors (`frontend/react`
   9.2.0, `frontend/next` 7.2.0, `frontend/vue` 7.2.0, `frontend/angular` 7.2.0, `frontend/astro`
   3.2.0) and a template patch (`serverless/cloudflare` 4.1.1: no test skipped beside several

@@ -1,5 +1,5 @@
 FROM node:26-alpine AS base
-COPY --from=oven/bun:1.4-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=oven/bun:1.5-alpine /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 FROM base AS deps

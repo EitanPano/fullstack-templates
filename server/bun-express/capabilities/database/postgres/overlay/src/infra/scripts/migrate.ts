@@ -64,7 +64,7 @@ export async function migrate({
         reason: error instanceof Error ? error.message : String(error),
       })
     } finally {
-      lock.release()
+      await lock.release()
     }
   }
 }
