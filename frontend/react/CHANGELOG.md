@@ -1,5 +1,14 @@
 # Changelog
 
+## 10.0.0 — 2026-12-20
+
+Bun 1.5 is the floor.
+
+### Breaking
+
+- `engines.bun` is `>=1.5.0`, `packageManager` is `bun@1.5.0` and the generator checks `bun` 1.5 or later.
+- The `build` stage is `oven/bun:1.5-alpine`.
+
 ## 9.2.0 — 2026-12-08
 
 A complete default set of design tokens ([ADR 0024](../../docs/adr/0024-design-token-defaults.md)). No file of a generated project moves and no existing token changes.

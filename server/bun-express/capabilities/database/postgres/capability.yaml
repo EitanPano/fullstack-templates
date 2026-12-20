@@ -20,5 +20,5 @@ pins:
   src/api/user/service.ts: 6c342bdc278c3d22ea6fac786ade257a75aa0c91
   src/services/db.ts: 4e2cf201847f7254d05d9810f959173ecbcaadb6
   src/services/session.ts: 6d1d2e2a7bc10bbafbb84bdac50202ba3638f0d9
-  tests/services/session.test.ts: 38f7d3da3f70798f180ade758d24f8b0d469aca5
+  tests/services/session.test.ts: aba01211d0de9f9e6a5886f3e3f24d8b37dc7dd0
   tests/store.ts: 61a48b7bf7d36c6baad539d7404ffe44acc59897

@@ -236,9 +236,13 @@ describe('the body cap of /api/sdk/v1', () => {
   })
 
   it('answers 403 to a keyless body over the server-wide limit', async () => {
+    // The gate answers before reading the body. On a `Connection: close` request the server then
+    // closes with the body unread, which TCP may turn into a reset (Node, Bun 1.5); a browser
+    // keeps the connection alive, so the server drains the body and the envelope arrives.
     const res = await request(app)
       .post(PATH)
       .set('Sec-Fetch-Site', 'same-origin')
+      .set('Connection', 'keep-alive')
       .send({ text: 'x'.repeat(1024 * 1024 + 1) })
 
     expectEnvelope(res, 403, 'forbidden')

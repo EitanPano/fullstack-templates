@@ -1,6 +1,6 @@
 # Angular's CLI runs on Node; Bun installs the dependencies and drives the build.
 FROM node:26-alpine AS build
-COPY --from=oven/bun:1.4-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=oven/bun:1.5-alpine /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile

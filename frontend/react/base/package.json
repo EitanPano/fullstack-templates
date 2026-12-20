@@ -60,9 +60,9 @@
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
   },
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "bun": ">=1.4.0",
+    "bun": ">=1.5.0",
     "node": ">=26.0.0"
   }
 }
