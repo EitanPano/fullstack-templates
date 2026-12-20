@@ -273,6 +273,9 @@ stack; production does not refuse its credentials if you export them.
   scale, a third shadow, motion durations and easing, and a section gap, used by the shipped
   sheets in place of literals (`frontend/react` 9.2.0, `frontend/next` 7.2.0, `frontend/vue`
   7.2.0, `frontend/angular` 7.2.0, `frontend/astro` 3.2.0).
+- v1.23.0: Bun 1.5 is the floor of every Bun template (eight template majors: `frontend/react`
+  10.0.0, `frontend/next` 8.0.0, `frontend/vue` 8.0.0, `frontend/angular` 8.0.0, `frontend/astro`
+  4.0.0, `sdk/browser` 3.0.0, `serverless/cloudflare` 5.0.0, `server/bun-express` 6.0.0).
 - Next: mongodb, redis, and a worker with rabbitmq.
 
 The design is in [ADR 0001](docs/adr/0001-catalog-architecture.md).
